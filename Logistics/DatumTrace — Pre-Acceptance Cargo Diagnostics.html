@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DatumTrace — Pre-Acceptance Cargo Diagnostics</title>
+
+    <!-- Inline SVG Favicon: Geometric Datum Crosshair -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23000000'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23ffffff' stroke-width='3.5'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%2338bdf8'/%3E%3Cline x1='32' y1='6' x2='32' y2='20' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='32' y1='44' x2='32' y2='58' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='6' y1='32' x2='20' y2='32' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3Cline x1='44' y1='32' x2='58' y2='32' stroke='%2338bdf8' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <!-- Leaflet 1.9.4 loaded from cdnjs without SRI integrity attributes for sandbox/GitHub Pages reliability -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f4f5f7;
+            --card-bg: #ffffff;
+            --text-main: #202124;
+            --text-muted: #5f6368;
+            --border-color: #e0e0e0;
+            --btn-bg: #3c4043;
+            --btn-hover: #202124;
+            --success: #188038;
+            --warning: #e37400;
+            --danger: #d93025;
+            --map-route: #1a73e8;
+            --map-route-outer: #0d47a1;
+            --accent-cyan: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px 32px;
+        }
+
+        /* --- Landing / Sign-In Screen --- */
+        #app-shell {
+            display: none;
+        }
+
+        #landing-screen {
+            max-width: 1220px;
+            margin: 0 auto;
+            min-height: calc(100vh - 48px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .landing-topbar {
+            background-color: #000000;
+            padding: 16px 26px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.12);
+            gap: 12px;
+        }
+
+        .landing-badge {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #cccccc;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .landing-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 0.9fr;
+            gap: 26px;
+            align-items: stretch;
+        }
+
+        .landing-hero-card,
+        .login-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 28px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .landing-hero-card h1 {
+            margin: 0 0 10px 0;
+            font-size: 1.65rem;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.4px;
+        }
+
+        .landing-hero-desc {
+            margin: 0 0 20px 0;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.55;
+        }
+
+        /* 16:9 Embedded Explainer Video Container */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            background-color: #05070a;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #262c36;
+            margin-top: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22);
+        }
+
+        #explainer-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            background-color: #05070a;
+        }
+
+        /* Minimalist Glassmorphic Bottom Control Bar */
+        .explainer-controls {
+            position: absolute;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: rgba(12, 16, 23, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            user-select: none;
+        }
+
+        .exp-icon-btn {
+            background: transparent;
+            border: none;
+            color: #f1f5f9;
+            width: 26px;
+            height: 26px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.85rem;
+            padding: 0;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .exp-icon-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            color: #38bdf8;
+        }
+
+        .exp-scrubber {
+            position: relative;
+            flex: 1;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .exp-scrubber-track {
+            position: relative;
+            width: 100%;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+            overflow: visible;
+        }
+
+        .exp-scrubber-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #34d399);
+            border-radius: 999px;
+            pointer-events: none;
+        }
+
+        .exp-tick {
+            position: absolute;
+            top: -3px;
+            width: 2px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.42);
+            border-radius: 1px;
+            pointer-events: none;
+        }
+
+        .exp-timecode {
+            font-size: 0.73rem;
+            font-variant-numeric: tabular-nums;
+            color: #cbd5e1;
+            letter-spacing: 0.3px;
+            flex-shrink: 0;
+            min-width: 68px;
+            text-align: center;
+        }
+
+        /* Operator Sign-In Card */
+        .login-card h2 {
+            margin: 0 0 6px 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .login-card-sub {
+            margin: 0 0 22px 0;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 12px;
+            font-size: 0.92rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            color: var(--text-main);
+            background-color: #ffffff;
+            transition: border-color 0.18s ease;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--map-route);
+        }
+
+        .btn-full {
+            width: 100%;
+            text-align: center;
+            padding: 11px 18px;
+            font-size: 0.94rem;
+            font-weight: 600;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.18s ease, border-color 0.18s ease;
+        }
+
+        .btn-primary-full {
+            background-color: #000000;
+            color: #ffffff;
+            border: none;
+            margin-top: 6px;
+        }
+
+        .btn-primary-full:hover {
+            background-color: #202124;
+        }
+
+        .btn-guest-full {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+
+        .btn-guest-full:hover {
+            background-color: #f1f3f4;
+            border-color: #c6c9ce;
+        }
+
+        .login-footer-note {
+            margin-top: auto;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .btn-signout {
+            background-color: transparent;
+            color: #e0e0e0;
+            border: 1px solid #4a4d52;
+            padding: 6px 12px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 14px;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-signout:hover {
+            background-color: #26292e;
+            color: #ffffff;
+            border-color: #70757a;
+        }
+
+        /* Top Black Header Bar */
+        header {
+            background-color: #000000;
+            border: none;
+            padding: 18px 28px;
+            border-radius: 6px;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.12);
+            gap: 16px;
+        }
+
+        .header-left { flex: 1; display: flex; justify-content: flex-start; align-items: center; }
+        .header-center { flex: 2; text-align: center; }
+        .header-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; }
+
+        .brand-lockup {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            user-select: none;
+        }
+
+        .header-center h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            font-weight: 600;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+
+        .header-center p {
+            margin: 4px 0 0 0;
+            color: #cccccc;
+            font-size: 0.9rem;
+        }
+
+        /* Segmented View Switcher Navigation */
+        .view-switcher-bar {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 22px;
+        }
+
+        .segmented-tabs {
+            display: inline-flex;
+            background-color: #e8eaed;
+            padding: 4px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            gap: 4px;
+        }
+
+        .segmented-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 9px 22px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.18s ease;
+        }
+
+        .segmented-tab-btn:hover {
+            color: var(--text-main);
+        }
+
+        .segmented-tab-btn.active {
+            background-color: #ffffff;
+            color: var(--text-main);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+        }
+
+        /* View Containers */
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Main Two-Column Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 24px;
+            margin-bottom: 22px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 24px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            font-size: 1.15rem;
+            font-weight: 600;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn {
+            background-color: var(--btn-bg);
+            color: #ffffff;
+            border: none;
+            padding: 11px 20px;
+            font-size: 0.95rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+            margin-top: 14px;
+            width: fit-content;
+        }
+
+        .btn:hover {
+            background-color: var(--btn-hover);
+        }
+
+        .btn-secondary {
+            background-color: #ffffff;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 7px 13px;
+            font-size: 0.84rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: #f1f3f4;
+            border-color: #c6c9ce;
+        }
+
+        .btn-secondary:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        /* Diagnostic Result Panel */
+        #diagnostic-result {
+            margin-top: 22px;
+            padding: 20px;
+            border-radius: 6px;
+            display: none;
+            background-color: #fafafa;
+            border: 1px solid var(--border-color);
+            transition: opacity 0.22s ease;
+        }
+
+        .status-green {
+            border-left: 4px solid var(--success) !important;
+        }
+
+        .status-red {
+            border-left: 4px solid var(--danger) !important;
+        }
+
+        .diag-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 14px;
+            color: var(--text-muted);
+            font-size: 0.86rem;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .diag-meta-item strong {
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .diagnostic-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .stat-pill {
+            font-size: 0.88rem;
+            color: var(--text-main);
+            background: #ffffff;
+            padding: 10px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .stat-pill span {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+
+        /* Map Container & Keyless Greyscale Basemap Filter */
+        #map-container {
+            height: 300px;
+            width: 100%;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            margin-top: 15px;
+            background-color: #f1f3f4;
+            z-index: 1;
+            position: relative;
+        }
+
+        /* Filter strictly on tile pane so route polylines, turn dots, and truck SVG stay in full color */
+        #map-container .leaflet-tile-pane {
+            filter: grayscale(100%) contrast(95%) brightness(105%);
+        }
+
+        .map-fallback-msg {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Turn-by-Turn Directions Panel */
+        #tbt-panel {
+            display: none;
+            margin-top: 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background-color: #ffffff;
+            overflow: hidden;
+        }
+
+        .tbt-summary-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 14px;
+            background-color: #f8f9fa;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            color: var(--text-main);
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tbt-metrics {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .tbt-engine-badge {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 12px;
+            background-color: #e8f0fe;
+            color: #0d47a1;
+            border: 1px solid #d2e3fc;
+        }
+
+        .tbt-engine-badge.cached {
+            background-color: #f1f3f4;
+            color: #3c4043;
+            border-color: #dadce0;
+        }
+
+        #tbt-steps-list {
+            max-height: 155px;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .tbt-step-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 14px;
+            border-bottom: 1px solid #f1f3f4;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+
+        .tbt-step-item:last-child {
+            border-bottom: none;
+        }
+
+        .tbt-step-item:hover {
+            background-color: #e8f0fe;
+        }
+
+        .tbt-step-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .tbt-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+            background-color: #f1f3f4;
+            color: #0d47a1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.95rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .tbt-instruction {
+            color: var(--text-main);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tbt-distance {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+
+        /* --- Fleet Analytics View Styles --- */
+        .kpi-strip {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .kpi-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 18px 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .kpi-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .kpi-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .analytics-controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .dim-tabs {
+            display: inline-flex;
+            background: #e8eaed;
+            padding: 3px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            gap: 3px;
+        }
+
+        .dim-tab-btn {
+            background: transparent;
+            border: none;
+            padding: 7px 16px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .dim-tab-btn.active {
+            background: #ffffff;
+            color: var(--text-main);
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .highlight-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 18px;
+            margin-bottom: 20px;
+        }
+
+        .highlight-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 18px 22px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+        }
+
+        .highlight-card.best {
+            border-left: 4px solid var(--success);
+        }
+
+        .highlight-card.risk {
+            border-left: 4px solid var(--danger);
+        }
+
+        .highlight-tag {
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            margin-bottom: 6px;
+        }
+
+        .highlight-card.best .highlight-tag { color: var(--success); }
+        .highlight-card.risk .highlight-tag { color: var(--danger); }
+
+        .highlight-entity {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .highlight-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .highlight-meta strong {
+            color: var(--text-main);
+        }
+
+        /* Inline CSS Progress Bar for Reliability % */
+        .rel-cell {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 150px;
+        }
+
+        .rel-pct {
+            font-weight: 600;
+            width: 48px;
+            flex-shrink: 0;
+        }
+
+        .rel-bar-track {
+            flex: 1;
+            height: 8px;
+            background-color: #e8eaed;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rel-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.25s ease;
+        }
+
+        .bar-green { background-color: var(--success); }
+        .bar-amber { background-color: var(--warning); }
+        .bar-red { background-color: var(--danger); }
+
+        /* Collapsible Pre-Acceptance Telemetry Logs */
+        .table-toggle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            padding: 15px 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            margin-bottom: 14px;
+            transition: background-color 0.2s;
+            user-select: none;
+        }
+
+        .table-toggle-header:hover {
+            background-color: #fafafa;
+        }
+
+        #table-container {
+            display: none;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+            overflow: hidden;
+        }
+
+        /* Filter Bar & Pagination Controls */
+        .logs-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 18px;
+            background-color: #fafafa;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .col-filter {
+            padding: 7px 10px;
+            font-size: 0.84rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background-color: #ffffff;
+            color: var(--text-main);
+            transition: border-color 0.2s ease;
+        }
+
+        .col-filter:focus {
+            outline: none;
+            border-color: var(--map-route);
+        }
+
+        .match-counter {
+            font-size: 0.84rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .pagination-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .page-indicator {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: var(--text-main);
+            padding: 0 8px;
+        }
+
+        .logs-footer-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 18px;
+            background-color: #fafafa;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .table-scroll-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--card-bg);
+            font-size: 0.89rem;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #fafafa;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr.data-row, tr.analytics-row {
+            cursor: pointer;
+            transition: background-color 0.14s ease;
+        }
+
+        tr.data-row:hover, tr.analytics-row:hover {
+            background-color: #f0f4f8;
+        }
+
+        .badge {
+            padding: 4px 9px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .badge-pass {
+            background-color: #e6f4ea;
+            color: var(--success);
+            border: 1px solid #ceead6;
+        }
+
+        .badge-quarantine {
+            background-color: #fce8e6;
+            color: var(--danger);
+            border: 1px solid #fad2cf;
+        }
+
+        /* Floating Row Tooltip */
+        #row-tooltip {
+            position: absolute;
+            display: none;
+            background-color: #202124;
+            color: #ffffff;
+            padding: 12px 16px;
+            border-radius: 6px;
+            font-size: 0.86rem;
+            pointer-events: none;
+            z-index: 9999;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            max-width: 320px;
+            line-height: 1.45;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 1024px) {
+            .kpi-strip {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 960px) {
+            body {
+                padding: 16px;
+            }
+            header {
+                flex-direction: column;
+                text-align: center;
+                padding: 16px;
+            }
+            .header-left, .header-right {
+                justify-content: center;
+            }
+            .dashboard, .highlight-grid, .landing-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .diagnostic-stats, .diag-meta-grid, .kpi-strip {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LANDING / OPERATOR SIGN-IN SCREEN -->
+    <div id="landing-screen">
+        <div class="landing-topbar">
+            <div class="brand-lockup" aria-label="DatumTrace">
+                <svg width="30" height="30" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                    <circle cx="32" cy="32" r="20" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+                    <circle cx="32" cy="32" r="6" fill="#38bdf8"/>
+                    <line x1="32" y1="4" x2="32" y2="18" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="32" y1="46" x2="32" y2="60" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="4" y1="32" x2="18" y2="32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="46" y1="32" x2="60" y2="32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <span style="color:#ffffff; font-weight:700; font-size:1.05rem; letter-spacing:1.4px;">
+                    DATUM<span style="color:#38bdf8;">TRACE</span>
+                </span>
+            </div>
+            <span class="landing-badge">ISO / AS9100 Telemetry Suite</span>
+        </div>
+
+        <div class="landing-grid">
+            <!-- Left Column: Value Prop + Embedded Explainer Video -->
+            <div class="landing-hero-card">
+                <h1>Zero-Tolerance In-Transit Verification for Aerospace &amp; Semiconductor Freight</h1>
+                <p class="landing-hero-desc">
+                    Verify shock, tilt, harmonic vibration, and dew-point integrity before high-value avionics and EUV wafer pods ever cross your cleanroom receiving dock.
+                </p>
+
+                <div class="video-wrapper" id="explainer-wrapper">
+                    <!-- 60fps High-DPI Apple-Style Motion Graphics Explainer -->
+                    <canvas id="explainer-canvas" aria-label="DatumTrace Motion Explainer"></canvas>
+
+                    <!-- Glassmorphic Bottom Control Bar -->
+                    <div id="explainer-controls" class="explainer-controls">
+                        <button type="button" id="exp-play-btn" class="exp-icon-btn" title="Play / Pause" aria-label="Play or Pause">&#10074;&#10074;</button>
+                        <button type="button" id="exp-restart-btn" class="exp-icon-btn" title="Restart" aria-label="Restart">&#8634;</button>
+                        <div id="exp-scrubber" class="exp-scrubber" role="slider" aria-label="Explainer Progress" aria-valuemin="0" aria-valuemax="16" aria-valuenow="0">
+                            <div class="exp-scrubber-track">
+                                <div id="exp-progress-fill" class="exp-scrubber-fill"></div>
+                                <span class="exp-tick" style="left: 0%;"></span>
+                                <span class="exp-tick" style="left: 25%;"></span>
+                                <span class="exp-tick" style="left: 50%;"></span>
+                                <span class="exp-tick" style="left: 75%;"></span>
+                            </div>
+                        </div>
+                        <span id="exp-timecode" class="exp-timecode">0:00 / 0:16</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Generic Operator Sign-In / Start Card -->
+            <div class="login-card">
+                <h2>Operator Console Sign-In</h2>
+                <p class="login-card-sub">Access live air-ride transport diagnostics and fleet reliability analytics.</p>
+
+                <form id="login-form" onsubmit="window.enterDashboard(event)">
+                    <div class="form-group">
+                        <label for="operator-email">Operator Email / ID</label>
+                        <input type="text" id="operator-email" class="form-input" value="ops.demo@datumtrace.io" placeholder="ops.demo@datumtrace.io" autocomplete="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="operator-passcode">Access Passcode</label>
+                        <input type="password" id="operator-passcode" class="form-input" value="••••••••••••" placeholder="••••••••••••" autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="btn-full btn-primary-full">Sign In to Console</button>
+                    <button type="button" class="btn-full btn-guest-full" onclick="window.enterDashboard()">Launch Guest Demo</button>
+                </form>
+
+                <div class="login-footer-note">
+                    <strong>Simulated Telemetry Environment:</strong> Pre-loaded with 2,500 deterministic chain-of-custody records, fleet reliability rankings, and keyless OpenStreetMap + OSRM turn-by-turn routing.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION SHELL (Hidden until signed in) -->
+    <div id="app-shell">
+
+    <!-- Top Application Header -->
+    <header>
+        <div class="header-left">
+            <div class="brand-lockup" aria-label="DatumTrace">
+                <svg width="32" height="32" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+                    <circle cx="32" cy="32" r="20" fill="none" stroke="#ffffff" stroke-width="3.5"/>
+                    <circle cx="32" cy="32" r="6" fill="#38bdf8"/>
+                    <line x1="32" y1="4" x2="32" y2="18" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="32" y1="46" x2="32" y2="60" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="4" y1="32" x2="18" y2="32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                    <line x1="46" y1="32" x2="60" y2="32" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <span style="color:#ffffff; font-weight:700; font-size:1.08rem; letter-spacing:1.4px;">
+                    DATUM<span style="color:#38bdf8;">TRACE</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <h1>Pre-Acceptance Cargo Diagnostics</h1>
+            <p>High-Tolerance Aerospace &amp; Semiconductor Freight Telemetry</p>
+        </div>
+
+        <div class="header-right">
+            <span style="font-size: 0.9rem; font-weight: 500; color: #ffffff;">
+                <span style="color: var(--success); font-size: 1.2rem; vertical-align: middle; margin-right: 4px;">●</span> Telemetry Live
+            </span>
+            <button type="button" class="btn-signout" onclick="window.signOutToLanding()">Sign Out</button>
+        </div>
+    </header>
+
+    <!-- View Switcher Navigation -->
+    <div class="view-switcher-bar">
+        <div class="segmented-tabs" role="tablist" aria-label="Dashboard Views">
+            <button id="tab-btn-live" class="segmented-tab-btn active" role="tab" aria-selected="true" onclick="window.switchMainView('live')">
+                Live Diagnostics
+            </button>
+            <button id="tab-btn-analytics" class="segmented-tab-btn" role="tab" aria-selected="false" onclick="window.switchMainView('analytics')">
+                Fleet Analytics
+            </button>
+        </div>
+    </div>
+
+    <!-- TAB 1: LIVE DIAGNOSTICS VIEW -->
+    <section id="view-live" class="view-section active">
+        <div class="dashboard">
+            <!-- Left Card: Live Inspection Engine -->
+            <div class="card">
+                <h2>Live Inspection Engine</h2>
+                <p style="color: var(--text-muted); font-size: 0.94rem; margin-top: 0;">
+                    Scan an arriving air-ride transport, or select any audited shipment from the telemetry logs below to inspect its shock, tilt, vibration, and humidity profile.
+                </p>
+                <button class="btn" onclick="window.runRandomDiagnostic()">Scan Arriving Transport</button>
+
+                <div id="diagnostic-result">
+                    <div class="diag-meta-grid">
+                        <div class="diag-meta-item">Manifest: <strong id="diag-manifest">--</strong></div>
+                        <div class="diag-meta-item">Truck ID: <strong id="diag-truck">--</strong></div>
+                        <div class="diag-meta-item">Driver: <strong id="diag-driver">--</strong></div>
+                        <div class="diag-meta-item">Payload: <strong id="diag-payload">--</strong></div>
+                    </div>
+                    <h3 id="diag-title" style="margin: 0 0 8px 0; font-size: 1.08rem;"></h3>
+                    <p id="diag-desc" style="margin: 0; color: var(--text-muted); font-size: 0.92rem; line-height: 1.45;"></p>
+                    <div class="diagnostic-stats">
+                        <div class="stat-pill"><span>Peak Shock</span><strong id="diag-shock">--</strong></div>
+                        <div class="stat-pill"><span>Max Tilt</span><strong id="diag-tilt">--</strong></div>
+                        <div class="stat-pill"><span>Vibration</span><strong id="diag-vib">--</strong></div>
+                        <div class="stat-pill"><span>Rel. Humidity</span><strong id="diag-rh">--</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Card: Active Transit Route & Turn-by-Turn -->
+            <div class="card">
+                <h2>Active Transit Route &amp; Turn-by-Turn</h2>
+                <p id="route-info" style="color: var(--text-muted); font-size: 0.94rem; margin-top: 0; margin-bottom: 0;">
+                    Awaiting Transport Scan...
+                </p>
+                <div id="map-container"></div>
+
+                <div id="tbt-panel">
+                    <div class="tbt-summary-bar">
+                        <div class="tbt-metrics">
+                            <span id="tbt-total-dist">-- km</span>
+                            <span style="color: var(--border-color);">|</span>
+                            <span id="tbt-total-time">-- min</span>
+                        </div>
+                        <span id="tbt-engine-status" class="tbt-engine-badge cached">Cached Road Network</span>
+                    </div>
+                    <ul id="tbt-steps-list"></ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TAB 2: FLEET ANALYTICS VIEW -->
+    <section id="view-analytics" class="view-section">
+        <!-- Top KPI Strip -->
+        <div class="kpi-strip">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Audited Loads</div>
+                <div class="kpi-value" id="kpi-total-loads">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Fleet Reliability Rate</div>
+                <div class="kpi-value" id="kpi-reliability" style="color: var(--success);">--%</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Total Quarantines</div>
+                <div class="kpi-value" id="kpi-quarantines" style="color: var(--danger);">--</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Fleet Mean Peak Shock</div>
+                <div class="kpi-value" id="kpi-mean-shock">-- G</div>
+            </div>
+        </div>
+
+        <!-- Dimension Switcher & Highlight Cards -->
+        <div class="analytics-controls-bar">
+            <div class="dim-tabs" role="tablist" aria-label="Analytics Dimension">
+                <button id="dim-btn-truck" class="dim-tab-btn active" onclick="window.switchAnalyticsDimension('truck')">By Truck</button>
+                <button id="dim-btn-driver" class="dim-tab-btn" onclick="window.switchAnalyticsDimension('driver')">By Driver</button>
+                <button id="dim-btn-route" class="dim-tab-btn" onclick="window.switchAnalyticsDimension('route')">By Route</button>
+            </div>
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+                Click any ranked row to drill down into its audited shipment logs below.
+            </span>
+        </div>
+
+        <div class="highlight-grid">
+            <div class="highlight-card best">
+                <div class="highlight-tag">Most Reliable</div>
+                <div class="highlight-entity" id="hl-best-entity">--</div>
+                <div class="highlight-meta" id="hl-best-meta"></div>
+            </div>
+            <div class="highlight-card risk">
+                <div class="highlight-tag">Highest Risk</div>
+                <div class="highlight-entity" id="hl-risk-entity">--</div>
+                <div class="highlight-meta" id="hl-risk-meta"></div>
+            </div>
+        </div>
+
+        <!-- Ranked Reliability Table -->
+        <div class="card" style="margin-bottom: 22px; padding: 0; overflow: hidden;">
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                <h2 id="analytics-table-title" style="margin: 0; border: none; padding: 0; font-size: 1.05rem;">Ranked Reliability — By Truck</h2>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">Sorted by Reliability % (desc), tie-broken by Mean Shock (asc)</span>
+            </div>
+            <div class="table-scroll-wrap">
+                <table id="analyticsTable">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Entity</th>
+                            <th>Total Loads</th>
+                            <th>Quarantines</th>
+                            <th>Reliability Rate</th>
+                            <th>Mean Shock (G)</th>
+                            <th>Mean Vibration (Hz)</th>
+                            <th>Dominant Breach</th>
+                        </tr>
+                    </thead>
+                    <tbody id="analytics-tbody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- SHARED: COLLAPSIBLE PAGINATED PRE-ACCEPTANCE TELEMETRY LOGS -->
+    <div id="logs-section-anchor" class="table-toggle-header" onclick="window.toggleTable(event)">
+        <div>
+            <h2 style="font-size: 1.15rem; margin: 0; color: var(--text-main);">Pre-Acceptance Telemetry Logs — 2,500 Audited Shipments</h2>
+            <p style="margin: 4px 0 0 0; font-size: 0.89rem; color: var(--text-muted);">
+                Deterministic 12-month chain-of-custody archive (50 rows/page) — Click any row to load into Live Diagnostics
+            </p>
+        </div>
+        <div id="table-toggle-icon" style="font-size: 1.8rem; color: var(--text-muted); font-weight: 300; padding: 0 10px;">+</div>
+    </div>
+
+    <div id="table-container">
+        <!-- Top Filter & Pagination Toolbar -->
+        <div class="logs-toolbar">
+            <div class="filter-controls">
+                <select id="filter-status" class="col-filter" onchange="window.applyLogFilters()">
+                    <option value="">All Statuses</option>
+                    <option value="Pass">Pass</option>
+                    <option value="Quarantine">Quarantine</option>
+                </select>
+                <select id="filter-truck" class="col-filter" onchange="window.applyLogFilters()">
+                    <option value="">All Trucks</option>
+                </select>
+                <select id="filter-driver" class="col-filter" onchange="window.applyLogFilters()">
+                    <option value="">All Drivers</option>
+                </select>
+                <select id="filter-route" class="col-filter" onchange="window.applyLogFilters()">
+                    <option value="">All Routes</option>
+                </select>
+                <button class="btn-secondary" onclick="window.resetLogFilters()">Reset Filters</button>
+                <span id="logs-match-counter" class="match-counter">Showing 1–50 of 2,500 matching loads</span>
+            </div>
+
+            <div class="pagination-bar">
+                <button class="btn-secondary pg-first" onclick="window.goToPage(1)">First</button>
+                <button class="btn-secondary pg-prev" onclick="window.goToPage(window.currentPage - 1)">Prev</button>
+                <span class="page-indicator pg-label">Page 1 of 50</span>
+                <button class="btn-secondary pg-next" onclick="window.goToPage(window.currentPage + 1)">Next</button>
+                <button class="btn-secondary pg-last" onclick="window.goToPage(window.totalPages)">Last</button>
+            </div>
+        </div>
+
+        <!-- Paginated Table Body -->
+        <div class="table-scroll-wrap">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Manifest ID</th>
+                        <th>Date</th>
+                        <th>Truck</th>
+                        <th>Driver</th>
+                        <th>Route</th>
+                        <th>Peak Shock (G)</th>
+                        <th>Max Tilt (°)</th>
+                        <th>Vibration (Hz)</th>
+                        <th>Humidity (%)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="logs-tbody"></tbody>
+            </table>
+        </div>
+
+        <!-- Bottom Pagination Bar -->
+        <div class="logs-footer-bar">
+            <span id="logs-match-counter-bottom" class="match-counter">Showing 1–50 of 2,500 matching loads</span>
+            <div class="pagination-bar">
+                <button class="btn-secondary pg-first" onclick="window.goToPage(1)">First</button>
+                <button class="btn-secondary pg-prev" onclick="window.goToPage(window.currentPage - 1)">Prev</button>
+                <span class="page-indicator pg-label">Page 1 of 50</span>
+                <button class="btn-secondary pg-next" onclick="window.goToPage(window.currentPage + 1)">Next</button>
+                <button class="btn-secondary pg-last" onclick="window.goToPage(window.totalPages)">Last</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Row Tooltip -->
+    <div id="row-tooltip"></div>
+
+    </div> <!-- End #app-shell -->
+
+    <script>
+        // --- Global Application State ---
+        window.appDataset = [];
+        window.filteredDataset = [];
+        window.currentPage = 1;
+        window.pageSize = 50;
+        window.totalPages = 1;
+        window.currentAnalyticsDimension = 'truck';
+
+        window.mapInstance = null;
+        window.routeLayerGroup = null;
+        window.highlightMarker = null;
+        window.routeRequestCounter = 0;
+
+        // Central Semiconductor Logistics Hub (London)
+        const logisticsHub = { lat: 51.5195, lng: -0.1437 };
+
+        // Fixed Entity Pools
+        const TRUCK_POOL = [
+            "DT-101", "DT-102", "DT-103", "DT-104", "DT-105",
+            "DT-106", "DT-107", "DT-108", "DT-109", "DT-110"
+        ];
+
+        const DRIVER_POOL = [
+            "M. Vance", "R. Patel", "S. Kowalski", "L. Chen", "D. Okafor",
+            "J. Henderson", "A. Morales", "K. Lindqvist", "T. Brooks", "E. Sato"
+        ];
+
+        const PAYLOAD_POOL = [
+            "EUV Lithography Wafer Pod",
+            "Avionics Flight Computer",
+            "Satellite Optical Array",
+            "GaN Power Module Rack",
+            "Inertial Gyroscope Assembly"
+        ];
+
+        // 5 London/UK Cleanroom Routes with detailed street-following fallback waypoints & turn steps
+        const SIMULATED_ROUTES = [
+            {
+                name: "Fab Site A — Westminster Optics Lab",
+                destination: { lat: 51.4985, lng: -0.1012 },
+                distance: 4650,
+                duration: 1020,
+                path: [
+                    [51.5195, -0.1437], [51.5184, -0.1433], [51.5169, -0.1426],
+                    [51.5152, -0.1419], [51.5146, -0.1392], [51.5139, -0.1361],
+                    [51.5126, -0.1325], [51.5108, -0.1309], [51.5091, -0.1292],
+                    [51.5074, -0.1278], [51.5045, -0.1264], [51.5010, -0.1246],
+                    [51.5008, -0.1195], [51.5007, -0.1145], [51.4996, -0.1085],
+                    [51.4985, -0.1012]
+                ],
+                steps: [
+                    { type: "depart", modifier: "straight", instruction: "Head south on Great Portland St", distance: 490, location: [51.5195, -0.1437] },
+                    { type: "turn", modifier: "left", instruction: "Turn left onto Oxford St", distance: 680, location: [51.5152, -0.1419] },
+                    { type: "turn", modifier: "right", instruction: "Turn right onto Charing Cross Rd", distance: 720, location: [51.5126, -0.1325] },
+                    { type: "continue", modifier: "straight", instruction: "Continue onto Whitehall", distance: 740, location: [51.5074, -0.1278] },
+                    { type: "turn", modifier: "left", instruction: "Turn left onto Westminster Bridge Rd", distance: 1210, location: [51.5010, -0.1246] },
+                    { type: "turn", modifier: "slight right", instruction: "Keep right onto St George's Rd", distance: 810, location: [51.5007, -0.1145] },
+                    { type: "arrive", modifier: "", instruction: "Arrive at Fab Site A — Westminster Optics Lab", distance: 0, location: [51.4985, -0.1012] }
+                ]
+            },
+            {
+                name: "Fab Site B — City Avionics Vault",
+                destination: { lat: 51.5125, lng: -0.0880 },
+                distance: 4420,
+                duration: 960,
+                path: [
+                    [51.5195, -0.1437], [51.5201, -0.1419], [51.5206, -0.1391],
+                    [51.5210, -0.1355], [51.5195, -0.1328], [51.5182, -0.1304],
+                    [51.5177, -0.1271], [51.5174, -0.1248], [51.5179, -0.1206],
+                    [51.5181, -0.1162], [51.5182, -0.1112], [51.5169, -0.1072],
+                    [51.5158, -0.1021], [51.5142, -0.0968], [51.5134, -0.0905],
+                    [51.5125, -0.0880]
+                ],
+                steps: [
+                    { type: "depart", modifier: "straight", instruction: "Head east on New Cavendish St", distance: 610, location: [51.5195, -0.1437] },
+                    { type: "turn", modifier: "right", instruction: "Turn right onto Gower St", distance: 470, location: [51.5210, -0.1355] },
+                    { type: "turn", modifier: "left", instruction: "Turn left onto High Holborn", distance: 1350, location: [51.5182, -0.1304] },
+                    { type: "continue", modifier: "slight right", instruction: "Continue onto Holborn Viaduct", distance: 780, location: [51.5182, -0.1112] },
+                    { type: "continue", modifier: "straight", instruction: "Continue onto Cheapside", distance: 890, location: [51.5158, -0.1021] },
+                    { type: "turn", modifier: "right", instruction: "Turn right onto King William St", distance: 320, location: [51.5134, -0.0905] },
+                    { type: "arrive", modifier: "", instruction: "Arrive at Fab Site B — City Avionics Vault", distance: 0, location: [51.5125, -0.0880] }
+                ]
+            },
+            {
+                name: "Fab Site C — Canary Wharf Wafer Terminal",
+                destination: { lat: 51.5040, lng: -0.0190 },
+                distance: 9850,
+                duration: 1860,
+                path: [
+                    [51.5195, -0.1437], [51.5174, -0.1428], [51.5152, -0.1419],
+                    [51.5159, -0.1365], [51.5166, -0.1302], [51.5174, -0.1225],
+                    [51.5182, -0.1112], [51.5158, -0.1015], [51.5133, -0.0886],
+                    [51.5116, -0.0812], [51.5108, -0.0755], [51.5105, -0.0640],
+                    [51.5109, -0.0520], [51.5112, -0.0425], [51.5102, -0.0345],
+                    [51.5078, -0.0240], [51.5040, -0.0190]
+                ],
+                steps: [
+                    { type: "depart", modifier: "straight", instruction: "Head south on Great Portland St", distance: 490, location: [51.5195, -0.1437] },
+                    { type: "turn", modifier: "left", instruction: "Turn left onto Oxford St / New Oxford St", distance: 1520, location: [51.5152, -0.1419] },
+                    { type: "continue", modifier: "straight", instruction: "Continue onto Holborn & Cheapside", distance: 2350, location: [51.5174, -0.1225] },
+                    { type: "turn", modifier: "slight right", instruction: "Bear right onto Eastcheap / Tower Hill", distance: 1210, location: [51.5133, -0.0886] },
+                    { type: "continue", modifier: "straight", instruction: "Continue onto The Highway (A1203)", distance: 2680, location: [51.5108, -0.0755] },
+                    { type: "roundabout", modifier: "right", instruction: "Take 2nd exit onto Aspen Way", distance: 1120, location: [51.5102, -0.0345] },
+                    { type: "turn", modifier: "right", instruction: "Turn right onto North Colonnade", distance: 480, location: [51.5078, -0.0240] },
+                    { type: "arrive", modifier: "", instruction: "Arrive at Fab Site C — Canary Wharf Wafer Terminal", distance: 0, location: [51.5040, -0.0190] }
+                ]
+            },
+            {
+                name: "Fab Site D — Camden Cleanroom Annex",
+                destination: { lat: 51.5400, lng: -0.1420 },
+                distance: 2780,
+                duration: 660,
+                path: [
+                    [51.5195, -0.1437], [51.5210, -0.1440], [51.5224, -0.1442],
+                    [51.5236, -0.1444], [51.5241, -0.1431], [51.5246, -0.1418],
+                    [51.5256, -0.1404], [51.5268, -0.1398], [51.5290, -0.1392],
+                    [51.5315, -0.1388], [51.5334, -0.1395], [51.5352, -0.1404],
+                    [51.5369, -0.1415], [51.5384, -0.1426], [51.5400, -0.1420]
+                ],
+                steps: [
+                    { type: "depart", modifier: "straight", instruction: "Head north on Great Portland St", distance: 460, location: [51.5195, -0.1437] },
+                    { type: "turn", modifier: "right", instruction: "Turn right onto Euston Rd (A501)", distance: 390, location: [51.5236, -0.1444] },
+                    { type: "turn", modifier: "left", instruction: "Turn left onto Hampstead Rd (A400)", distance: 760, location: [51.5268, -0.1398] },
+                    { type: "continue", modifier: "straight", instruction: "Continue onto Camden High St", distance: 950, location: [51.5315, -0.1388] },
+                    { type: "turn", modifier: "slight right", instruction: "Keep right onto Chalk Farm Rd", distance: 220, location: [51.5384, -0.1426] },
+                    { type: "arrive", modifier: "", instruction: "Arrive at Fab Site D — Camden Cleanroom Annex", distance: 0, location: [51.5400, -0.1420] }
+                ]
+            },
+            {
+                name: "Fab Site E — Paddington Aerospace Depot",
+                destination: { lat: 51.5175, lng: -0.1750 },
+                distance: 2640,
+                duration: 600,
+                path: [
+                    [51.5195, -0.1437], [51.5208, -0.1439], [51.5220, -0.1441],
+                    [51.5229, -0.1443], [51.5227, -0.1476], [51.5224, -0.1518],
+                    [51.5221, -0.1558], [51.5218, -0.1595], [51.5212, -0.1631],
+                    [51.5204, -0.1662], [51.5195, -0.1688], [51.5186, -0.1712],
+                    [51.5180, -0.1731], [51.5175, -0.1750]
+                ],
+                steps: [
+                    { type: "depart", modifier: "straight", instruction: "Head north on Great Portland St", distance: 380, location: [51.5195, -0.1437] },
+                    { type: "turn", modifier: "left", instruction: "Turn left onto Marylebone Rd (A501)", distance: 1210, location: [51.5229, -0.1443] },
+                    { type: "turn", modifier: "slight left", instruction: "Keep left onto Edgware Rd", distance: 520, location: [51.5218, -0.1595] },
+                    { type: "turn", modifier: "right", instruction: "Turn right onto Praed St", distance: 530, location: [51.5204, -0.1662] },
+                    { type: "arrive", modifier: "", instruction: "Arrive at Fab Site E — Paddington Aerospace Depot", distance: 0, location: [51.5175, -0.1750] }
+                ]
+            }
+        ];
+
+        // --- Mulberry32 Seeded PRNG (Deterministic) ---
+        function mulberry32(seed) {
+            let a = seed >>> 0;
+            return function() {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        /**
+         * Generates 2,500 deterministic aerospace/semiconductor shipments spread across
+         * the last 12 months up to Dec 2026, with realistic weighted entity outliers.
+         */
+        function generateSeededDataset() {
+            const rand = mulberry32(20260314);
+            const randRange = (min, max) => min + rand() * (max - min);
+            const randInt = (min, max) => Math.floor(randRange(min, max + 1));
+
+            const startEpoch = new Date('2026-01-01T08:00:00Z').getTime();
+            const endEpoch = new Date('2026-12-24T18:00:00Z').getTime();
+            const totalRecords = 2500;
+
+            const records = [];
+
+            for (let i = 0; i < totalRecords; i++) {
+                const truckId = TRUCK_POOL[Math.floor(rand() * TRUCK_POOL.length)];
+                const driver = DRIVER_POOL[Math.floor(rand() * DRIVER_POOL.length)];
+                const routeIndex = Math.floor(rand() * SIMULATED_ROUTES.length);
+                const routeName = SIMULATED_ROUTES[routeIndex].name;
+                const payload = PAYLOAD_POOL[Math.floor(rand() * PAYLOAD_POOL.length)];
+
+                // Spread dates chronologically with slight jitter across 2026
+                const frac = i / totalRecords;
+                const ts = startEpoch + frac * (endEpoch - startEpoch) + (rand() - 0.5) * 86400000;
+                const clampedTs = Math.max(startEpoch, Math.min(endEpoch, ts));
+                const dateStr = new Date(clampedTs).toISOString().split('T')[0];
+
+                // Base nominal telemetry
+                let shock = randRange(0.4, 2.2);      // G
+                let tilt = randRange(0.8, 7.5);       // degrees
+                let vibration = randRange(12, 31);    // Hz
+                let humidity = randRange(28, 48);     // % RH
+
+                // Entity-specific baseline shifts for realistic tie-breaking
+                if (truckId === "DT-104") shock += 0.45;
+                if (truckId === "DT-109") humidity += 4.5;
+                if (driver === "M. Vance" || driver === "E. Sato") {
+                    shock = Math.max(0.3, shock - 0.35);
+                    vibration = Math.max(10, vibration - 2.5);
+                }
+                if (driver === "D. Okafor" || driver === "T. Brooks") shock += 0.3;
+                if (routeIndex === 2) { // Fab Site C — Canary Wharf Wafer Terminal
+                    vibration += 4.5;
+                    shock += 0.25;
+                }
+
+                // Weighted quarantine probability (targets ~7-9% overall fleet quarantine rate)
+                let breachProb = 0.042;
+                if (truckId === "DT-104") breachProb += 0.095;
+                if (truckId === "DT-109") breachProb += 0.085;
+                if (driver === "D. Okafor") breachProb += 0.060;
+                if (driver === "T. Brooks") breachProb += 0.055;
+                if (driver === "M. Vance" || driver === "E. Sato") breachProb *= 0.35;
+                if (routeIndex === 2) breachProb += 0.055;
+
+                let result = "Pass";
+                let failureReason = null;
+
+                if (rand() < breachProb) {
+                    result = "Quarantine";
+
+                    // Choose breach mode weighted by entity outlier profile
+                    const rMode = rand();
+                    let mode = "shock";
+
+                    if (truckId === "DT-109" && rMode < 0.72) {
+                        mode = "humidity";
+                    } else if (truckId === "DT-104" && rMode < 0.70) {
+                        mode = "shock";
+                    } else if ((driver === "D. Okafor" || driver === "T. Brooks") && rMode < 0.65) {
+                        mode = "shock";
+                    } else if (routeIndex === 2 && rMode < 0.62) {
+                        mode = rMode < 0.38 ? "vibration" : "shock";
+                    } else {
+                        if (rMode < 0.34) mode = "shock";
+                        else if (rMode < 0.56) mode = "tilt";
+                        else if (rMode < 0.78) mode = "vibration";
+                        else mode = "humidity";
+                    }
+
+                    if (mode === "shock") {
+                        shock = randRange(3.6, 6.2);
+                        failureReason = "Shock Threshold Exceeded (>3.5G)";
+                    } else if (mode === "tilt") {
+                        tilt = randRange(15.4, 24.5);
+                        failureReason = "Excessive Tilt Angle (>15°)";
+                    } else if (mode === "vibration") {
+                        vibration = randRange(46.0, 68.0);
+                        failureReason = "Sustained Resonance Vibration (>45Hz)";
+                    } else {
+                        humidity = randRange(66.0, 82.0);
+                        failureReason = "Condensation / Dew Point Risk (>65% RH)";
+                    }
+                }
+
+                records.push({
+                    manifestId: `DT-2026-${String(i + 1).padStart(4, '0')}`,
+                    date: dateStr,
+                    truckId,
+                    driver,
+                    routeIndex,
+                    routeName,
+                    payload,
+                    shock: parseFloat(shock.toFixed(2)),
+                    tilt: parseFloat(tilt.toFixed(1)),
+                    vibration: parseFloat(vibration.toFixed(1)),
+                    humidity: Math.round(humidity),
+                    result,
+                    failureReason
+                });
+            }
+
+            // Most recent shipments first
+            records.reverse();
+            window.appDataset = records;
+            window.filteredDataset = records.slice();
+        }
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            try {
+                generateSeededDataset();
+                populateFilterDropdowns();
+                renderAnalyticsView();
+                window.applyLogFilters();
+                setupExplainerVideo();
+            } catch (err) {
+                console.error("Initialization error:", err);
+            }
+        });
+
+        // --- Landing Page & Explainer Video Controls ---
+        // --- Landing Page & Explainer Controls ---
+        window.explainerEngine = null;
+
+        function createCanvasExplainer() {
+            const canvas = document.getElementById('explainer-canvas');
+            const wrapper = document.getElementById('explainer-wrapper');
+            const playBtn = document.getElementById('exp-play-btn');
+            const restartBtn = document.getElementById('exp-restart-btn');
+            const scrubber = document.getElementById('exp-scrubber');
+            const progressFill = document.getElementById('exp-progress-fill');
+            const timecodeEl = document.getElementById('exp-timecode');
+            if (!canvas || !wrapper) return null;
+
+            const ctx = canvas.getContext('2d');
+            const DURATION = 16.0; // 16-second seamless loop across 4 scenes
+            let elapsed = 0;
+            let isPlaying = true;
+            let rafId = null;
+            let lastTs = null;
+            let width = 640;
+            let height = 360;
+
+            const clamp01 = (v) => Math.max(0, Math.min(1, v));
+            const easeOutCubic = (t) => 1 - Math.pow(1 - clamp01(t), 3);
+            const easeInOutCubic = (t) => {
+                const x = clamp01(t);
+                return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            };
+
+            function resize() {
+                const rect = wrapper.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                width = rect.width;
+                height = rect.height;
+                canvas.width = Math.round(width * dpr);
+                canvas.height = Math.round(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            function drawRoundedRect(x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            function drawStudioBackground() {
+                const bg = ctx.createRadialGradient(width * 0.5, height * 0.36, 10, width * 0.5, height * 0.5, width * 0.72);
+                bg.addColorStop(0, '#111827');
+                bg.addColorStop(0.55, '#090d14');
+                bg.addColorStop(1, '#040609');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, width, height);
+
+                // Subtle architectural studio grid
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.05)';
+                ctx.lineWidth = 1;
+                const step = Math.max(28, width / 18);
+                ctx.beginPath();
+                for (let x = step; x < width; x += step) {
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, height);
+                }
+                for (let y = step; y < height; y += step) {
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(width, y);
+                }
+                ctx.stroke();
+            }
+
+            function drawCaption(headline, subline, alpha) {
+                ctx.save();
+                ctx.globalAlpha = clamp01(alpha);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = `600 ${Math.max(14, Math.round(width * 0.029))}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+                ctx.fillText(headline, width * 0.5, height * 0.77);
+
+                if (subline) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = `400 ${Math.max(10, Math.round(width * 0.017))}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+                    ctx.fillText(subline, width * 0.5, height * 0.835);
+                }
+                ctx.restore();
+            }
+
+            // Scene 1 (0–4s): Isometric Air-Ride Crate + Matte-Black DatumTrace Sensor + Pulses
+            function drawScene1(t) {
+                const fadeIn = easeOutCubic(t / 0.65);
+                const fadeOut = 1 - easeInOutCubic((t - 3.35) / 0.65);
+                const alpha = fadeIn * fadeOut;
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+
+                const cx = width * 0.5;
+                const cy = height * 0.41;
+                const s = Math.min(width, height) * 0.25;
+                const lift = (1 - easeOutCubic(t / 1.1)) * 18;
+
+                // Soft studio floor shadow
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+                ctx.beginPath();
+                ctx.ellipse(cx, cy + s * 0.92, s * 1.12, s * 0.28, 0, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Isometric freight crate (Top, Left, Right faces)
+                const topY = cy - s * 0.55 + lift;
+                const midY = cy + lift;
+                const botY = cy + s * 0.62 + lift;
+                const dx = s * 0.96;
+                const dy = s * 0.44;
+
+                // Top face
+                ctx.beginPath();
+                ctx.moveTo(cx, topY - dy);
+                ctx.lineTo(cx + dx, topY);
+                ctx.lineTo(cx, topY + dy);
+                ctx.lineTo(cx - dx, topY);
+                ctx.closePath();
+                ctx.fillStyle = '#1e293b';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.28)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                // Left face
+                ctx.beginPath();
+                ctx.moveTo(cx - dx, topY);
+                ctx.lineTo(cx, topY + dy);
+                ctx.lineTo(cx, botY + dy * 0.32);
+                ctx.lineTo(cx - dx, botY - dy * 0.68);
+                ctx.closePath();
+                ctx.fillStyle = '#0f172a';
+                ctx.fill();
+                ctx.stroke();
+
+                // Right face
+                ctx.beginPath();
+                ctx.moveTo(cx + dx, topY);
+                ctx.lineTo(cx, topY + dy);
+                ctx.lineTo(cx, botY + dy * 0.32);
+                ctx.lineTo(cx + dx, botY - dy * 0.68);
+                ctx.closePath();
+                ctx.fillStyle = '#162032';
+                ctx.fill();
+                ctx.stroke();
+
+                // Matte-black DatumTrace Sensor Module mounted on top face
+                const modW = s * 0.44;
+                const modH = s * 0.22;
+                ctx.fillStyle = '#05070a';
+                drawRoundedRect(cx - modW * 0.5, topY - modH * 0.5, modW, modH, 6);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                // Telemetry radar rings expanding from sensor module
+                for (let i = 0; i < 3; i++) {
+                    const phase = ((t * 0.85) + i * 0.33) % 1;
+                    const rX = modW * 0.45 + phase * s * 1.15;
+                    const rY = modH * 0.45 + phase * s * 0.54;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, topY, rX, rY, 0, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - phase) * 0.65})`;
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                }
+
+                // Glowing sensor core LED
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(cx, topY, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.restore();
+                drawCaption('Every micron matters in transit.', 'AIR-RIDE ISOLATION  •  MATTE-BLACK DATUMTRACE SENSOR', alpha);
+            }
+
+            // Scene 2 (4–8s): 4-Axis Telemetry Waveforms + Brief Transient Bump Settling Within Spec
+            function drawScene2(t) {
+                const fadeIn = easeOutCubic(t / 0.55);
+                const fadeOut = 1 - easeInOutCubic((t - 3.4) / 0.6);
+                const alpha = fadeIn * fadeOut;
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+
+                const padX = width * 0.085;
+                const startY = height * 0.13;
+                const panelW = width - padX * 2;
+                const rowH = height * 0.125;
+                const gap = height * 0.022;
+
+                // Brief transient bump around t = 1.55s that dampens cleanly
+                const bump = Math.exp(-Math.pow((t - 1.55) / 0.32, 2));
+
+                const channels = [
+                    { label: 'PEAK SHOCK', unit: 'G', value: (0.82 + bump * 1.48).toFixed(2), color: '#38bdf8', freq: 5.5, amp: 0.28 + bump * 0.55 },
+                    { label: 'MAX TILT', unit: '°', value: (2.1 + bump * 2.8).toFixed(1), color: '#818cf8', freq: 3.1, amp: 0.22 + bump * 0.32 },
+                    { label: 'VIBRATION', unit: 'Hz', value: (18.4 + bump * 9.2).toFixed(1), color: '#34d399', freq: 9.2, amp: 0.26 + bump * 0.42 },
+                    { label: 'REL. HUMIDITY', unit: '%', value: Math.round(38 + Math.sin(t * 1.2) * 1.5), color: '#f59e0b', freq: 1.8, amp: 0.14 }
+                ];
+
+                channels.forEach((ch, idx) => {
+                    const y = startY + idx * (rowH + gap);
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                    drawRoundedRect(padX, y, panelW, rowH, 6);
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+
+                    // Channel Label
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.textAlign = 'left';
+                    ctx.font = `600 ${Math.max(9, Math.round(width * 0.0145))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+                    ctx.fillText(ch.label, padX + 12, y + rowH * 0.42);
+
+                    // Live Readout
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = `700 ${Math.max(11, Math.round(width * 0.019))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+                    ctx.fillText(`${ch.value} ${ch.unit}`, padX + 12, y + rowH * 0.78);
+
+                    // Oscillating Waveform
+                    const waveX = padX + panelW * 0.26;
+                    const waveW = panelW * 0.69;
+                    const waveMidY = y + rowH * 0.5;
+                    const maxAmp = rowH * 0.34;
+
+                    ctx.beginPath();
+                    const samples = 56;
+                    for (let i = 0; i <= samples; i++) {
+                        const frac = i / samples;
+                        const px = waveX + frac * waveW;
+                        const env = Math.sin(frac * Math.PI);
+                        const py = waveMidY + Math.sin(frac * Math.PI * ch.freq - t * 6.5 + idx) * maxAmp * ch.amp * env;
+                        if (i === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    }
+                    ctx.strokeStyle = ch.color;
+                    ctx.lineWidth = 1.9;
+                    ctx.stroke();
+                });
+
+                ctx.restore();
+                drawCaption('Continuous shock, tilt, vibration & dew-point sensing.', '4-AXIS REAL-TIME TELEMETRY  •  WITHIN ISO/AS9100 SPEC', alpha);
+            }
+
+            // Scene 3 (8–12s): Dark-Mode Route Schematic + Arrival at Cleanroom Dock + Verified Badge
+            function drawScene3(t) {
+                const fadeIn = easeOutCubic(t / 0.55);
+                const fadeOut = 1 - easeInOutCubic((t - 3.4) / 0.6);
+                const alpha = fadeIn * fadeOut;
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+
+                const routePts = [
+                    { x: width * 0.14, y: height * 0.52 },
+                    { x: width * 0.34, y: height * 0.52 },
+                    { x: width * 0.46, y: height * 0.30 },
+                    { x: width * 0.68, y: height * 0.30 },
+                    { x: width * 0.84, y: height * 0.44 }
+                ];
+
+                // Dashed guide track
+                ctx.beginPath();
+                routePts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+                ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+                ctx.lineWidth = 4;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Progress along route (arrives at t = 2.1s)
+                const travel = easeInOutCubic(t / 2.1);
+                const arrived = t >= 2.1;
+
+                // Compute polyline segments
+                let totalLen = 0;
+                const segLens = [];
+                for (let i = 0; i < routePts.length - 1; i++) {
+                    const len = Math.hypot(routePts[i + 1].x - routePts[i].x, routePts[i + 1].y - routePts[i].y);
+                    segLens.push(len);
+                    totalLen += len;
+                }
+
+                let targetDist = travel * totalLen;
+                let curX = routePts[0].x;
+                let curY = routePts[0].y;
+
+                ctx.beginPath();
+                ctx.moveTo(routePts[0].x, routePts[0].y);
+                for (let i = 0; i < segLens.length; i++) {
+                    if (targetDist >= segLens[i]) {
+                        ctx.lineTo(routePts[i + 1].x, routePts[i + 1].y);
+                        targetDist -= segLens[i];
+                        curX = routePts[i + 1].x;
+                        curY = routePts[i + 1].y;
+                    } else {
+                        const r = segLens[i] > 0 ? targetDist / segLens[i] : 0;
+                        curX = routePts[i].x + (routePts[i + 1].x - routePts[i].x) * r;
+                        curY = routePts[i].y + (routePts[i + 1].y - routePts[i].y) * r;
+                        ctx.lineTo(curX, curY);
+                        break;
+                    }
+                }
+                ctx.strokeStyle = arrived ? '#10b981' : '#38bdf8';
+                ctx.lineWidth = 4.5;
+                ctx.stroke();
+
+                // Origin & Cleanroom Dock Nodes
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath();
+                ctx.arc(routePts[0].x, routePts[0].y, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                const dock = routePts[routePts.length - 1];
+                ctx.fillStyle = arrived ? '#10b981' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(dock.x, dock.y, arrived ? 8 : 6, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = '#94a3b8';
+                ctx.textAlign = 'center';
+                ctx.font = `600 ${Math.max(9, Math.round(width * 0.014))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+                ctx.fillText('HUB ORIGIN', routePts[0].x, routePts[0].y + 20);
+                ctx.fillText('CLEANROOM DOCK', dock.x, dock.y + 22);
+
+                // Animated Transport Marker
+                ctx.fillStyle = arrived ? '#10b981' : '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(curX, curY, 7, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Verified Status Badge on Arrival
+                if (t > 1.9) {
+                    const badgeAlpha = easeOutCubic((t - 1.9) / 0.45);
+                    ctx.save();
+                    ctx.globalAlpha = alpha * badgeAlpha;
+                    const bw = Math.min(width * 0.54, 290);
+                    const bh = 36;
+                    const bx = width * 0.5 - bw * 0.5;
+                    const by = height * 0.54;
+
+                    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+                    drawRoundedRect(bx, by, bw, bh, 18);
+                    ctx.fill();
+                    ctx.strokeStyle = '#10b981';
+                    ctx.lineWidth = 1.4;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#6ee7b7';
+                    ctx.textAlign = 'center';
+                    ctx.font = `700 ${Math.max(10, Math.round(width * 0.0175))}px -apple-system, BlinkMacSystemFont, sans-serif`;
+                    ctx.fillText('✓  98.4% INTEGRITY — ACCEPT LOAD', width * 0.5, by + 22);
+                    ctx.restore();
+                }
+
+                ctx.restore();
+                drawCaption('Pre-acceptance verification before the bay door opens.', 'AUTOMATED DOCK CLEARANCE  •  ZERO-LATENCY AUDIT', alpha);
+            }
+
+            // Scene 4 (12–16s): DatumTrace Crosshair Emblem + Wordmark + Subtle Light Sweep
+            function drawScene4(t) {
+                const fadeIn = easeOutCubic(t / 0.7);
+                const fadeOut = 1 - easeInOutCubic((t - 3.35) / 0.65);
+                const alpha = fadeIn * fadeOut;
+                const scale = 0.86 + 0.14 * easeOutCubic(t / 0.9);
+
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(width * 0.5, height * 0.43);
+                ctx.scale(scale, scale);
+
+                // Crosshair Emblem
+                const r = Math.min(width, height) * 0.11;
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(0, -r * 0.85, r, 0, Math.PI * 2);
+                ctx.stroke();
+
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath();
+                ctx.arc(0, -r * 0.85, r * 0.28, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                const cy = -r * 0.85;
+                ctx.beginPath();
+                ctx.moveTo(0, cy - r * 1.45); ctx.lineTo(0, cy - r * 0.62);
+                ctx.moveTo(0, cy + r * 0.62); ctx.lineTo(0, cy + r * 1.45);
+                ctx.moveTo(-r * 1.45, cy); ctx.lineTo(-r * 0.62, cy);
+                ctx.moveTo(r * 0.62, cy); ctx.lineTo(r * 1.45, cy);
+                ctx.stroke();
+
+                // Wordmark
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `700 ${Math.max(20, Math.round(width * 0.048))}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+                ctx.fillText('DatumTrace', 0, r * 1.25);
+
+                // Subtitle
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = `500 ${Math.max(11, Math.round(width * 0.02))}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+                ctx.fillText('Pre-Acceptance Cargo Diagnostics', 0, r * 1.95);
+
+                ctx.restore();
+
+                // Subtle diagonal studio light sweep across the emblem
+                if (t > 0.7 && t < 2.7) {
+                    const sweepProgress = (t - 0.7) / 2.0;
+                    const sx = -width * 0.3 + sweepProgress * width * 1.6;
+                    const grad = ctx.createLinearGradient(sx - 60, 0, sx + 60, height * 0.5);
+                    grad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+                    grad.addColorStop(0.5, `rgba(255, 255, 255, ${0.14 * alpha})`);
+                    grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, width, height);
+                }
+            }
+
+            function renderFrame() {
+                drawStudioBackground();
+                const t = elapsed % DURATION;
+                if (t < 4.0) drawScene1(t);
+                else if (t < 8.0) drawScene2(t - 4.0);
+                else if (t < 12.0) drawScene3(t - 8.0);
+                else drawScene4(t - 12.0);
+
+                // Sync glassmorphic control bar UI
+                const pct = (t / DURATION) * 100;
+                if (progressFill) progressFill.style.width = `${pct.toFixed(2)}%`;
+                if (scrubber) scrubber.setAttribute('aria-valuenow', t.toFixed(1));
+                if (timecodeEl) {
+                    const sec = Math.floor(t);
+                    timecodeEl.textContent = `0:${String(sec).padStart(2, '0')} / 0:16`;
+                }
+            }
+
+            function tick(ts) {
+                if (!isPlaying) return;
+                if (lastTs === null) lastTs = ts;
+                const dt = Math.min(0.1, (ts - lastTs) / 1000);
+                lastTs = ts;
+                elapsed = (elapsed + dt) % DURATION;
+                renderFrame();
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function play() {
+                if (isPlaying && rafId) return;
+                isPlaying = true;
+                lastTs = null;
+                if (playBtn) playBtn.innerHTML = '&#10074;&#10074;';
+                rafId = requestAnimationFrame(tick);
+            }
+
+            function pause() {
+                isPlaying = false;
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                if (playBtn) playBtn.innerHTML = '&#9654;';
+            }
+
+            function restart() {
+                elapsed = 0;
+                lastTs = null;
+                renderFrame();
+                if (!isPlaying) play();
+            }
+
+            // Wire controls
+            if (playBtn) {
+                playBtn.addEventListener('click', () => {
+                    if (isPlaying) pause();
+                    else play();
+                });
+            }
+            if (restartBtn) {
+                restartBtn.addEventListener('click', restart);
+            }
+            if (scrubber) {
+                scrubber.addEventListener('click', (e) => {
+                    const rect = scrubber.getBoundingClientRect();
+                    const frac = clamp01((e.clientX - rect.left) / rect.width);
+                    elapsed = frac * DURATION;
+                    lastTs = null;
+                    renderFrame();
+                });
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                renderFrame();
+            });
+
+            resize();
+            renderFrame();
+            play();
+
+            return { play, pause, restart, resize };
+        }
+
+        function setupExplainerVideo() {
+            // Start built-in 60fps Apple-style canvas explainer immediately
+            window.explainerEngine = createCanvasExplainer();
+        }
+
+        window.enterDashboard = function(event) {
+            if (event && typeof event.preventDefault === 'function') {
+                event.preventDefault();
+            }
+
+            // Pause canvas explainer to conserve CPU while inside dashboard
+            if (window.explainerEngine) {
+                window.explainerEngine.pause();
+            }
+
+            document.getElementById('landing-screen').style.display = 'none';
+            document.getElementById('app-shell').style.display = 'block';
+            window.scrollTo({ top: 0, behavior: 'instant' });
+
+            // Initialize Leaflet lazily once #app-shell is visible so tiles render cleanly
+            if (!window.mapInstance) {
+                window.initMap();
+            } else if (typeof L !== 'undefined') {
+                setTimeout(() => {
+                    try { window.mapInstance.invalidateSize(); } catch (_) {}
+                }, 80);
+            }
+        };
+
+        window.signOutToLanding = function() {
+            document.getElementById('app-shell').style.display = 'none';
+            document.getElementById('landing-screen').style.display = 'flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            // Resume canvas motion explainer
+            if (window.explainerEngine) {
+                window.explainerEngine.resize();
+                window.explainerEngine.play();
+            }
+        };
+
+        function populateFilterDropdowns() {
+            const truckSel = document.getElementById('filter-truck');
+            TRUCK_POOL.forEach(t => {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                truckSel.appendChild(opt);
+            });
+
+            const driverSel = document.getElementById('filter-driver');
+            DRIVER_POOL.forEach(d => {
+                const opt = document.createElement('option');
+                opt.value = d;
+                opt.textContent = d;
+                driverSel.appendChild(opt);
+            });
+
+            const routeSel = document.getElementById('filter-route');
+            SIMULATED_ROUTES.forEach(r => {
+                const opt = document.createElement('option');
+                opt.value = r.name;
+                opt.textContent = r.name;
+                routeSel.appendChild(opt);
+            });
+        }
+
+        // --- Main View Switcher ---
+        window.switchMainView = function(viewName) {
+            const liveView = document.getElementById('view-live');
+            const analyticsView = document.getElementById('view-analytics');
+            const liveBtn = document.getElementById('tab-btn-live');
+            const analyticsBtn = document.getElementById('tab-btn-analytics');
+
+            if (viewName === 'live') {
+                liveView.classList.add('active');
+                analyticsView.classList.remove('active');
+                liveBtn.classList.add('active');
+                liveBtn.setAttribute('aria-selected', 'true');
+                analyticsBtn.classList.remove('active');
+                analyticsBtn.setAttribute('aria-selected', 'false');
+
+                // Ensure Leaflet redraws cleanly after container becomes visible
+                if (typeof L !== 'undefined' && window.mapInstance) {
+                    setTimeout(() => {
+                        try { window.mapInstance.invalidateSize(); } catch (_) {}
+                    }, 80);
+                }
+            } else {
+                liveView.classList.remove('active');
+                analyticsView.classList.add('active');
+                liveBtn.classList.remove('active');
+                liveBtn.setAttribute('aria-selected', 'false');
+                analyticsBtn.classList.add('active');
+                analyticsBtn.setAttribute('aria-selected', 'true');
+            }
+        };
+
+        // --- Fleet Analytics Aggregation & Rendering ---
+        function computeReliabilityStats(dimension) {
+            const groups = new Map();
+
+            window.appDataset.forEach(row => {
+                const key = dimension === 'truck' ? row.truckId
+                          : dimension === 'driver' ? row.driver
+                          : row.routeName;
+
+                if (!groups.has(key)) {
+                    groups.set(key, {
+                        entity: key,
+                        total: 0,
+                        passes: 0,
+                        quarantines: 0,
+                        shockSum: 0,
+                        vibSum: 0,
+                        breachCounts: {}
+                    });
+                }
+
+                const g = groups.get(key);
+                g.total++;
+                g.shockSum += row.shock;
+                g.vibSum += row.vibration;
+
+                if (row.result === 'Pass') {
+                    g.passes++;
+                } else {
+                    g.quarantines++;
+                    const reason = row.failureReason || 'Unknown Breach';
+                    g.breachCounts[reason] = (g.breachCounts[reason] || 0) + 1;
+                }
+            });
+
+            const ranked = Array.from(groups.values()).map(g => {
+                const reliability = g.total > 0 ? (g.passes / g.total) * 100 : 0;
+                const meanShock = g.total > 0 ? g.shockSum / g.total : 0;
+                const meanVib = g.total > 0 ? g.vibSum / g.total : 0;
+
+                let dominantBreach = 'None';
+                let maxCount = 0;
+                Object.entries(g.breachCounts).forEach(([reason, count]) => {
+                    if (count > maxCount) {
+                        maxCount = count;
+                        dominantBreach = reason;
+                    }
+                });
+
+                return {
+                    entity: g.entity,
+                    total: g.total,
+                    quarantines: g.quarantines,
+                    reliability,
+                    meanShock,
+                    meanVib,
+                    dominantBreach
+                };
+            });
+
+            // Sort descending by Reliability %, tie-broken ascending by Mean Shock (G)
+            ranked.sort((a, b) => {
+                if (Math.abs(b.reliability - a.reliability) > 0.001) {
+                    return b.reliability - a.reliability;
+                }
+                return a.meanShock - b.meanShock;
+            });
+
+            return ranked;
+        }
+
+        function renderAnalyticsView() {
+            const total = window.appDataset.length;
+            let passes = 0;
+            let quarantines = 0;
+            let shockSum = 0;
+
+            window.appDataset.forEach(r => {
+                if (r.result === 'Pass') passes++;
+                else quarantines++;
+                shockSum += r.shock;
+            });
+
+            const fleetRel = total > 0 ? ((passes / total) * 100).toFixed(1) : '0.0';
+            const meanShock = total > 0 ? (shockSum / total).toFixed(2) : '0.00';
+
+            document.getElementById('kpi-total-loads').textContent = total.toLocaleString();
+            document.getElementById('kpi-reliability').textContent = `${fleetRel}%`;
+            document.getElementById('kpi-quarantines').textContent = quarantines.toLocaleString();
+            document.getElementById('kpi-mean-shock').textContent = `${meanShock} G`;
+
+            renderAnalyticsDimension(window.currentAnalyticsDimension);
+        }
+
+        window.switchAnalyticsDimension = function(dimension) {
+            window.currentAnalyticsDimension = dimension;
+            ['truck', 'driver', 'route'].forEach(d => {
+                const btn = document.getElementById(`dim-btn-${d}`);
+                if (btn) btn.classList.toggle('active', d === dimension);
+            });
+            renderAnalyticsDimension(dimension);
+        };
+
+        function renderAnalyticsDimension(dimension) {
+            const ranked = computeReliabilityStats(dimension);
+            if (!ranked.length) return;
+
+            const dimLabel = dimension === 'truck' ? 'By Truck'
+                           : dimension === 'driver' ? 'By Driver'
+                           : 'By Route';
+            document.getElementById('analytics-table-title').textContent = `Ranked Reliability — ${dimLabel}`;
+
+            // Highlight Cards
+            const best = ranked[0];
+            const worst = ranked[ranked.length - 1];
+
+            document.getElementById('hl-best-entity').textContent = best.entity;
+            document.getElementById('hl-best-meta').innerHTML = `
+                <span>Reliability: <strong style="color: var(--success);">${best.reliability.toFixed(1)}%</strong></span>
+                <span>Loads: <strong>${best.total}</strong></span>
+                <span>Mean Shock: <strong>${best.meanShock.toFixed(2)} G</strong></span>
+            `;
+
+            document.getElementById('hl-risk-entity').textContent = worst.entity;
+            document.getElementById('hl-risk-meta').innerHTML = `
+                <span>Reliability: <strong style="color: var(--danger);">${worst.reliability.toFixed(1)}%</strong></span>
+                <span>Quarantines: <strong>${worst.quarantines}</strong></span>
+                <span>Dominant Breach: <strong>${worst.dominantBreach}</strong></span>
+            `;
+
+            // Ranked Table Rows
+            const tbody = document.getElementById('analytics-tbody');
+            tbody.innerHTML = '';
+
+            ranked.forEach((item, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = 'analytics-row';
+                const barClass = item.reliability >= 93 ? 'bar-green'
+                               : item.reliability >= 88 ? 'bar-amber'
+                               : 'bar-red';
+
+                tr.innerHTML = `
+                    <td><strong>#${idx + 1}</strong></td>
+                    <td><strong>${item.entity}</strong></td>
+                    <td>${item.total}</td>
+                    <td>${item.quarantines}</td>
+                    <td>
+                        <div class="rel-cell">
+                            <span class="rel-pct">${item.reliability.toFixed(1)}%</span>
+                            <div class="rel-bar-track">
+                                <div class="rel-bar-fill ${barClass}" style="width: ${Math.max(0, Math.min(100, item.reliability)).toFixed(1)}%;"></div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>${item.meanShock.toFixed(2)} G</td>
+                    <td>${item.meanVib.toFixed(1)} Hz</td>
+                    <td style="color: ${item.dominantBreach === 'None' ? 'var(--text-muted)' : 'var(--danger)'}; font-weight: ${item.dominantBreach === 'None' ? '400' : '500'};">
+                        ${item.dominantBreach}
+                    </td>
+                `;
+
+                tr.addEventListener('click', () => window.drillDownFromAnalytics(dimension, item.entity));
+                tbody.appendChild(tr);
+            });
+        }
+
+        /**
+         * Filters the Pre-Acceptance Telemetry Logs table to the clicked truck/driver/route,
+         * expands the logs panel if collapsed, and smoothly scrolls down to it.
+         */
+        window.drillDownFromAnalytics = function(dimension, entityValue) {
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-truck').value = dimension === 'truck' ? entityValue : '';
+            document.getElementById('filter-driver').value = dimension === 'driver' ? entityValue : '';
+            document.getElementById('filter-route').value = dimension === 'route' ? entityValue : '';
+
+            window.applyLogFilters();
+
+            // Expand logs table if currently collapsed
+            const container = document.getElementById('table-container');
+            const icon = document.getElementById('table-toggle-icon');
+            if (container.style.display === 'none' || container.style.display === '') {
+                container.style.display = 'block';
+                icon.innerHTML = '−';
+            }
+
+            const anchor = document.getElementById('logs-section-anchor');
+            if (anchor) {
+                anchor.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        };
+
+        // --- Paginated Telemetry Logs Filtering & Rendering ---
+        window.applyLogFilters = function() {
+            const statusVal = document.getElementById('filter-status').value;
+            const truckVal = document.getElementById('filter-truck').value;
+            const driverVal = document.getElementById('filter-driver').value;
+            const routeVal = document.getElementById('filter-route').value;
+
+            window.filteredDataset = window.appDataset.filter(row => {
+                if (statusVal && row.result !== statusVal) return false;
+                if (truckVal && row.truckId !== truckVal) return false;
+                if (driverVal && row.driver !== driverVal) return false;
+                if (routeVal && row.routeName !== routeVal) return false;
+                return true;
+            });
+
+            window.totalPages = Math.max(1, Math.ceil(window.filteredDataset.length / window.pageSize));
+            window.currentPage = 1;
+            renderLogsPage();
+        };
+
+        window.resetLogFilters = function() {
+            document.getElementById('filter-status').value = '';
+            document.getElementById('filter-truck').value = '';
+            document.getElementById('filter-driver').value = '';
+            document.getElementById('filter-route').value = '';
+            window.applyLogFilters();
+        };
+
+        window.goToPage = function(pageNum) {
+            const clamped = Math.max(1, Math.min(window.totalPages, pageNum));
+            if (clamped === window.currentPage) return;
+            window.currentPage = clamped;
+            renderLogsPage();
+        };
+
+        function renderLogsPage() {
+            const tbody = document.getElementById('logs-tbody');
+            tbody.innerHTML = '';
+
+            const totalMatches = window.filteredDataset.length;
+            const startIdx = (window.currentPage - 1) * window.pageSize;
+            const endIdx = Math.min(startIdx + window.pageSize, totalMatches);
+            const slice = window.filteredDataset.slice(startIdx, endIdx);
+
+            const counterText = totalMatches === 0
+                ? 'Showing 0 of 0 matching loads'
+                : `Showing ${(startIdx + 1).toLocaleString()}–${endIdx.toLocaleString()} of ${totalMatches.toLocaleString()} matching loads`;
+
+            document.getElementById('logs-match-counter').textContent = counterText;
+            document.getElementById('logs-match-counter-bottom').textContent = counterText;
+
+            document.querySelectorAll('.pg-label').forEach(el => {
+                el.textContent = `Page ${window.currentPage} of ${window.totalPages}`;
+            });
+            document.querySelectorAll('.pg-first, .pg-prev').forEach(btn => {
+                btn.disabled = window.currentPage <= 1;
+            });
+            document.querySelectorAll('.pg-next, .pg-last').forEach(btn => {
+                btn.disabled = window.currentPage >= window.totalPages;
+            });
+
+            if (slice.length === 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td colspan="10" style="text-align:center; padding: 24px; color: var(--text-muted);">No shipments match the selected filters.</td>`;
+                tbody.appendChild(tr);
+                return;
+            }
+
+            const frag = document.createDocumentFragment();
+            slice.forEach(row => {
+                const tr = document.createElement('tr');
+                tr.className = 'data-row';
+                const badgeClass = row.result === 'Pass' ? 'badge-pass' : 'badge-quarantine';
+
+                tr.innerHTML = `
+                    <td><strong>${row.manifestId}</strong></td>
+                    <td>${row.date}</td>
+                    <td>${row.truckId}</td>
+                    <td>${row.driver}</td>
+                    <td>${row.routeName}</td>
+                    <td>${row.shock.toFixed(2)}</td>
+                    <td>${row.tilt.toFixed(1)}°</td>
+                    <td>${row.vibration.toFixed(1)}</td>
+                    <td>${row.humidity}%</td>
+                    <td><span class="badge ${badgeClass}">${row.result}</span></td>
+                `;
+
+                tr.addEventListener('mousemove', (e) => showTooltip(e, row));
+                tr.addEventListener('mouseleave', hideTooltip);
+                tr.addEventListener('click', () => window.loadSpecificShipment(row));
+
+                frag.appendChild(tr);
+            });
+
+            tbody.appendChild(frag);
+        }
+
+        function showTooltip(e, shipment) {
+            const tooltip = document.getElementById('row-tooltip');
+            let content = '';
+            if (shipment.result === 'Pass') {
+                content = `<strong>${shipment.manifestId}</strong> — ${shipment.payload}<br><strong>Verdict:</strong> <span style="color: #81c995;">Accept Cargo (Within Tolerance)</span><br><span style="color:#aaa; font-size:0.82rem; margin-top:4px; display:block;">Click row to inspect in Live Diagnostics...</span>`;
+            } else {
+                content = `<strong>${shipment.manifestId}</strong> — ${shipment.payload}<br><strong>Verdict:</strong> <span style="color: #f28b82;">Quarantine Load</span><br><strong>Breach:</strong> <span style="color: #f28b82;">${shipment.failureReason}</span><br><span style="color:#aaa; font-size:0.82rem; margin-top:4px; display:block;">Click row to inspect in Live Diagnostics...</span>`;
+            }
+
+            tooltip.innerHTML = content;
+            tooltip.style.display = 'block';
+            tooltip.style.left = (e.pageX + 15) + 'px';
+            tooltip.style.top = (e.pageY + 15) + 'px';
+        }
+
+        function hideTooltip() {
+            document.getElementById('row-tooltip').style.display = 'none';
+        }
+
+        window.toggleTable = function(event) {
+            if (event && (event.target.tagName === 'SELECT' || event.target.tagName === 'BUTTON')) return;
+
+            const container = document.getElementById('table-container');
+            const icon = document.getElementById('table-toggle-icon');
+            if (container.style.display === 'none' || container.style.display === '') {
+                container.style.display = 'block';
+                icon.innerHTML = '−';
+            } else {
+                container.style.display = 'none';
+                icon.innerHTML = '+';
+            }
+        };
+
+        // --- Live Diagnostics Inspection Engine ---
+        function updateDashboardUI(shipment) {
+            const resultBox = document.getElementById('diagnostic-result');
+            const title = document.getElementById('diag-title');
+            const desc = document.getElementById('diag-desc');
+            const routeInfo = document.getElementById('route-info');
+            const selectedRoute = SIMULATED_ROUTES[shipment.routeIndex] || SIMULATED_ROUTES[0];
+
+            let isPass = shipment.result === 'Pass';
+            resultBox.style.opacity = 0;
+
+            setTimeout(() => {
+                if (!isPass) {
+                    resultBox.className = 'status-red';
+                    title.textContent = 'QUARANTINE LOAD: Tolerance Breach Detected';
+                    desc.innerHTML = `<strong>Root Cause:</strong> ${shipment.failureReason}`;
+                    title.style.color = 'var(--danger)';
+                } else {
+                    resultBox.className = 'status-green';
+                    title.textContent = 'ACCEPT CARGO: 99.4% Integrity Confidence';
+                    desc.textContent = 'All shock, tilt, vibration, and dew-point parameters within ISO/AS9100 transport limits.';
+                    title.style.color = 'var(--success)';
+                }
+
+                document.getElementById('diag-manifest').textContent = shipment.manifestId;
+                document.getElementById('diag-truck').textContent = shipment.truckId;
+                document.getElementById('diag-driver').textContent = shipment.driver;
+                document.getElementById('diag-payload').textContent = shipment.payload;
+
+                document.getElementById('diag-shock').textContent = `${shipment.shock.toFixed(2)} G`;
+                document.getElementById('diag-tilt').textContent = `${shipment.tilt.toFixed(1)}°`;
+                document.getElementById('diag-vib').textContent = `${shipment.vibration.toFixed(1)} Hz`;
+                document.getElementById('diag-rh').textContent = `${shipment.humidity}%`;
+
+                routeInfo.innerHTML = `Truck <strong>${shipment.truckId}</strong> (${shipment.driver}) | Semiconductor Hub → ${selectedRoute.name}`;
+
+                resultBox.style.display = 'block';
+                resultBox.style.opacity = 1;
+
+                window.updateMapRoute(selectedRoute, isPass);
+            }, 110);
+        }
+
+        window.runRandomDiagnostic = function() {
+            if (!window.appDataset.length) return;
+            // 50/50 split between Pass and Quarantine so both states are easy to inspect
+            const wantQuarantine = Math.random() >= 0.5;
+            const pool = window.appDataset.filter(d => wantQuarantine ? d.result === 'Quarantine' : d.result === 'Pass');
+            const shipment = pool[Math.floor(Math.random() * pool.length)];
+            if (shipment) {
+                updateDashboardUI(shipment);
+            }
+        };
+
+        window.loadSpecificShipment = function(shipment) {
+            if (!shipment) return;
+            window.switchMainView('live');
+            updateDashboardUI(shipment);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            hideTooltip();
+        };
+
+        // --- Keyless OpenStreetMap (Leaflet) & Turn-by-Turn Routing ---
+        window.initMap = function() {
+            const mapEl = document.getElementById('map-container');
+            if (typeof L === 'undefined') {
+                if (mapEl) {
+                    mapEl.innerHTML = '<div class="map-fallback-msg">Map library unavailable in offline mode. Turn-by-turn directions will still display below when a transport is scanned.</div>';
+                }
+                return;
+            }
+
+            try {
+                window.mapInstance = L.map('map-container').setView([logisticsHub.lat, logisticsHub.lng], 13);
+
+                // Keyless OpenStreetMap tile layer (greyscale applied strictly to .leaflet-tile-pane via CSS)
+                L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                }).addTo(window.mapInstance);
+
+                window.routeLayerGroup = L.layerGroup().addTo(window.mapInstance);
+            } catch (err) {
+                console.error("Map initialization error:", err);
+            }
+        };
+
+        function formatDistance(meters) {
+            if (!meters || meters === 0) return '0 m';
+            if (meters < 1000) return `${Math.round(meters)} m`;
+            return `${(meters / 1000).toFixed(1)} km`;
+        }
+
+        function formatDuration(seconds) {
+            const mins = Math.max(1, Math.round((seconds || 60) / 60));
+            return `${mins} min`;
+        }
+
+        function getManeuverArrow(type, modifier) {
+            if (type === 'arrive') return '⚑';
+            if (type === 'roundabout' || type === 'rotary') return '↻';
+            if (modifier === 'left' || modifier === 'sharp left') return '↰';
+            if (modifier === 'right' || modifier === 'sharp right') return '↱';
+            if (modifier === 'slight left') return '↖';
+            if (modifier === 'slight right') return '↗';
+            if (modifier === 'uturn') return '↶';
+            return '↑';
+        }
+
+        function buildOsrmInstruction(step, destinationName) {
+            const m = step.maneuver || {};
+            const type = m.type || 'continue';
+            const mod = m.modifier || '';
+            const street = step.name ? ` onto ${step.name}` : '';
+
+            if (type === 'depart') return `Depart${step.name ? ' on ' + step.name : ''}`;
+            if (type === 'arrive') return `Arrive at ${destinationName}`;
+            if (type === 'roundabout' || type === 'rotary') return `Enter roundabout${street}`;
+            if (type === 'turn' || type === 'end of road') {
+                const dir = mod ? mod.toLowerCase() : 'ahead';
+                return `Turn ${dir}${street}`;
+            }
+            if (type === 'merge') return `Merge ${mod}${street}`.trim();
+            if (type === 'fork' || type === 'off ramp' || type === 'on ramp') {
+                return `Keep ${mod || 'straight'}${street}`;
+            }
+            return `Continue${street}`;
+        }
+
+        window.focusTurnStep = function(lat, lng) {
+            if (typeof L === 'undefined' || !window.mapInstance) return;
+            try {
+                window.mapInstance.setView([lat, lng], 16, { animate: true });
+
+                if (window.highlightMarker) {
+                    window.highlightMarker.remove();
+                }
+
+                window.highlightMarker = L.circleMarker([lat, lng], {
+                    radius: 11,
+                    color: '#0d47a1',
+                    weight: 3,
+                    fillColor: '#1a73e8',
+                    fillOpacity: 0.35
+                }).addTo(window.mapInstance);
+
+                setTimeout(() => {
+                    if (window.highlightMarker) {
+                        window.highlightMarker.remove();
+                        window.highlightMarker = null;
+                    }
+                }, 2200);
+            } catch (err) {
+                console.error("Focus turn step error:", err);
+            }
+        };
+
+        function renderTurnByTurnPanel(steps, totalDistance, totalDuration, isLiveOsrm) {
+            const panel = document.getElementById('tbt-panel');
+            const distEl = document.getElementById('tbt-total-dist');
+            const timeEl = document.getElementById('tbt-total-time');
+            const badgeEl = document.getElementById('tbt-engine-status');
+            const listEl = document.getElementById('tbt-steps-list');
+
+            distEl.textContent = formatDistance(totalDistance);
+            timeEl.textContent = formatDuration(totalDuration);
+
+            if (isLiveOsrm) {
+                badgeEl.textContent = 'Live OSRM';
+                badgeEl.className = 'tbt-engine-badge';
+            } else {
+                badgeEl.textContent = 'Cached Road Network';
+                badgeEl.className = 'tbt-engine-badge cached';
+            }
+
+            listEl.innerHTML = '';
+            steps.forEach((step) => {
+                const li = document.createElement('li');
+                li.className = 'tbt-step-item';
+                const arrow = getManeuverArrow(step.type, step.modifier);
+                const distText = step.type === 'arrive' ? 'Goal' : formatDistance(step.distance);
+
+                li.innerHTML = `
+                    <div class="tbt-step-left">
+                        <span class="tbt-icon">${arrow}</span>
+                        <span class="tbt-instruction" title="${step.instruction}">${step.instruction}</span>
+                    </div>
+                    <span class="tbt-distance">${distText}</span>
+                `;
+
+                li.addEventListener('click', () => {
+                    if (step.location && step.location.length === 2) {
+                        window.focusTurnStep(step.location[0], step.location[1]);
+                    }
+                });
+
+                listEl.appendChild(li);
+            });
+
+            panel.style.display = 'block';
+        }
+
+        function drawNavigationRoute(latlngs, steps, isPass) {
+            if (typeof L === 'undefined' || !window.mapInstance || !window.routeLayerGroup) return;
+
+            try {
+                window.routeLayerGroup.clearLayers();
+                if (window.highlightMarker) {
+                    window.highlightMarker.remove();
+                    window.highlightMarker = null;
+                }
+
+                // Two-layer blue navigation polyline: casing + core
+                const outerCasing = L.polyline(latlngs, {
+                    color: '#0d47a1',
+                    weight: 7,
+                    opacity: 0.9,
+                    lineJoin: 'round',
+                    lineCap: 'round'
+                }).addTo(window.routeLayerGroup);
+
+                L.polyline(latlngs, {
+                    color: '#1a73e8',
+                    weight: 4,
+                    opacity: 1,
+                    lineJoin: 'round',
+                    lineCap: 'round'
+                }).addTo(window.routeLayerGroup);
+
+                // White-bordered turn maneuver dots
+                steps.forEach((step) => {
+                    if (step.type !== 'depart' && step.type !== 'arrive' && step.location) {
+                        L.circleMarker(step.location, {
+                            radius: 4.5,
+                            color: '#ffffff',
+                            weight: 2,
+                            fillColor: '#1a73e8',
+                            fillOpacity: 1
+                        }).bindTooltip(step.instruction, { direction: 'top', offset: [0, -4] })
+                          .addTo(window.routeLayerGroup);
+                    }
+                });
+
+                // Semiconductor Logistics Hub Origin Marker
+                L.circleMarker([logisticsHub.lat, logisticsHub.lng], {
+                    radius: 7,
+                    color: '#ffffff',
+                    weight: 2.5,
+                    fillColor: '#202124',
+                    fillOpacity: 1
+                }).bindTooltip('Semiconductor Logistics Hub (Origin)', { direction: 'top', offset: [0, -6] })
+                  .addTo(window.routeLayerGroup);
+
+                // Custom Inline SVG Air-Ride Box Freight Truck Marker (Green = Accept, Red = Quarantine)
+                const truckColor = isPass ? '#188038' : '#d93025';
+                const truckSvg = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(`
+                    <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 64 64">
+                        <rect x="4" y="14" width="36" height="26" rx="3" fill="${truckColor}" stroke="#ffffff" stroke-width="2"/>
+                        <path fill="${truckColor}" stroke="#ffffff" stroke-width="2" d="M40 22h11l7 8v10H40V22z"/>
+                        <path fill="#ffffff" d="M43 25h6.5l4.5 5H43v-5z"/>
+                        <line x1="10" y1="22" x2="34" y2="22" stroke="#ffffff" stroke-width="2" stroke-opacity="0.65" stroke-linecap="round"/>
+                        <line x1="10" y1="28" x2="28" y2="28" stroke="#ffffff" stroke-width="2" stroke-opacity="0.65" stroke-linecap="round"/>
+                        <circle cx="16" cy="44" r="6" fill="#202124" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="16" cy="44" r="2" fill="#ffffff"/>
+                        <circle cx="48" cy="44" r="6" fill="#202124" stroke="#ffffff" stroke-width="2"/>
+                        <circle cx="48" cy="44" r="2" fill="#ffffff"/>
+                    </svg>
+                `)}`;
+
+                const truckIcon = L.icon({
+                    iconUrl: truckSvg,
+                    iconSize: [36, 36],
+                    iconAnchor: [18, 18]
+                });
+
+                const endPos = latlngs[latlngs.length - 1];
+                L.marker(endPos, { icon: truckIcon }).addTo(window.routeLayerGroup);
+
+                window.mapInstance.fitBounds(outerCasing.getBounds(), { padding: [30, 30] });
+            } catch (err) {
+                console.error("Draw route error:", err);
+            }
+        }
+
+        window.updateMapRoute = async function(selectedRoute, isPass) {
+            if (!selectedRoute) return;
+
+            const requestId = ++window.routeRequestCounter;
+
+            // 1. Instant render using detailed street-following fallback
+            drawNavigationRoute(selectedRoute.path, selectedRoute.steps, isPass);
+            renderTurnByTurnPanel(selectedRoute.steps, selectedRoute.distance, selectedRoute.duration, false);
+
+            // 2. Silent background keyless OSRM upgrade (4-second AbortController timeout)
+            const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${logisticsHub.lng},${logisticsHub.lat};${selectedRoute.destination.lng},${selectedRoute.destination.lat}?overview=full&geometries=geojson&steps=true`;
+
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
+
+            try {
+                const fetchOpts = controller ? { signal: controller.signal } : {};
+                const response = await fetch(osrmUrl, fetchOpts);
+                if (timeoutId) clearTimeout(timeoutId);
+
+                if (!response.ok) return;
+                const data = await response.json();
+
+                if (requestId !== window.routeRequestCounter) return;
+
+                if (data && data.code === 'Ok' && data.routes && data.routes.length > 0) {
+                    const route = data.routes[0];
+                    const latlngs = route.geometry.coordinates.map(coord => [coord[1], coord[0]]);
+                    const leg = route.legs && route.legs[0] ? route.legs[0] : { steps: [] };
+
+                    const parsedSteps = (leg.steps || []).map(step => {
+                        const loc = step.maneuver && step.maneuver.location
+                            ? [step.maneuver.location[1], step.maneuver.location[0]]
+                            : null;
+                        return {
+                            type: step.maneuver ? step.maneuver.type : 'continue',
+                            modifier: step.maneuver ? step.maneuver.modifier : '',
+                            instruction: buildOsrmInstruction(step, selectedRoute.name),
+                            distance: step.distance || 0,
+                            location: loc
+                        };
+                    });
+
+                    drawNavigationRoute(latlngs, parsedSteps, isPass);
+                    renderTurnByTurnPanel(parsedSteps, route.distance, route.duration, true);
+                }
+            } catch (_) {
+                if (timeoutId) clearTimeout(timeoutId);
+                // Silently retain the cached street-following route
+            }
+        };
+    </script>
+</body>
+</html>
