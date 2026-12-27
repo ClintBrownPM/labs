@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Delivery Speed Probability — Nannina Editorial Edition</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & DM Sans (UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet 1.9.4 (Zero third-party plugins) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    :root {
+      --bg-alabaster: #faf8f5;
+      --bg-white: #ffffff;
+      --bg-tint: #f3efe9;
+      --ink-primary: #141414;
+      --ink-secondary: #6b6660;
+      --ink-muted: #8c867e;
+      --border-hairline: #dfd9d0;
+      --border-strong: #141414;
+      --accent: #a61c52;
+      --accent-hover: #82133f;
+      --accent-soft: rgba(166, 28, 82, 0.08);
+      --green-ink: #1f6f43;
+      --green-bg: #edf7f1;
+      --green-border: #b8dfc8;
+      --orange-ink: #b45309;
+      --orange-bg: #fef3c7;
+      --red-ink: #b91c1c;
+      --red-bg: #fee2e2;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-alabaster);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Editorial Micro-Label */
+    .micro-label {
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+    }
+
+    /* Editorial Numbered Section Header */
+    .editorial-section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px 20px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-strong);
+      margin-bottom: 18px;
+    }
+
+    .editorial-section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 0;
+    }
+
+    .section-num {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .section-text {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--ink-primary);
+    }
+
+    .section-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Masthead & Panel */
+    .panel {
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .masthead {
+      padding: 28px 28px 24px;
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+    }
+
+    .brand-block h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(28px, 4vw, 38px);
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--ink-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-block h1 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0;
+      flex: 1;
+      min-width: 260px;
+      max-width: 380px;
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      background: var(--bg-white);
+    }
+
+    .search-row input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--ink-primary);
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      outline: none;
+    }
+
+    .search-row input::placeholder {
+      color: var(--ink-muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-left: 1px solid var(--border-strong);
+      padding: 12px 22px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Always-Visible Green Live Status Strip */
+    .status-bar {
+      padding: 14px 28px;
+      background: var(--green-bg);
+      border-bottom: 1px solid var(--green-border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: var(--green-ink);
+    }
+
+    .status-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 20px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .live-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green-ink);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .status-overlays {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      font-weight: 500;
+    }
+
+    .status-note {
+      font-size: 11px;
+      font-weight: 400;
+      color: #2c5e41;
+      border-top: 1px solid rgba(31, 111, 67, 0.15);
+      padding-top: 6px;
+    }
+
+    /* Collapsible Advanced Section */
+    details.advanced summary {
+      padding: 14px 28px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-primary);
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      list-style: none;
+      background: var(--bg-white);
+      transition: background 0.15s;
+    }
+
+    details.advanced summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.advanced summary:hover {
+      background: var(--bg-tint);
+    }
+
+    .summary-hint {
+      font-size: 11px;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0.02em;
+      color: var(--ink-secondary);
+    }
+
+    .advanced-grid {
+      padding: 20px 28px 24px;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-alabaster);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 18px;
+      font-size: 12px;
+    }
+
+    .ctrl-group label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink-secondary);
+      margin-bottom: 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .ctrl-val {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .ctrl-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .ctrl-group select {
+      width: 100%;
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    /* Responsive 2-column Editorial Menu Grid */
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 820px) {
+      .results-grid {
+        grid-template-columns: 1fr;
+      }
+      .masthead, .status-bar, details.advanced summary, .advanced-grid {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+    }
+
+    /* Shop Menu-Sheet Card */
+    .shop-card {
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .shop-card:hover {
+      border-color: var(--ink-primary);
+    }
+
+    .shop-card.selected {
+      border-color: var(--accent);
+      box-shadow: 0 6px 24px rgba(166, 28, 82, 0.08);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .shop-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .rank-num {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--ink-muted);
+      line-height: 1;
+      padding-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .shop-card.is-winner .rank-num {
+      color: var(--green-ink);
+    }
+
+    .shop-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 2px;
+      background: var(--bg-alabaster);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .shop-logo img {
+      width: 26px;
+      height: 26px;
+      object-fit: contain;
+    }
+
+    .shop-title-wrap {
+      min-width: 0;
+    }
+
+    .shop-title-row {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .shop-name {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink-primary);
+      word-break: break-word;
+    }
+
+    .shop-link {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 2px 7px;
+      border-radius: 2px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-alabaster);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s, border-color 0.15s, background 0.15s;
+    }
+
+    .shop-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .shop-type {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-top: 3px;
+      letter-spacing: 0.02em;
+    }
+
+    .win-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 5px 9px;
+      border-radius: 2px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(166, 28, 82, 0.22);
+    }
+
+    .win-badge.fastest {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border: 1px solid var(--green-border);
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 2px;
+      border: 1px solid transparent;
+    }
+
+    .pill-green {
+      background: var(--green-bg);
+      color: var(--green-ink);
+      border-color: var(--green-border);
+    }
+
+    .pill-accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: rgba(166, 28, 82, 0.22);
+    }
+
+    .pill-orange {
+      background: var(--orange-bg);
+      color: var(--orange-ink);
+      border-color: #fde68a;
+    }
+
+    .pill-red {
+      background: var(--red-bg);
+      color: var(--red-ink);
+      border-color: #fecaca;
+    }
+
+    /* 24h Demand Curve Mini-Panel */
+    .demand-box {
+      background: var(--bg-alabaster);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      padding: 12px 14px 10px;
+    }
+
+    .demand-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      margin-bottom: 8px;
+    }
+
+    .demand-label {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-weight: 700;
+      color: var(--ink-secondary);
+    }
+
+    .demand-now {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .demand-bars {
+      height: 38px;
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .demand-bar-slot {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .demand-bar {
+      width: 100%;
+      border-radius: 1px 1px 0 0;
+      background: #cfc8be;
+      transition: background 0.15s;
+    }
+
+    .demand-bar-slot:hover .demand-bar {
+      background: #7c756c;
+    }
+
+    .demand-bar.active {
+      background: var(--accent);
+    }
+
+    .demand-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: var(--ink-muted);
+      margin-top: 5px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Metrics Grid */
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-secondary);
+    }
+
+    .metrics-row strong {
+      display: block;
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--ink-primary);
+      margin-top: 3px;
+    }
+
+    /* Editorial Action Button */
+    .btn-live {
+      width: 100%;
+      margin-top: auto;
+      padding: 12px 16px;
+      border-radius: 2px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-live:hover {
+      background: var(--bg-tint);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-live.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-live.active:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    /* Single Shared Inline Drawer */
+    .live-drawer {
+      grid-column: 1 / -1;
+      background: var(--bg-white);
+      border: 1px solid var(--accent);
+      border-radius: 2px;
+      overflow: hidden;
+      box-shadow: 0 14px 36px rgba(20, 20, 20, 0.08);
+    }
+
+    .drawer-header {
+      padding: 14px 22px;
+      background: var(--bg-alabaster);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .drawer-title span {
+      color: var(--accent);
+      font-style: italic;
+      font-weight: 600;
+    }
+
+    .btn-close-drawer {
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .btn-close-drawer:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    /* Interactive Map */
+    .map-wrap {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-tint);
+    }
+
+    .map-toolbar {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 1000;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 2px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--ink-primary);
+      box-shadow: 0 4px 16px rgba(20, 20, 20, 0.08);
+    }
+
+    .map-toolbar select {
+      background: var(--bg-alabaster);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      cursor: pointer;
+    }
+
+    .map-toolbar label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink-primary);
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .map-toolbar input[type="checkbox"] {
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Dark-mode CSS filter scoped strictly to OSM Dark tile pane */
+    .leaflet-tile-pane.dark-tiles {
+      filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(92%);
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: 2px;
+      box-shadow: 0 6px 20px rgba(20, 20, 20, 0.12);
+    }
+
+    /* Pulsing TfL Disruption Markers */
+    .tfl-marker-wrap {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tfl-pulse {
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      opacity: 0.55;
+      animation: tflPulse 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+
+    .tfl-dot {
+      position: relative;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 900;
+      color: #ffffff;
+      z-index: 2;
+    }
+
+    @keyframes tflPulse {
+      0% { transform: scale(0.7); opacity: 0.75; }
+      70%, 100% { transform: scale(1.7); opacity: 0; }
+    }
+
+    /* Turn-by-Turn Panel */
+    .tbt-head {
+      padding: 16px 22px;
+      background: var(--bg-alabaster);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tbt-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .tbt-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .tbt-tfl-box {
+      padding: 14px 22px;
+      background: #fdf6ec;
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 12px;
+    }
+
+    .tbt-tfl-box.hidden {
+      display: none;
+    }
+
+    .tbt-tfl-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--orange-ink);
+      margin-bottom: 6px;
+    }
+
+    .tbt-tfl-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tbt-list {
+      margin: 0;
+      padding: 18px 26px 24px 40px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tbt-action {
+      text-transform: capitalize;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .tbt-road {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .tbt-dist {
+      color: var(--ink-muted);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- 01 — POSTCODE & LIVE OVERLAYS -->
+    <section aria-label="Postcode and Live Overlays">
+      <div class="editorial-section-head">
+        <div class="editorial-section-title">
+          <span class="section-num">01</span>
+          <span class="section-text">Postcode &amp; Live Overlays</span>
+        </div>
+        <span class="section-sub">London Keyless Delivery Speed Probability</span>
+      </div>
+
+      <header class="panel">
+        <div class="masthead">
+          <div class="brand-block">
+            <span class="brand-kicker">Velocità di Consegna • London</span>
+            <h1>Pizza Delivery <em>Speed Probability</em></h1>
+          </div>
+          <div class="search-row">
+            <input id="postcode" type="text" value="SW1A 1AA" placeholder="UK Postcode (e.g. SW1A 1AA)" />
+            <button id="runBtn" type="button" class="btn-primary">Analyze</button>
+          </div>
+        </div>
+
+        <!-- Always-visible green live status strip -->
+        <div class="status-bar">
+          <div class="status-top-row">
+            <span class="live-indicator">
+              <span class="live-dot"></span>
+              <span id="status-main">Initializing analysis for SW1A 1AA...</span>
+            </span>
+            <div class="status-overlays">
+              <span id="status-weather">Weather: Connecting...</span>
+              <span id="status-tfl-road">TfL Roads: Connecting...</span>
+              <span id="status-tfl-transit">TfL Transit: Connecting...</span>
+            </div>
+          </div>
+          <div class="status-note">
+            Data Note: OSRM computes base driving times from static road speeds, combined here with live TfL road disruptions &amp; corridors, live Open-Meteo weather, live TfL transit status, and a 7×24 UK demand schedule.
+          </div>
+        </div>
+
+        <!-- Collapsible Advanced Section -->
+        <details class="advanced">
+          <summary>
+            <span>Advanced</span>
+            <span class="summary-hint">Traffic Multiplier, Base Prep Time, Target ETA, Search Radius &amp; Schedule Time</span>
+          </summary>
+          <div class="advanced-grid">
+            <div class="ctrl-group">
+              <label><span>Traffic Multiplier</span><span id="trafficVal" class="ctrl-val">1.15x</span></label>
+              <input id="trafficSlider" type="range" min="0.8" max="2.5" step="0.05" value="1.15" />
+            </div>
+            <div class="ctrl-group">
+              <label><span>Base Prep Time</span><span id="prepVal" class="ctrl-val">14 min</span></label>
+              <input id="prepSlider" type="range" min="6" max="30" step="1" value="14" />
+            </div>
+            <div class="ctrl-group">
+              <label><span>Target ETA</span><span id="targetVal" class="ctrl-val">30 min</span></label>
+              <input id="targetSlider" type="range" min="15" max="60" step="5" value="30" />
+            </div>
+            <div class="ctrl-group">
+              <label><span>Search Radius</span><span id="radiusVal" class="ctrl-val">3 mi</span></label>
+              <input id="radiusSlider" type="range" min="1" max="6" step="0.5" value="3" />
+            </div>
+            <div class="ctrl-group">
+              <label for="timeOverride"><span>Schedule Time</span><span id="timeOverrideBadge" style="color:var(--green-ink);font-weight:700;">Live</span></label>
+              <select id="timeOverride">
+                <option value="live" selected>Live Local Time</option>
+                <option value="5-19">Friday 19:00 Peak</option>
+                <option value="6-20">Saturday 20:00 Peak</option>
+                <option value="2-14">Tuesday 14:00 Lull</option>
+                <option value="0-18">Sunday 18:00 Dinner</option>
+              </select>
+            </div>
+          </div>
+        </details>
+      </header>
+    </section>
+
+    <!-- 02 — LA CARTA: TOP 10 NEAREST -->
+    <section aria-label="Top 10 Nearest Pizza Joints">
+      <div class="editorial-section-head">
+        <div class="editorial-section-title">
+          <span class="section-num">02</span>
+          <span class="section-text">La Carta: Top 10 Nearest</span>
+        </div>
+        <span class="section-sub">5,000-trial Monte Carlo ranking • Select "Show Live Conditions" on any card</span>
+      </div>
+
+      <div id="results" class="results-grid">
+        <div class="panel" style="grid-column:1/-1;padding:36px;text-align:center;color:var(--ink-secondary);font-size:14px;">
+          Loading nearest pizza joints, live weather &amp; TfL traffic...
+        </div>
+      </div>
+    </section>
+
+    <!-- Hidden parking container preserves the single shared Leaflet map & Turn-by-Turn drawer -->
+    <div id="drawer-parking" style="display:none;">
+      <div id="live-drawer" class="live-drawer" style="display:none;" aria-label="Live Conditions Drawer">
+        <div class="drawer-header">
+          <span id="drawer-title" class="drawer-title">Live Conditions</span>
+          <button id="closeDrawerBtn" type="button" class="btn-close-drawer">Hide Live Conditions ✕</button>
+        </div>
+
+        <div class="map-wrap">
+          <div class="map-toolbar">
+            <select id="tileSelect" title="Map Style">
+              <option value="esriGray" selected>Esri Gray Canvas</option>
+              <option value="osm">OpenStreetMap</option>
+              <option value="osmDark">OSM Dark</option>
+              <option value="esriSat">Esri Satellite</option>
+              <option value="openTopo">OpenTopoMap</option>
+            </select>
+            <label><input id="toggleHeatmap" type="checkbox" checked /> Heatmap</label>
+            <label><input id="toggleRoutes" type="checkbox" checked /> All Routes</label>
+            <label><input id="toggleRadius" type="checkbox" checked /> Radius</label>
+            <label><input id="toggleTfl" type="checkbox" checked /> TfL Traffic</label>
+          </div>
+          <div id="map"></div>
+        </div>
+
+        <div class="tbt-head">
+          <span id="tbt-title" class="tbt-title">Turn-by-Turn Directions</span>
+          <span id="tbt-meta" class="tbt-meta">Select a pizza joint to view route</span>
+        </div>
+        <div id="tbt-tfl-box" class="tbt-tfl-box hidden">
+          <div class="tbt-tfl-title">Active TfL Disruptions Affecting This Route</div>
+          <ul id="tbt-tfl-list" class="tbt-tfl-list"></ul>
+        </div>
+        <ol id="tbt-list" class="tbt-list">
+          <li>Click "Show Live Conditions" on any pizza joint card to inspect its route.</li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      try {
+        // =====================================================================
+        // 1. STATE & LAZY LEAFLET MAP MANAGEMENT
+        // =====================================================================
+        const drawerEl = document.getElementById('live-drawer');
+        const drawerParkingEl = document.getElementById('drawer-parking');
+
+        let map = null;
+        let TILES = null;
+        let activeTile = null;
+        let markersGroup = null;
+        let routesGroup = null;
+        let tflLayerGroup = null;
+        let tflHeatGroup = null;
+        let radiusCircle = null;
+        let activeRouteLayer = null;
+
+        const state = {
+          home: null,
+          shops: [],
+          openId: null,
+          dataSource: 'Live OSM data',
+          weather: { tempC: null, precipMm: 0, windKmh: 0, demandBoostPct: 0, transitBoostPct: 0 },
+          tflDisruptions: [],
+          tflCorridorsDisrupted: 0,
+          tflTransit: { disruptedCount: 0, demandBoostPct: 0, transitBoostPct: 0 }
+        };
+
+        function parkDrawer() {
+          if (drawerEl.parentNode !== drawerParkingEl) {
+            drawerParkingEl.appendChild(drawerEl);
+          }
+          drawerEl.style.display = 'none';
+        }
+
+        function ensureMapInitialized() {
+          if (map) return;
+
+          TILES = {
+            esriGray: L.tileLayer(
+              'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+              { attribution: 'Tiles &copy; Esri', maxZoom: 16 }
+            ),
+            osm: L.tileLayer(
+              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }
+            ),
+            osmDark: L.tileLayer(
+              'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+              { attribution: '&copy; OpenStreetMap contributors', maxZoom: 19 }
+            ),
+            esriSat: L.tileLayer(
+              'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+              { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
+            ),
+            openTopo: L.tileLayer(
+              'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+              { attribution: '&copy; OpenTopoMap &copy; OSM', maxZoom: 17 }
+            )
+          };
+
+          const center = state.home ? [state.home.lat, state.home.lon] : [51.5014, -0.1419];
+          map = L.map('map', { zoomControl: true }).setView(center, 13);
+
+          const tileKey = document.getElementById('tileSelect').value || 'esriGray';
+          activeTile = TILES[tileKey].addTo(map);
+          if (tileKey === 'osmDark') {
+            map.getPane('tilePane').classList.add('dark-tiles');
+          }
+
+          markersGroup = L.layerGroup().addTo(map);
+          routesGroup = L.layerGroup();
+          tflLayerGroup = L.layerGroup();
+          tflHeatGroup = L.layerGroup();
+
+          if (document.getElementById('toggleRoutes').checked) routesGroup.addTo(map);
+          if (document.getElementById('toggleTfl').checked) tflLayerGroup.addTo(map);
+          if (document.getElementById('toggleHeatmap').checked) tflHeatGroup.addTo(map);
+        }
+
+        // =====================================================================
+        // 2. 7-DAY x 24-HOUR UK PIZZA DEMAND SCHEDULE (0 - 100%)
+        // =====================================================================
+        const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const WEEKDAY_CURVE = [18,12,10,10,10,10,10,11,12,14,18,28,50,56,44,30,28,42,68,78,74,58,40,26];
+        const FRIDAY_CURVE  = [20,14,10,10,10,10,10,11,12,14,18,30,54,60,46,32,34,54,86,96,95,86,68,46];
+        const SAT_CURVE     = [30,18,12,10,10,10,10,11,13,15,20,34,56,62,48,35,38,58,88,98,96,88,70,48];
+        const SUN_CURVE     = [28,16,12,10,10,10,10,11,12,14,18,30,52,58,45,34,40,68,84,82,66,48,32,20];
+        const WEEKLY_SCHEDULE = [SUN_CURVE, WEEKDAY_CURVE, WEEKDAY_CURVE, WEEKDAY_CURVE, WEEKDAY_CURVE, FRIDAY_CURVE, SAT_CURVE];
+
+        function getActiveScheduleTime() {
+          const val = document.getElementById('timeOverride').value;
+          if (val === 'live') {
+            const now = new Date();
+            return { day: now.getDay(), hour: now.getHours(), isLive: true };
+          }
+          const parts = val.split('-').map(Number);
+          return { day: parts[0], hour: parts[1], isLive: false };
+        }
+
+        // =====================================================================
+        // 3. UK PIZZA CHAINS & FALLBACK DATASET
+        // =====================================================================
+        const CHAIN_DOMAINS = [
+          { match: /domino/i, domain: 'dominos.co.uk', url: 'https://www.dominos.co.uk/', type: 'Major Delivery Chain', offset: 8 },
+          { match: /papa\s*john/i, domain: 'papajohns.co.uk', url: 'https://www.papajohns.co.uk/', type: 'Major Delivery Chain', offset: 7 },
+          { match: /pizza\s*hut/i, domain: 'pizzahut.co.uk', url: 'https://www.pizzahut.co.uk/', type: 'Major Delivery Chain', offset: 6 },
+          { match: /pizza\s*express/i, domain: 'pizzaexpress.com', url: 'https://www.pizzaexpress.com/', type: 'Casual Dining Chain', offset: 4 },
+          { match: /franco\s*manca/i, domain: 'francomanca.co.uk', url: 'https://www.francomanca.co.uk/', type: 'Artisan Pizza Chain', offset: 5 },
+          { match: /pizza\s*pilgrim/i, domain: 'pizzapilgrims.co.uk', url: 'https://www.pizzapilgrims.co.uk/', type: 'Artisan Pizza Chain', offset: 5 },
+          { match: /zizzi/i, domain: 'zizzi.co.uk', url: 'https://www.zizzi.co.uk/', type: 'Casual Dining Chain', offset: 3 },
+          { match: /ask\s*italian/i, domain: 'askitalian.co.uk', url: 'https://www.askitalian.co.uk/', type: 'Casual Dining Chain', offset: 2 },
+          { match: /rudy/i, domain: 'rudyspizza.co.uk', url: 'https://www.rudyspizza.co.uk/', type: 'Artisan Pizza Chain', offset: 6 },
+          { match: /yard\s*sale/i, domain: 'yardsalepizza.com', url: 'https://yardsalepizza.com/', type: 'Artisan Pizza Chain', offset: 6 },
+          { match: /homeslice/i, domain: 'homeslicepizza.co.uk', url: 'https://www.homeslicepizza.co.uk/', type: 'Artisan Pizza Chain', offset: 4 },
+          { match: /fireaway/i, domain: 'fireaway.co.uk', url: 'https://fireaway.co.uk/', type: 'Major Delivery Chain', offset: 4 }
+        ];
+
+        const FALLBACK_SHOPS = [
+          { name: "Domino's Pizza - Victoria", lat: 51.4947, lon: -0.1438, website: 'https://www.dominos.co.uk/', amenity: 'fast_food' },
+          { name: 'Franco Manca Victoria', lat: 51.4966, lon: -0.1419, website: 'https://www.francomanca.co.uk/', amenity: 'restaurant' },
+          { name: 'PizzaExpress Victoria', lat: 51.4979, lon: -0.1412, website: 'https://www.pizzaexpress.com/', amenity: 'restaurant' },
+          { name: 'Pizza Pilgrims Victoria', lat: 51.4972, lon: -0.1427, website: 'https://www.pizzapilgrims.co.uk/', amenity: 'restaurant' },
+          { name: 'Zizzi Victoria', lat: 51.4959, lon: -0.1431, website: 'https://www.zizzi.co.uk/', amenity: 'restaurant' },
+          { name: 'Papa Johns Pimlico', lat: 51.4895, lon: -0.1389, website: 'https://www.papajohns.co.uk/', amenity: 'fast_food' },
+          { name: 'Pizza Hut Delivery Westminster', lat: 51.4932, lon: -0.1325, website: 'https://www.pizzahut.co.uk/', amenity: 'fast_food' },
+          { name: 'ASK Italian Soho', lat: 51.5122, lon: -0.1319, website: 'https://www.askitalian.co.uk/', amenity: 'restaurant' },
+          { name: "Rudy's Pizza Napoletana Soho", lat: 51.5141, lon: -0.1338, website: 'https://www.rudyspizza.co.uk/', amenity: 'restaurant' },
+          { name: "Homeslice Neal's Yard", lat: 51.5144, lon: -0.1264, website: 'https://www.homeslicepizza.co.uk/', amenity: 'restaurant' }
+        ];
+
+        // =====================================================================
+        // 4. UTILITIES
+        // =====================================================================
+        function escapeHtml(str) {
+          return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 5000) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
+          try {
+            const res = await fetch(url, { ...options, signal: controller.signal });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return res;
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        function haversineKm(lat1, lon1, lat2, lon2) {
+          const R = 6371;
+          const dLat = ((lat2 - lat1) * Math.PI) / 180;
+          const dLon = ((lon2 - lon1) * Math.PI) / 180;
+          const a = Math.sin(dLat / 2) ** 2 +
+            Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
+          return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function kmToMiles(km) { return km * 0.621371; }
+        function milesToMeters(mi) { return mi * 1609.344; }
+
+        function randNormal() {
+          let u = 0, v = 0;
+          while (u === 0) u = Math.random();
+          while (v === 0) v = Math.random();
+          return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+        }
+
+        function hashString(str) {
+          let h = 0;
+          for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) | 0;
+          return Math.abs(h);
+        }
+
+        function normalizeUrl(raw) {
+          if (!raw || typeof raw !== 'string') return null;
+          const t = raw.trim();
+          if (!t) return null;
+          try {
+            const u = new URL(/^https?:\/\//i.test(t) ? t : 'https://' + t);
+            return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : null;
+          } catch {
+            return null;
+          }
+        }
+
+        function getShopProfile(name, websiteTag, amenity, postcode) {
+          const validTag = normalizeUrl(websiteTag);
+          for (const c of CHAIN_DOMAINS) {
+            if (c.match.test(name)) {
+              return {
+                domain: c.domain,
+                websiteUrl: validTag || c.url,
+                shopTypeLabel: c.type,
+                scheduleOffset: c.offset
+              };
+            }
+          }
+          let domain = null;
+          if (validTag) {
+            try { domain = new URL(validTag).hostname.replace(/^www\./i, ''); } catch {}
+          }
+          const fallbackSearch = 'https://duckduckgo.com/?q=' + encodeURIComponent((name + ' ' + (postcode || '') + ' pizza').trim());
+          return {
+            domain,
+            websiteUrl: validTag || fallbackSearch,
+            shopTypeLabel: amenity === 'fast_food' ? 'Independent Takeaway' : 'Independent Pizzeria',
+            scheduleOffset: (hashString(name) % 9) - 4
+          };
+        }
+
+        function getMonogram(name) {
+          const w = (name || 'PZ').replace(/[^a-zA-Z0-9\s]/g, '').trim().split(/\s+/);
+          return w.length >= 2 ? (w[0][0] + w[1][0]).toUpperCase() : (w[0] || 'PZ').slice(0, 2).toUpperCase();
+        }
+
+        function getSeverityInfo(severity) {
+          const s = (severity || '').toLowerCase();
+          if (s.includes('severe') || s.includes('serious')) {
+            return { hex: '#b91c1c', delayMin: 5.0, level: 'severe' };
+          }
+          if (s.includes('moderate')) {
+            return { hex: '#d97706', delayMin: 2.5, level: 'moderate' };
+          }
+          return { hex: '#ca8a04', delayMin: 1.0, level: 'minimal' };
+        }
+
+        // =====================================================================
+        // 5. LIVE OVERLAYS (OPEN-METEO WEATHER, TfL ROADS & CORRIDORS, TfL TRANSIT)
+        // =====================================================================
+        async function fetchWeather(lat, lon) {
+          try {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,precipitation,wind_speed_10m`;
+            const res = await fetchWithTimeout(url, {}, 5000);
+            const data = await res.json();
+            const cur = data.current || {};
+            const tempC = typeof cur.temperature_2m === 'number' ? cur.temperature_2m : null;
+            const precipMm = typeof cur.precipitation === 'number' ? cur.precipitation : 0;
+            const windKmh = typeof cur.wind_speed_10m === 'number' ? cur.wind_speed_10m : 0;
+
+            let demandBoostPct = 0;
+            let transitBoostPct = 0;
+            if (precipMm >= 2.0) { demandBoostPct += 18; transitBoostPct += 15; }
+            else if (precipMm > 0) { demandBoostPct += 10; transitBoostPct += 8; }
+            if (tempC !== null && tempC <= 5) demandBoostPct += 8;
+            if (windKmh >= 30) transitBoostPct += 6;
+
+            state.weather = { tempC, precipMm, windKmh, demandBoostPct, transitBoostPct };
+            const rainTxt = precipMm > 0 ? `${precipMm.toFixed(1)}mm rain` : 'Dry';
+            const tempTxt = tempC !== null ? `${tempC.toFixed(1)}°C` : 'N/A';
+            document.getElementById('status-weather').textContent =
+              `Weather: ${tempTxt}, ${rainTxt}, ${Math.round(windKmh)} km/h wind`;
+          } catch {
+            state.weather = { tempC: null, precipMm: 0, windKmh: 0, demandBoostPct: 0, transitBoostPct: 0 };
+            document.getElementById('status-weather').textContent = 'Weather: Live feed unavailable';
+          }
+        }
+
+        async function fetchTflRoads(homeLat, homeLon, radiusMi) {
+          state.tflDisruptions = [];
+          state.tflCorridorsDisrupted = 0;
+          const maxDistKm = Math.max(radiusMi * 1.609344 + 2, 6);
+
+          const [disRes, corRes] = await Promise.allSettled([
+            fetchWithTimeout('https://api.tfl.gov.uk/Road/all/Disruption', {}, 5000).then((r) => r.json()),
+            fetchWithTimeout('https://api.tfl.gov.uk/Road', {}, 5000).then((r) => r.json())
+          ]);
+
+          if (disRes.status === 'fulfilled' && Array.isArray(disRes.value)) {
+            for (const d of disRes.value) {
+              if (d.status && !/active/i.test(d.status)) continue;
+              let lat = null, lon = null;
+              if (typeof d.point === 'string') {
+                const m = d.point.match(/\[?\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*\]?/);
+                if (m) { lon = parseFloat(m[1]); lat = parseFloat(m[2]); }
+              } else if (d.geography?.coordinates && typeof d.geography.coordinates[0] === 'number') {
+                lon = d.geography.coordinates[0];
+                lat = d.geography.coordinates[1];
+              }
+              if (lat === null || lon === null) continue;
+              if (haversineKm(homeLat, homeLon, lat, lon) <= maxDistKm) {
+                state.tflDisruptions.push({
+                  lat, lon,
+                  severity: d.severity || 'Minimal',
+                  category: d.category || 'Disruption',
+                  location: d.location || 'London Road',
+                  currentUpdate: d.currentUpdate || d.comments || ''
+                });
+              }
+            }
+          }
+
+          if (corRes.status === 'fulfilled' && Array.isArray(corRes.value)) {
+            state.tflCorridorsDisrupted = corRes.value.filter(
+              (c) => c.statusSeverity && !/good/i.test(c.statusSeverity)
+            ).length;
+          }
+
+          if (disRes.status === 'rejected' && corRes.status === 'rejected') {
+            document.getElementById('status-tfl-road').textContent = 'TfL Roads: Live feed unavailable';
+          } else {
+            document.getElementById('status-tfl-road').textContent =
+              `TfL Roads: ${state.tflDisruptions.length} incidents, ${state.tflCorridorsDisrupted} disrupted corridors`;
+          }
+        }
+
+        async function fetchTflTransit() {
+          try {
+            const res = await fetchWithTimeout(
+              'https://api.tfl.gov.uk/Line/Mode/tube,elizabeth-line,overground/Status',
+              {},
+              5000
+            );
+            const lines = await res.json();
+            let disruptedCount = 0;
+            if (Array.isArray(lines)) {
+              for (const line of lines) {
+                if ((line.lineStatuses || []).some((st) => st.statusSeverity !== 10)) {
+                  disruptedCount++;
+                }
+              }
+            }
+            state.tflTransit = {
+              disruptedCount,
+              demandBoostPct: Math.min(12, disruptedCount * 2),
+              transitBoostPct: Math.min(10, disruptedCount * 1.5)
+            };
+            document.getElementById('status-tfl-transit').textContent =
+              disruptedCount > 0
+                ? `TfL Transit: ${disruptedCount} disrupted line${disruptedCount > 1 ? 's' : ''}`
+                : 'TfL Transit: Good Service';
+          } catch {
+            state.tflTransit = { disruptedCount: 0, demandBoostPct: 0, transitBoostPct: 0 };
+            document.getElementById('status-tfl-transit').textContent = 'TfL Transit: Live feed unavailable';
+          }
+        }
+
+        function matchTflToRoute(geometry) {
+          if (!geometry?.coordinates || !state.tflDisruptions.length) {
+            return { matches: [], delayMin: 0 };
+          }
+          const coords = geometry.coordinates;
+          const step = Math.max(1, Math.floor(coords.length / 40));
+          const matches = [];
+          let delayMin = 0;
+
+          for (const dis of state.tflDisruptions) {
+            for (let i = 0; i < coords.length; i += step) {
+              const [lon, lat] = coords[i];
+              if (haversineKm(lat, lon, dis.lat, dis.lon) <= 0.35) {
+                matches.push(dis);
+                delayMin += getSeverityInfo(dis.severity).delayMin;
+                break;
+              }
+            }
+          }
+          return { matches, delayMin };
+        }
+
+        // =====================================================================
+        // 6. MAIN ANALYSIS PIPELINE
+        // =====================================================================
+        function setMainStatus(msg) {
+          document.getElementById('status-main').textContent = msg;
+        }
+
+        async function analyze() {
+          const rawPc = document.getElementById('postcode').value.trim();
+          const pc = rawPc.replace(/\s+/g, '');
+          if (!pc) return;
+
+          const btn = document.getElementById('runBtn');
+          btn.disabled = true;
+          parkDrawer();
+          state.openId = null;
+          state.shops = [];
+
+          try {
+            setMainStatus(`Geocoding ${rawPc.toUpperCase()}...`);
+            let homeLat = 51.5014;
+            let homeLon = -0.1419;
+            let postcode = rawPc.toUpperCase() || 'SW1A 1AA';
+
+            try {
+              const pcRes = await fetchWithTimeout(
+                `https://api.postcodes.io/postcodes/${encodeURIComponent(pc)}`,
+                {},
+                5000
+              );
+              const pcData = await pcRes.json();
+              if (pcData.status === 200 && pcData.result) {
+                homeLat = pcData.result.latitude;
+                homeLon = pcData.result.longitude;
+                postcode = pcData.result.postcode;
+              }
+            } catch {
+              // Fallback to SW1A 1AA coords
+            }
+
+            state.home = { lat: homeLat, lon: homeLon, postcode };
+
+            const radiusMi = parseFloat(document.getElementById('radiusSlider').value);
+            const radiusMeters = Math.round(milesToMeters(radiusMi));
+
+            // Fetch live overlays in parallel
+            const overlaysPromise = Promise.allSettled([
+              fetchWeather(homeLat, homeLon),
+              fetchTflRoads(homeLat, homeLon, radiusMi),
+              fetchTflTransit()
+            ]);
+
+            setMainStatus(`Querying OpenStreetMap within ${radiusMi} mi...`);
+            const ovQuery = `[out:json][timeout:10];(
+              node["cuisine"~"pizza",i](around:${radiusMeters},${homeLat},${homeLon});
+              way["cuisine"~"pizza",i](around:${radiusMeters},${homeLat},${homeLon});
+              node["name"~"pizza",i]["amenity"~"restaurant|fast_food"](around:${radiusMeters},${homeLat},${homeLon});
+              way["name"~"pizza",i]["amenity"~"restaurant|fast_food"](around:${radiusMeters},${homeLat},${homeLon});
+            );out center;`;
+
+            const mirrors = [
+              'https://overpass-api.de/api/interpreter',
+              'https://overpass.kumi.systems/api/interpreter'
+            ];
+
+            let elements = [];
+            state.dataSource = 'Live OSM data';
+
+            for (const url of mirrors) {
+              try {
+                const res = await fetchWithTimeout(
+                  url,
+                  { method: 'POST', body: 'data=' + encodeURIComponent(ovQuery) },
+                  5000
+                );
+                const data = await res.json();
+                if (Array.isArray(data.elements) && data.elements.length > 0) {
+                  elements = data.elements;
+                  break;
+                }
+              } catch {
+                // Try next mirror
+              }
+            }
+
+            const seen = new Set();
+            const candidates = [];
+
+            for (const el of elements) {
+              const lat = el.lat ?? el.center?.lat;
+              const lon = el.lon ?? el.center?.lon;
+              const name = el.tags?.name;
+              if (!lat || !lon || !name) continue;
+              const key = `${name.toLowerCase()}_${lat.toFixed(3)}_${lon.toFixed(3)}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
+
+              const webTag = el.tags?.website || el.tags?.['contact:website'] || el.tags?.url || null;
+              const profile = getShopProfile(name, webTag, el.tags?.amenity, postcode);
+
+              candidates.push({
+                id: String(el.id),
+                name, lat, lon,
+                straightKm: haversineKm(homeLat, homeLon, lat, lon),
+                domain: profile.domain,
+                websiteUrl: profile.websiteUrl,
+                shopTypeLabel: profile.shopTypeLabel,
+                scheduleOffset: profile.scheduleOffset
+              });
+            }
+
+            if (candidates.length === 0) {
+              state.dataSource = 'Fallback London dataset';
+              const dLat = homeLat - 51.5014;
+              const dLon = homeLon - -0.1419;
+              FALLBACK_SHOPS.forEach((f, idx) => {
+                const lat = f.lat + dLat;
+                const lon = f.lon + dLon;
+                const profile = getShopProfile(f.name, f.website, f.amenity, postcode);
+                candidates.push({
+                  id: 'fb_' + idx,
+                  name: f.name, lat, lon,
+                  straightKm: haversineKm(homeLat, homeLon, lat, lon),
+                  domain: profile.domain,
+                  websiteUrl: profile.websiteUrl,
+                  shopTypeLabel: profile.shopTypeLabel,
+                  scheduleOffset: profile.scheduleOffset
+                });
+              });
+            }
+
+            candidates.sort((a, b) => a.straightKm - b.straightKm);
+            const top10 = candidates.slice(0, 10);
+
+            setMainStatus(`Fetching OSRM routes for ${top10.length} pizza joints...`);
+            await overlaysPromise;
+
+            await Promise.all(
+              top10.map(async (s) => {
+                const url = `https://router.project-osrm.org/route/v1/driving/${s.lon},${s.lat};${homeLon},${homeLat}?overview=full&geometries=geojson&steps=true`;
+                try {
+                  const rRes = await fetchWithTimeout(url, {}, 5000);
+                  const rData = await rRes.json();
+                  if (rData.code === 'Ok' && rData.routes?.length) {
+                    const route = rData.routes[0];
+                    s.driveMin = route.duration / 60;
+                    s.distMi = kmToMiles(route.distance / 1000);
+                    s.geometry = route.geometry;
+                    s.steps = route.legs[0]?.steps || [];
+                    return;
+                  }
+                } catch {
+                  // Synthetic fallback below
+                }
+                const estKm = Math.max(0.4, s.straightKm * 1.25);
+                s.driveMin = (estKm / 24) * 60;
+                s.distMi = kmToMiles(estKm);
+                s.geometry = {
+                  type: 'LineString',
+                  coordinates: [[s.lon, s.lat], [homeLon, homeLat]]
+                };
+                s.steps = [
+                  { maneuver: { type: 'depart', modifier: 'straight' }, name: 'Local Roads', distance: estKm * 1000 },
+                  { maneuver: { type: 'arrive' }, name: postcode, distance: 0 }
+                ];
+              })
+            );
+
+            top10.forEach((s) => {
+              const matched = matchTflToRoute(s.geometry);
+              s.tflMatches = matched.matches;
+              s.tflDelayMin = matched.delayMin;
+            });
+
+            state.shops = top10;
+            runSimulation();
+            renderResults();
+
+            setMainStatus(
+              `Analyzed top ${state.shops.length} pizza joints for ${postcode} (${state.dataSource}, 5,000 Monte Carlo trials).`
+            );
+          } catch (err) {
+            setMainStatus('Analysis error: ' + err.message);
+          } finally {
+            btn.disabled = false;
+          }
+        }
+
+        // =====================================================================
+        // 7. 5,000-TRIAL MONTE CARLO SIMULATION
+        // =====================================================================
+        function runSimulation() {
+          const TRIALS = 5000;
+          const trafficMult = parseFloat(document.getElementById('trafficSlider').value);
+          const basePrep = parseFloat(document.getElementById('prepSlider').value);
+          const targetEta = parseFloat(document.getElementById('targetSlider').value);
+          const { day, hour } = getActiveScheduleTime();
+          const dayCurve = WEEKLY_SCHEDULE[day];
+          const n = state.shops.length;
+          if (!n) return;
+
+          const overlayDemand = state.weather.demandBoostPct + state.tflTransit.demandBoostPct;
+          const corridorBoost = Math.min(8, state.tflCorridorsDisrupted * 1.2);
+          const overlayTransit = 1 + (state.weather.transitBoostPct + state.tflTransit.transitBoostPct + corridorBoost) / 100;
+
+          const wins = new Array(n).fill(0);
+          const underTarget = new Array(n).fill(0);
+          const sums = new Array(n).fill(0);
+          const samples = Array.from({ length: n }, () => new Float32Array(TRIALS));
+
+          for (let i = 0; i < n; i++) {
+            const s = state.shops[i];
+            const sched = Math.min(100, Math.max(10, dayCurve[hour] + s.scheduleOffset));
+            s.scheduledBusyPct = sched;
+            s.effectiveBusyPct = Math.min(100, sched + overlayDemand);
+            s.dayCurve = dayCurve.map((v) => Math.min(100, Math.max(10, v + s.scheduleOffset)));
+          }
+
+          for (let t = 0; t < TRIALS; t++) {
+            let bestIdx = 0;
+            let bestTime = Infinity;
+            for (let i = 0; i < n; i++) {
+              const s = state.shops[i];
+              const busyFactor = 0.72 + (s.effectiveBusyPct / 100) * 1.28;
+              const prepMean = basePrep * busyFactor;
+              const prep = Math.max(4, prepMean + randNormal() * (prepMean * 0.2));
+
+              const transitMean = s.driveMin * trafficMult * overlayTransit + s.tflDelayMin;
+              const transit = Math.max(2, transitMean + randNormal() * (transitMean * 0.18));
+
+              const total = prep + transit;
+              samples[i][t] = total;
+              sums[i] += total;
+              if (total <= targetEta) underTarget[i]++;
+              if (total < bestTime) { bestTime = total; bestIdx = i; }
+            }
+            wins[bestIdx]++;
+          }
+
+          for (let i = 0; i < n; i++) {
+            samples[i].sort();
+            state.shops[i].meanEta = sums[i] / TRIALS;
+            state.shops[i].p90Eta = samples[i][Math.floor(TRIALS * 0.9)];
+            state.shops[i].winProb = (wins[i] / TRIALS) * 100;
+            state.shops[i].targetProb = (underTarget[i] / TRIALS) * 100;
+          }
+
+          state.shops.sort((a, b) => b.winProb - a.winProb);
+        }
+
+        // =====================================================================
+        // 8. RENDERING: CARDS, INLINE DRAWER, MAP & TURN-BY-TURN
+        // =====================================================================
+        function buildDemandPanelHtml(s) {
+          const { day, hour } = getActiveScheduleTime();
+          const dayLabel = DAY_NAMES[day];
+          const hourStr = String(hour).padStart(2, '0') + ':00';
+
+          const barsHtml = s.dayCurve
+            .map((val, h) => {
+              const hLabel = String(h).padStart(2, '0') + ':00';
+              const activeCls = h === hour ? ' active' : '';
+              return `<div class="demand-bar-slot" title="${dayLabel} ${hLabel} — Est. ${val}% busy">
+                <div class="demand-bar${activeCls}" style="height:${Math.max(10, val)}%"></div>
+              </div>`;
+            })
+            .join('');
+
+          return `
+            <div class="demand-box">
+              <div class="demand-head">
+                <span class="demand-label">24h Demand Curve (${dayLabel})</span>
+                <span class="demand-now">${hourStr} • ${s.scheduledBusyPct}%</span>
+              </div>
+              <div class="demand-bars">${barsHtml}</div>
+              <div class="demand-axis"><span>00:00</span><span>12:00</span><span>23:00</span></div>
+            </div>
+          `;
+        }
+
+        function renderResults() {
+          const container = document.getElementById('results');
+          const targetEta = document.getElementById('targetSlider').value;
+          const overlayDemand = state.weather.demandBoostPct + state.tflTransit.demandBoostPct;
+
+          // CRITICAL: Always park #live-drawer before clearing #results
+          parkDrawer();
+          container.innerHTML = '';
+
+          let openCardEl = null;
+          let openShop = null;
+
+          state.shops.forEach((s, idx) => {
+            const isFastest = idx === 0;
+            const isOpen = s.id === state.openId;
+            const rankStr = String(idx + 1).padStart(2, '0');
+            const card = document.createElement('div');
+            card.className = 'shop-card' + (isOpen ? ' selected' : '') + (isFastest ? ' is-winner' : '');
+            card.dataset.shopId = s.id;
+
+            const mono = getMonogram(s.name);
+            const logoHtml = s.domain
+              ? `<div class="shop-logo">
+                  <img src="https://www.google.com/s2/favicons?domain=${encodeURIComponent(s.domain)}&sz=64"
+                       alt=""
+                       onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                  <span style="display:none;align-items:center;justify-content:center;width:100%;height:100%;">${escapeHtml(mono)}</span>
+                </div>`
+              : `<div class="shop-logo">${escapeHtml(mono)}</div>`;
+
+            const busyPillCls =
+              s.effectiveBusyPct >= 80 ? 'pill-red' :
+              s.effectiveBusyPct >= 55 ? 'pill-accent' : 'pill-green';
+
+            const overlayPart = overlayDemand > 0 ? ` (+${overlayDemand}% live)` : '';
+            const tflPillHtml = s.tflDelayMin > 0
+              ? `<span class="pill pill-orange">TfL +${s.tflDelayMin.toFixed(1)}m (${s.tflMatches.length})</span>`
+              : `<span class="pill pill-green">TfL Clear</span>`;
+
+            card.innerHTML = `
+              <div class="card-top">
+                <div class="shop-identity">
+                  <span class="rank-num">${rankStr}</span>
+                  ${logoHtml}
+                  <div class="shop-title-wrap">
+                    <div class="shop-title-row">
+                      <span class="shop-name">${escapeHtml(s.name)}</span>
+                      <a href="${escapeHtml(s.websiteUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" class="shop-link">Website ↗</a>
+                    </div>
+                    <div class="shop-type">${escapeHtml(s.shopTypeLabel)}</div>
+                  </div>
+                </div>
+                <span class="win-badge${isFastest ? ' fastest' : ''}">${s.winProb.toFixed(1)}% Fastest</span>
+              </div>
+
+              <div class="badge-row">
+                <span class="pill ${busyPillCls}">Schedule ${s.scheduledBusyPct}%${overlayPart}</span>
+                ${tflPillHtml}
+              </div>
+
+              ${buildDemandPanelHtml(s)}
+
+              <div class="metrics-row">
+                <div>Mean ETA<strong>${s.meanEta.toFixed(1)} min</strong></div>
+                <div>P(&le;${targetEta}m)<strong>${s.targetProb.toFixed(0)}%</strong></div>
+                <div>Road / P90<strong>${s.distMi.toFixed(1)} mi / ${s.p90Eta.toFixed(0)}m</strong></div>
+              </div>
+
+              <button type="button" class="btn-live${isOpen ? ' active' : ''}">
+                ${isOpen ? 'Hide Live Conditions' : 'Show Live Conditions'}
+              </button>
+            `;
+
+            const liveBtn = card.querySelector('.btn-live');
+            liveBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              toggleShopDrawer(s.id);
+            });
+
+            container.appendChild(card);
+
+            if (isOpen) {
+              openCardEl = card;
+              openShop = s;
+            }
+          });
+
+          if (openCardEl && openShop) {
+            openCardEl.insertAdjacentElement('afterend', drawerEl);
+            drawerEl.style.display = 'block';
+            ensureMapInitialized();
+            renderTurnByTurnForShop(openShop);
+            setTimeout(() => {
+              if (map) {
+                map.invalidateSize(true);
+                renderMapForShop(openShop);
+              }
+            }, 60);
+          }
+        }
+
+        function toggleShopDrawer(shopId) {
+          if (state.openId === shopId) {
+            state.openId = null;
+            parkDrawer();
+            renderResults();
+            return;
+          }
+          state.openId = shopId;
+          renderResults();
+        }
+
+        function renderMapForShop(selectedShop) {
+          if (!map || !state.home) return;
+
+          markersGroup.clearLayers();
+          routesGroup.clearLayers();
+          tflLayerGroup.clearLayers();
+          tflHeatGroup.clearLayers();
+
+          if (radiusCircle) {
+            map.removeLayer(radiusCircle);
+            radiusCircle = null;
+          }
+          if (activeRouteLayer) {
+            map.removeLayer(activeRouteLayer);
+            activeRouteLayer = null;
+          }
+
+          // Radius Circle
+          const radiusMi = parseFloat(document.getElementById('radiusSlider').value);
+          radiusCircle = L.circle([state.home.lat, state.home.lon], {
+            radius: Math.round(milesToMeters(radiusMi)),
+            color: '#a61c52',
+            weight: 1.5,
+            dashArray: '5, 5',
+            fillOpacity: 0.03,
+            interactive: false
+          });
+          if (document.getElementById('toggleRadius').checked) {
+            radiusCircle.addTo(map);
+          }
+
+          // Home Marker
+          L.circleMarker([state.home.lat, state.home.lon], {
+            radius: 8, color: '#ffffff', fillColor: '#141414', fillOpacity: 1, weight: 2.5
+          })
+            .bindPopup(`<strong>Home: ${escapeHtml(state.home.postcode)}</strong>`)
+            .addTo(markersGroup);
+
+          // All 10 Shops & Faint Alternative Routes
+          state.shops.forEach((s, idx) => {
+            if (s.geometry) {
+              L.geoJSON(s.geometry, {
+                style: { color: '#8c867e', weight: 2, opacity: 0.45 }
+              }).addTo(routesGroup);
+            }
+
+            const fill = idx === 0 ? '#1f6f43' : '#a61c52';
+            L.circleMarker([s.lat, s.lon], {
+              radius: s.id === selectedShop.id ? 9 : (idx === 0 ? 8 : 6),
+              color: '#ffffff',
+              fillColor: fill,
+              fillOpacity: 0.95,
+              weight: 2
+            })
+              .bindPopup(
+                `<div style="font-size:12px;">
+                  <div style="font-weight:700;color:#141414">#${idx + 1} ${escapeHtml(s.name)}</div>
+                  <div style="color:#6b6660;margin-top:2px;">Mean ETA: <strong style="color:#141414">${s.meanEta.toFixed(1)} min</strong> • ${s.distMi.toFixed(2)} mi</div>
+                  <div style="color:#1f6f43;font-weight:700;margin-top:2px;">${s.winProb.toFixed(1)}% Fastest</div>
+                  <a href="${escapeHtml(s.websiteUrl)}" target="_blank" rel="noopener noreferrer" style="color:#a61c52;display:inline-block;margin-top:4px;font-weight:700;">Website ↗</a>
+                </div>`
+              )
+              .addTo(markersGroup);
+          });
+
+          // Pulsing TfL Markers & Native Multi-Ring Radial Heatmap
+          state.tflDisruptions.forEach((dis) => {
+            const sev = getSeverityInfo(dis.severity);
+
+            const icon = L.divIcon({
+              className: '',
+              html: `<div class="tfl-marker-wrap"><span class="tfl-pulse" style="background:${sev.hex}"></span><span class="tfl-dot" style="background:${sev.hex}">!</span></div>`,
+              iconSize: [22, 22],
+              iconAnchor: [11, 11]
+            });
+            L.marker([dis.lat, dis.lon], { icon })
+              .bindPopup(
+                `<div style="font-size:12px;">
+                  <div style="font-weight:700;color:${sev.hex}">TfL ${escapeHtml(dis.severity)}</div>
+                  <div style="font-weight:700;color:#141414;margin-top:2px;">${escapeHtml(dis.location)}</div>
+                  <div style="color:#6b6660;margin-top:2px;">${escapeHtml(dis.currentUpdate || dis.category)}</div>
+                </div>`
+              )
+              .addTo(tflLayerGroup);
+
+            const rings =
+              sev.level === 'severe'
+                ? [
+                    { r: 420, color: '#eab308', opacity: 0.12 },
+                    { r: 260, color: '#f97316', opacity: 0.18 },
+                    { r: 130, color: '#ef4444', opacity: 0.28 }
+                  ]
+                : sev.level === 'moderate'
+                ? [
+                    { r: 300, color: '#eab308', opacity: 0.12 },
+                    { r: 160, color: '#f97316', opacity: 0.22 }
+                  ]
+                : [
+                    { r: 180, color: '#eab308', opacity: 0.16 }
+                  ];
+
+            rings.forEach((ring) => {
+              L.circle([dis.lat, dis.lon], {
+                radius: ring.r,
+                stroke: false,
+                fillColor: ring.color,
+                fillOpacity: ring.opacity,
+                interactive: false
+              }).addTo(tflHeatGroup);
+            });
+          });
+
+          // Highlighted Active Route
+          if (selectedShop.geometry) {
+            activeRouteLayer = L.geoJSON(selectedShop.geometry, {
+              style: { color: '#a61c52', weight: 5, opacity: 0.92 }
+            }).addTo(map);
+            map.fitBounds(activeRouteLayer.getBounds(), { padding: [40, 40] });
+          } else {
+            map.setView([selectedShop.lat, selectedShop.lon], 14);
+          }
+        }
+
+        function renderTurnByTurnForShop(s) {
+          const tflMeta = s.tflMatches.length > 0
+            ? ` • TfL +${s.tflDelayMin.toFixed(1)}m (${s.tflMatches.length} incidents)`
+            : ' • TfL Clear';
+
+          document.getElementById('drawer-title').innerHTML = `Live Conditions — <span>${escapeHtml(s.name)}</span>`;
+          document.getElementById('tbt-title').textContent = `Turn-by-Turn Directions: ${s.name}`;
+          document.getElementById('tbt-meta').textContent =
+            `${s.distMi.toFixed(2)} mi • ${s.driveMin.toFixed(1)} min base drive${tflMeta}`;
+
+          const tflBox = document.getElementById('tbt-tfl-box');
+          const tflList = document.getElementById('tbt-tfl-list');
+          tflList.innerHTML = '';
+
+          if (s.tflMatches.length > 0) {
+            tflBox.classList.remove('hidden');
+            s.tflMatches.forEach((dis) => {
+              const sev = getSeverityInfo(dis.severity);
+              const li = document.createElement('li');
+              li.innerHTML = `<span style="font-weight:700;color:${sev.hex}">[${escapeHtml(dis.severity)}]</span> <strong style="color:#141414">${escapeHtml(dis.location)}</strong> <span style="color:#6b6660">— ${escapeHtml(dis.currentUpdate || dis.category)}</span>`;
+              tflList.appendChild(li);
+            });
+          } else {
+            tflBox.classList.add('hidden');
+          }
+
+          const list = document.getElementById('tbt-list');
+          list.innerHTML = '';
+
+          s.steps.forEach((step) => {
+            const li = document.createElement('li');
+            const m = step.maneuver || {};
+            const action = [m.type, m.modifier].filter(Boolean).join(' ').replace(/_/g, ' ') || 'Continue';
+            const road = step.name ? ` onto <span class="tbt-road">${escapeHtml(step.name)}</span>` : '';
+            const stepMi = (step.distance || 0) / 1609.344;
+            const dist = stepMi >= 0.1
+              ? `${stepMi.toFixed(2)} mi`
+              : `${Math.round((step.distance || 0) * 1.09361)} yd`;
+            li.innerHTML = `<span class="tbt-action">${escapeHtml(action)}</span>${road} <span class="tbt-dist">(${dist})</span>`;
+            list.appendChild(li);
+          });
+        }
+
+        // =====================================================================
+        // 9. UI EVENT BINDINGS & AUTO-RUN
+        // =====================================================================
+        document.getElementById('tileSelect').addEventListener('change', (e) => {
+          if (!map || !TILES) return;
+          const key = e.target.value;
+          if (activeTile) map.removeLayer(activeTile);
+          activeTile = TILES[key].addTo(map);
+          const pane = map.getPane('tilePane');
+          if (key === 'osmDark') pane.classList.add('dark-tiles');
+          else pane.classList.remove('dark-tiles');
+        });
+
+        document.getElementById('toggleRoutes').addEventListener('change', (e) => {
+          if (!map || !routesGroup) return;
+          if (e.target.checked) routesGroup.addTo(map);
+          else map.removeLayer(routesGroup);
+        });
+
+        document.getElementById('toggleRadius').addEventListener('change', (e) => {
+          if (!map || !radiusCircle) return;
+          if (e.target.checked) radiusCircle.addTo(map);
+          else map.removeLayer(radiusCircle);
+        });
+
+        document.getElementById('toggleTfl').addEventListener('change', (e) => {
+          if (!map || !tflLayerGroup) return;
+          if (e.target.checked) tflLayerGroup.addTo(map);
+          else map.removeLayer(tflLayerGroup);
+        });
+
+        document.getElementById('toggleHeatmap').addEventListener('change', (e) => {
+          if (!map || !tflHeatGroup) return;
+          if (e.target.checked) tflHeatGroup.addTo(map);
+          else map.removeLayer(tflHeatGroup);
+        });
+
+        document.getElementById('closeDrawerBtn').addEventListener('click', () => {
+          if (state.openId) toggleShopDrawer(state.openId);
+        });
+
+        ['trafficSlider', 'prepSlider', 'targetSlider', 'radiusSlider'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', () => {
+            document.getElementById('trafficVal').textContent =
+              parseFloat(document.getElementById('trafficSlider').value).toFixed(2) + 'x';
+            document.getElementById('prepVal').textContent =
+              document.getElementById('prepSlider').value + ' min';
+            document.getElementById('targetVal').textContent =
+              document.getElementById('targetSlider').value + ' min';
+            document.getElementById('radiusVal').textContent =
+              document.getElementById('radiusSlider').value + ' mi';
+
+            if (state.shops.length && id !== 'radiusSlider') {
+              runSimulation();
+              renderResults();
+            }
+          });
+        });
+
+        document.getElementById('timeOverride').addEventListener('change', (e) => {
+          const badge = document.getElementById('timeOverrideBadge');
+          badge.textContent = e.target.value === 'live' ? 'Live' : 'Override';
+          badge.style.color = e.target.value === 'live' ? 'var(--green-ink)' : 'var(--accent)';
+          if (state.shops.length) {
+            runSimulation();
+            renderResults();
+          }
+        });
+
+        document.getElementById('runBtn').addEventListener('click', analyze);
+        document.getElementById('postcode').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') analyze();
+        });
+
+        // Auto-run on load for SW1A 1AA
+        analyze();
+      } catch (err) {
+        const el = document.getElementById('status-main');
+        if (el) el.textContent = 'Initialization error: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>

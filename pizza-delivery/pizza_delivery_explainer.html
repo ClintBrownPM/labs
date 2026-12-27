@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pizza Delivery Speed Probability — Cinematic Explainer</title>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & DM Sans (UI Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-alabaster: #faf8f5;
+      --bg-white: #ffffff;
+      --bg-tint: #f3efe9;
+      --ink-primary: #141414;
+      --ink-secondary: #6e6a63;
+      --ink-muted: #9a948b;
+      --border-hairline: rgba(20, 20, 20, 0.08);
+      --border-medium: rgba(20, 20, 20, 0.14);
+      --accent: #a61c52;
+      --accent-soft: rgba(166, 28, 82, 0.09);
+      --green: #1f6e43;
+      --green-soft: rgba(31, 110, 67, 0.10);
+      --orange: #c25e00;
+      --orange-soft: rgba(194, 94, 0, 0.10);
+      --shadow-apple: 0 20px 50px rgba(20, 20, 20, 0.06), 0 2px 8px rgba(20, 20, 20, 0.03);
+      --shadow-card: 0 12px 32px rgba(20, 20, 20, 0.05), 0 1px 3px rgba(20, 20, 20, 0.03);
+      --shadow-pill: 0 16px 40px rgba(20, 20, 20, 0.12), 0 2px 8px rgba(20, 20, 20, 0.06);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-alabaster);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+    }
+
+    /* Subtle warm ambient radial backdrop */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(166, 28, 82, 0.045) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(31, 110, 67, 0.04) 0%, transparent 45%);
+    }
+
+    /* =====================================================================
+       TOP FROSTED-GLASS KEYNOTE CHROME
+       ===================================================================== */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      height: 60px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(250, 248, 245, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .wordmark-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .wordmark-title {
+      font-family: var(--font-serif);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink-primary);
+    }
+
+    .wordmark-title em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .top-chapter-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .top-chapter-num {
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       MAIN STAGE & CHAPTERS
+       ===================================================================== */
+    .stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100vh;
+      padding: 76px 24px 104px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+    }
+
+    .chapter {
+      position: absolute;
+      inset: 76px 24px 104px;
+      max-width: 1100px;
+      margin: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transform: translateY(24px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.65s var(--ease-spring), transform 0.75s var(--ease-spring);
+    }
+
+    .chapter.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .chapter-head {
+      text-align: center;
+      margin-bottom: 28px;
+      max-width: 680px;
+    }
+
+    .chapter-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .chapter-title {
+      font-family: var(--font-serif);
+      font-size: clamp(34px, 5vw, 56px);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      margin-bottom: 10px;
+    }
+
+    .chapter-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--accent);
+    }
+
+    .chapter-sub {
+      font-size: 15px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    /* Elevated Apple-Nannina Surface */
+    .visual-frame {
+      width: 100%;
+      max-width: 920px;
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      box-shadow: var(--shadow-apple);
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* =====================================================================
+       CHAPTER 01: GEOCODING & RADAR PULSE
+       ===================================================================== */
+    .c1-wrap {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      min-height: 360px;
+    }
+
+    .c1-left {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      border-right: 1px solid var(--border-hairline);
+      background: linear-gradient(180deg, #ffffff 0%, #faf8f5 100%);
+    }
+
+    .postcode-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--bg-white);
+      border: 1px solid var(--border-medium);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .postcode-text {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      min-height: 26px;
+      display: flex;
+      align-items: center;
+    }
+
+    .caret {
+      display: inline-block;
+      width: 2px;
+      height: 20px;
+      background: var(--accent);
+      margin-left: 3px;
+      animation: blink 0.9s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .postcode-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .c1-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-stat {
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--bg-white);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .mini-stat-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ink-secondary);
+      margin-bottom: 4px;
+    }
+
+    .mini-stat-val {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-stat-val.green {
+      color: var(--green);
+    }
+
+    .c1-map-box {
+      position: relative;
+      background: #efede9;
+      min-height: 360px;
+      overflow: hidden;
+    }
+
+    .svg-map {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* =====================================================================
+       CHAPTER 02: LIVE OVERLAYS & HEATMAP
+       ===================================================================== */
+    .c2-wrap {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      min-height: 370px;
+    }
+
+    .c2-cards {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      border-right: 1px solid var(--border-hairline);
+      background: var(--bg-alabaster);
+    }
+
+    .telemetry-card {
+      padding: 16px 18px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      transform: translateX(-18px);
+      transition: opacity 0.55s var(--ease-spring), transform 0.65s var(--ease-spring);
+    }
+
+    .telemetry-card.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .tele-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .tele-source {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tele-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    .tele-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tele-pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .tele-pill.orange { background: var(--orange-soft); color: var(--orange); }
+    .tele-pill.green { background: var(--green-soft); color: var(--green); }
+
+    .tele-main {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .tele-sub {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .c2-map-box {
+      position: relative;
+      background: #efede9;
+      min-height: 370px;
+    }
+
+    /* =====================================================================
+       CHAPTER 03: 24-HOUR DEMAND RHYTHM
+       ===================================================================== */
+    .c3-wrap {
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .c3-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .c3-day-time {
+      font-family: var(--font-serif);
+      font-size: 36px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c3-day-time em {
+      font-style: italic;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .c3-metrics {
+      display: flex;
+      gap: 24px;
+    }
+
+    .c3-metric {
+      text-align: right;
+    }
+
+    .c3-metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+    }
+
+    .c3-metric-val {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .c3-metric-val.accent {
+      color: var(--accent);
+    }
+
+    .c3-chart-area {
+      position: relative;
+      padding: 20px 12px 10px;
+      background: var(--bg-alabaster);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+    }
+
+    .c3-bars {
+      height: 170px;
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .c3-bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .c3-bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      background: #d5cfc6;
+      height: 0%;
+      transition: background 0.2s ease, height 0.5s var(--ease-spring);
+    }
+
+    .c3-bar.active {
+      background: var(--accent);
+      box-shadow: 0 0 18px rgba(166, 28, 82, 0.35);
+    }
+
+    .c3-axis {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* =====================================================================
+       CHAPTER 04: MONTE CARLO 5,000 TRIALS
+       ===================================================================== */
+    .c4-wrap {
+      padding: 28px 34px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .c4-counter-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .c4-trial-num {
+      font-family: var(--font-serif);
+      font-size: 44px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+
+    .c4-trial-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      margin-left: 10px;
+    }
+
+    .c4-status-pill {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .c4-racers {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .racer-row {
+      padding: 14px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-alabaster);
+      transition: border-color 0.35s ease, background 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .racer-row.winner {
+      background: var(--bg-white);
+      border-color: var(--green);
+      box-shadow: 0 10px 28px rgba(31, 110, 67, 0.10);
+    }
+
+    .racer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 12px;
+    }
+
+    .racer-name {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .racer-rank {
+      font-style: italic;
+      color: var(--ink-muted);
+      font-size: 18px;
+    }
+
+    .racer-row.winner .racer-rank {
+      color: var(--green);
+    }
+
+    .racer-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .racer-eta {
+      color: var(--ink-secondary);
+    }
+
+    .racer-prob {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .racer-row.winner .racer-prob {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .racer-track {
+      height: 8px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(20, 20, 20, 0.07);
+      overflow: hidden;
+    }
+
+    .racer-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.2s linear, background 0.35s ease;
+    }
+
+    .racer-row.winner .racer-fill {
+      background: var(--green);
+    }
+
+    /* =====================================================================
+       CHAPTER 05: TURN-BY-TURN WINNER DRAWER
+       ===================================================================== */
+    .c5-wrap {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .c5-winner-card {
+      padding: 20px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-white);
+    }
+
+    .c5-id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .c5-rank {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      font-style: italic;
+      color: var(--green);
+    }
+
+    .c5-title {
+      font-family: var(--font-serif);
+      font-size: 25px;
+      font-weight: 700;
+      color: var(--ink-primary);
+      line-height: 1.1;
+    }
+
+    .c5-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .c5-drawer-btn {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+    }
+
+    .c5-drawer {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      background: var(--bg-alabaster);
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      transition: max-height 0.8s var(--ease-spring), opacity 0.65s ease;
+    }
+
+    .c5-drawer.open {
+      max-height: 360px;
+      opacity: 1;
+    }
+
+    .c5-map-box {
+      background: #efede9;
+      min-height: 290px;
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    .c5-steps-box {
+      padding: 20px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .c5-steps-head {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .c5-steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .c5-step {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.45s var(--ease-spring), transform 0.55s var(--ease-spring);
+    }
+
+    .c5-step.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .c5-step-act {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .c5-step-road {
+      color: var(--ink-primary);
+      font-weight: 500;
+    }
+
+    .c5-step-dist {
+      color: var(--ink-muted);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .c5-replay-cta {
+      align-self: flex-start;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-medium);
+      background: var(--bg-white);
+      color: var(--ink-primary);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .c5-replay-cta:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* =====================================================================
+       BOTTOM FLOATING APPLE-STYLE PILL TRANSPORT BAR
+       ===================================================================== */
+    .transport-dock {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-pill);
+      max-width: calc(100vw - 24px);
+    }
+
+    .t-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: var(--ink-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .t-btn:hover {
+      background: var(--accent);
+      transform: scale(1.05);
+    }
+
+    .t-btn.secondary {
+      background: transparent;
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .t-btn.secondary:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .progress-wrap {
+      width: 140px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(20, 20, 20, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .chapter-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ch-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--font-sans);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .ch-pill:hover {
+      color: var(--ink-primary);
+      background: rgba(20, 20, 20, 0.05);
+    }
+
+    .ch-pill.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    /* =====================================================================
+       RESPONSIVE MOBILE ADAPTATION
+       ===================================================================== */
+    @media (max-width: 780px) {
+      .top-bar {
+        padding: 0 16px;
+      }
+      .wordmark-title {
+        font-size: 16px;
+      }
+      .chapter {
+        inset: 68px 14px 92px;
+        justify-content: flex-start;
+        padding-top: 8px;
+        overflow-y: auto;
+      }
+      .chapter-head {
+        margin-bottom: 16px;
+      }
+      .c1-wrap, .c2-wrap, .c5-drawer {
+        grid-template-columns: 1fr;
+      }
+      .c1-left, .c2-cards, .c5-map-box {
+        border-right: none;
+        border-bottom: 1px solid var(--border-hairline);
+      }
+      .c1-left, .c3-wrap, .c4-wrap {
+        padding: 20px;
+      }
+      .c1-map-box, .c2-map-box, .c5-map-box {
+        min-height: 210px;
+      }
+      .c5-drawer.open {
+        max-height: 580px;
+      }
+      .progress-wrap {
+        width: 76px;
+      }
+      .ch-pill {
+        padding: 5px 7px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- TOP FROSTED-GLASS CHROME -->
+  <header class="top-bar">
+    <div class="wordmark">
+      <span class="wordmark-dot"></span>
+      <span class="wordmark-title">Pizza Delivery <em>Speed Probability</em></span>
+    </div>
+    <div class="top-chapter-indicator">
+      <span id="topChNum" class="top-chapter-num">01 / 05</span>
+      <span id="topChName">Geocoding</span>
+    </div>
+  </header>
+
+  <!-- MAIN VIEWPORT STAGE -->
+  <main class="stage">
+
+    <!-- ===============================================================
+         CHAPTER 01 — GEOCODING
+         =============================================================== -->
+    <section id="ch-0" class="chapter active" aria-label="Chapter 01: Geocoding">
+      <div class="chapter-head">
+        <span class="chapter-kicker">01 / Geocoding</span>
+        <h1 class="chapter-title">From Postcode to <em>Precision.</em></h1>
+        <p class="chapter-sub">Enter any UK postcode. Keyless geocoding and OpenStreetMap Overpass immediately locate the 10 closest pizzerias around your door.</p>
+      </div>
+
+      <div class="visual-frame c1-wrap">
+        <div class="c1-left">
+          <div class="postcode-pill">
+            <div class="postcode-text"><span id="c1-typed"></span><span class="caret"></span></div>
+            <span class="postcode-badge">Postcodes.io</span>
+          </div>
+          <div class="c1-stats">
+            <div class="mini-stat">
+              <div class="mini-stat-label">Search Radius</div>
+              <div class="mini-stat-val">3.0 mi</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">Pizzerias Found</div>
+              <div id="c1-pin-count" class="mini-stat-val green">0 / 10</div>
+            </div>
+          </div>
+          <p style="font-size:12px;color:var(--ink-secondary);line-height:1.5;">
+            Zero API keys. Direct browser-to-OSM Overpass discovery across Victoria, Westminster, and Soho.
+          </p>
+        </div>
+
+        <div class="c1-map-box">
+          <!-- Minimalist Esri-Gray-styled SVG London Street Grid -->
+          <svg class="svg-map" viewBox="0 0 520 360" preserveAspectRatio="xMidYMid slice">
+            <rect width="520" height="360" fill="#efede9" />
+            <!-- River Thames Curve -->
+            <path d="M -20 325 C 120 315, 220 275, 340 285 C 430 295, 480 265, 540 240 L 540 370 L -20 370 Z" fill="#e2e5e8" />
+            <!-- Parks -->
+            <path d="M 110 85 L 225 65 L 250 130 L 130 150 Z" fill="#e6ebe4" />
+            <path d="M 30 180 L 110 170 L 125 235 L 40 245 Z" fill="#e6ebe4" />
+            <!-- Minimalist Street Grid -->
+            <g stroke="#dcd8d0" stroke-width="1.5" fill="none">
+              <path d="M 0 110 L 520 90" />
+              <path d="M 0 180 L 520 165" />
+              <path d="M 0 245 L 520 220" />
+              <path d="M 95 0 L 145 360" />
+              <path d="M 210 0 L 240 360" />
+              <path d="M 325 0 L 310 360" />
+              <path d="M 430 0 L 405 360" />
+            </g>
+            <!-- Major Arterials -->
+            <g stroke="#ffffff" stroke-width="3.5" fill="none">
+              <path d="M 40 215 L 260 180 L 490 120" />
+              <path d="M 180 20 L 260 180 L 310 340" />
+            </g>
+            <!-- Radar Pulse Rings -->
+            <circle id="c1-radar-1" cx="260" cy="180" r="0" fill="rgba(166,28,82,0.08)" stroke="#a61c52" stroke-width="1.5" opacity="0" />
+            <circle id="c1-radar-2" cx="260" cy="180" r="0" fill="none" stroke="#a61c52" stroke-width="1" stroke-dasharray="4 4" opacity="0" />
+            <!-- 10 Pizza Joint Pins -->
+            <g id="c1-pins"></g>
+            <!-- Home Pin -->
+            <circle cx="260" cy="180" r="8" fill="#141414" stroke="#ffffff" stroke-width="3" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         CHAPTER 02 — LIVE OVERLAYS
+         =============================================================== -->
+    <section id="ch-1" class="chapter" aria-label="Chapter 02: Live Overlays">
+      <div class="chapter-head">
+        <span class="chapter-kicker">02 / Live Overlays</span>
+        <h2 class="chapter-title">Real London Friction. <em>Zero API Keys.</em></h2>
+        <p class="chapter-sub">Three live public telemetry feeds layer directly onto the map—adjusting kitchen demand and rider transit times in real time.</p>
+      </div>
+
+      <div class="visual-frame c2-wrap">
+        <div class="c2-cards">
+          <div id="c2-card-0" class="telemetry-card">
+            <div class="tele-top">
+              <span class="tele-source"><span class="tele-dot"></span>Open-Meteo Weather</span>
+              <span class="tele-pill accent">+18% Demand</span>
+            </div>
+            <div class="tele-main">11.4°C • 2.4 mm/h Rain</div>
+            <div class="tele-sub">Wet roads slow riders (+15% transit) &amp; spike takeaway orders.</div>
+          </div>
+
+          <div id="c2-card-1" class="telemetry-card">
+            <div class="tele-top">
+              <span class="tele-source"><span class="tele-dot"></span>TfL Road Disruptions</span>
+              <span class="tele-pill orange">+3.5m Delay</span>
+            </div>
+            <div class="tele-main">4 Active Incidents Matched</div>
+            <div class="tele-sub">Spatial 350m route matching triggers severity-weighted heatmaps.</div>
+          </div>
+
+          <div id="c2-card-2" class="telemetry-card">
+            <div class="tele-top">
+              <span class="tele-source"><span class="tele-dot"></span>TfL Transit Status</span>
+              <span class="tele-pill green">+4% Demand</span>
+            </div>
+            <div class="tele-main">2 Disrupted Tube Lines</div>
+            <div class="tele-sub">Commuter delays shift evening dining toward local delivery.</div>
+          </div>
+        </div>
+
+        <div class="c2-map-box">
+          <svg class="svg-map" viewBox="0 0 520 370" preserveAspectRatio="xMidYMid slice">
+            <rect width="520" height="370" fill="#efede9" />
+            <path d="M -20 335 C 120 325, 220 285, 340 295 C 430 305, 480 275, 540 250 L 540 380 L -20 380 Z" fill="#e2e5e8" />
+            <g stroke="#dcd8d0" stroke-width="1.5" fill="none">
+              <path d="M 0 110 L 520 90" />
+              <path d="M 0 185 L 520 170" />
+              <path d="M 0 250 L 520 225" />
+              <path d="M 105 0 L 145 370" />
+              <path d="M 230 0 L 250 370" />
+              <path d="M 355 0 L 330 370" />
+            </g>
+            <g stroke="#ffffff" stroke-width="3.5" fill="none">
+              <path d="M 40 220 L 260 185 L 490 125" />
+              <path d="M 180 20 L 260 185 L 310 350" />
+            </g>
+
+            <!-- Multi-Ring TfL Disruption Heatmap Hotspots -->
+            <g id="c2-heat-group" opacity="0" style="transition: opacity 0.8s ease;">
+              <!-- Severe Hotspot 1 -->
+              <circle cx="195" cy="155" r="64" fill="#eab308" opacity="0.14" />
+              <circle cx="195" cy="155" r="40" fill="#f97316" opacity="0.22" />
+              <circle cx="195" cy="155" r="18" fill="#ef4444" opacity="0.34" />
+              <circle cx="195" cy="155" r="5" fill="#b91c1c" stroke="#ffffff" stroke-width="1.5" />
+
+              <!-- Moderate Hotspot 2 -->
+              <circle cx="345" cy="150" r="52" fill="#eab308" opacity="0.14" />
+              <circle cx="345" cy="150" r="28" fill="#f97316" opacity="0.24" />
+              <circle cx="345" cy="150" r="5" fill="#d97706" stroke="#ffffff" stroke-width="1.5" />
+
+              <!-- Minimal Hotspot 3 -->
+              <circle cx="290" cy="255" r="38" fill="#eab308" opacity="0.18" />
+              <circle cx="290" cy="255" r="4.5" fill="#ca8a04" stroke="#ffffff" stroke-width="1.5" />
+            </g>
+
+            <!-- Home Pin -->
+            <circle cx="260" cy="185" r="8" fill="#141414" stroke="#ffffff" stroke-width="3" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         CHAPTER 03 — DEMAND RHYTHM
+         =============================================================== -->
+    <section id="ch-2" class="chapter" aria-label="Chapter 03: Demand Rhythm">
+      <div class="chapter-head">
+        <span class="chapter-kicker">03 / Demand Rhythm</span>
+        <h2 class="chapter-title">Every Oven Has a <em>Pulse.</em></h2>
+        <p class="chapter-sub">A 7-day × 24-hour UK takeaway demand curve models lunch bumps, afternoon lulls, and Friday evening oven queues.</p>
+      </div>
+
+      <div class="visual-frame c3-wrap">
+        <div class="c3-header-row">
+          <div>
+            <div class="c3-metric-label" style="text-align:left;margin-bottom:4px;">Active Schedule Cursor</div>
+            <div class="c3-day-time">Friday <em id="c3-hour-label">00:00</em></div>
+          </div>
+          <div class="c3-metrics">
+            <div class="c3-metric">
+              <div class="c3-metric-label">Est. Busyness</div>
+              <div id="c3-busy-val" class="c3-metric-val accent">20%</div>
+            </div>
+            <div class="c3-metric">
+              <div class="c3-metric-label">Prep Multiplier</div>
+              <div id="c3-prep-val" class="c3-metric-val">0.98x</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="c3-chart-area">
+          <div id="c3-bars" class="c3-bars"></div>
+          <div class="c3-axis">
+            <span>00:00</span>
+            <span>06:00</span>
+            <span>12:00</span>
+            <span>18:00</span>
+            <span>23:00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         CHAPTER 04 — MONTE CARLO
+         =============================================================== -->
+    <section id="ch-3" class="chapter" aria-label="Chapter 04: Monte Carlo">
+      <div class="chapter-head">
+        <span class="chapter-kicker">04 / Monte Carlo</span>
+        <h2 class="chapter-title">5,000 Futures in a <em>Heartbeat.</em></h2>
+        <p class="chapter-sub">Client-side Monte Carlo simulation runs 5,000 stochastic trials per shop—weighing prep variance, live traffic, and weather.</p>
+      </div>
+
+      <div class="visual-frame c4-wrap">
+        <div class="c4-counter-row">
+          <div>
+            <span id="c4-trials" class="c4-trial-num">0</span>
+            <span class="c4-trial-label">Trials Simulated</span>
+          </div>
+          <span id="c4-badge" class="c4-status-pill">Simulating...</span>
+        </div>
+
+        <div id="c4-racers" class="c4-racers"></div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         CHAPTER 05 — TURN-BY-TURN
+         =============================================================== -->
+    <section id="ch-4" class="chapter" aria-label="Chapter 05: Turn-by-Turn">
+      <div class="chapter-head">
+        <span class="chapter-kicker">05 / Turn-by-Turn</span>
+        <h2 class="chapter-title">Mapped to Your <em>Door.</em></h2>
+        <p class="chapter-sub">Expand any contender's inline Live Conditions drawer for OSRM road geometry, distance in miles &amp; yards, and step-by-step routing.</p>
+      </div>
+
+      <div class="visual-frame c5-wrap">
+        <div class="c5-winner-card">
+          <div class="c5-id">
+            <span class="c5-rank">01</span>
+            <div>
+              <div class="c5-title">Franco Manca Victoria</div>
+              <div class="c5-meta">Mean ETA 22.4 min • 44.2% Fastest • TfL Clear</div>
+            </div>
+          </div>
+          <span class="c5-drawer-btn">Live Conditions Open</span>
+        </div>
+
+        <div id="c5-drawer" class="c5-drawer">
+          <div class="c5-map-box">
+            <svg class="svg-map" viewBox="0 0 460 290" preserveAspectRatio="xMidYMid slice">
+              <rect width="460" height="290" fill="#efede9" />
+              <g stroke="#dcd8d0" stroke-width="1.5" fill="none">
+                <path d="M 0 80 L 460 65" />
+                <path d="M 0 155 L 460 140" />
+                <path d="M 0 225 L 460 210" />
+                <path d="M 110 0 L 130 290" />
+                <path d="M 240 0 L 255 290" />
+                <path d="M 355 0 L 340 290" />
+              </g>
+              <g stroke="#ffffff" stroke-width="3.5" fill="none">
+                <path d="M 60 230 L 175 185 L 250 145 L 365 95" />
+              </g>
+              <!-- Animated OSRM Route Line -->
+              <path id="c5-route" d="M 90 218 L 175 185 L 250 145 L 350 102" fill="none" stroke="#a61c52" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="320" stroke-dashoffset="320" />
+              <!-- Shop Pin -->
+              <circle cx="90" cy="218" r="8" fill="#1f6e43" stroke="#ffffff" stroke-width="2.5" />
+              <!-- Home Pin -->
+              <circle cx="350" cy="102" r="8" fill="#141414" stroke="#ffffff" stroke-width="2.5" />
+            </svg>
+          </div>
+
+          <div class="c5-steps-box">
+            <div>
+              <div class="c5-steps-head">
+                <span>OSRM Turn-by-Turn</span>
+                <span>0.68 mi • 3.2 min drive</span>
+              </div>
+              <ol class="c5-steps-list" style="margin-top:12px;">
+                <li id="c5-step-0" class="c5-step">
+                  <span><span class="c5-step-act">Depart</span> onto <span class="c5-step-road">Bressenden Pl</span></span>
+                  <span class="c5-step-dist">140 yd</span>
+                </li>
+                <li id="c5-step-1" class="c5-step">
+                  <span><span class="c5-step-act">Turn left</span> onto <span class="c5-step-road">Buckingham Palace Rd</span></span>
+                  <span class="c5-step-dist">0.34 mi</span>
+                </li>
+                <li id="c5-step-2" class="c5-step">
+                  <span><span class="c5-step-act">Continue</span> onto <span class="c5-step-road">Spur Rd</span></span>
+                  <span class="c5-step-dist">0.26 mi</span>
+                </li>
+                <li id="c5-step-3" class="c5-step">
+                  <span><span class="c5-step-act">Arrive</span> at <span class="c5-step-road">SW1A 1AA</span></span>
+                  <span class="c5-step-dist">0 yd</span>
+                </li>
+              </ol>
+            </div>
+            <button id="c5-replay-btn" type="button" class="c5-replay-cta">↻ Replay Explainer</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FLOATING APPLE-STYLE PILL TRANSPORT BAR -->
+  <nav class="transport-dock" aria-label="Explainer Playback Controls">
+    <button id="playPauseBtn" type="button" class="t-btn" title="Play / Pause (Space)" aria-label="Play or Pause">
+      <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+      <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none;"><polygon points="6,4 20,12 6,20"/></svg>
+    </button>
+
+    <button id="replayBtn" type="button" class="t-btn secondary" title="Replay (R)" aria-label="Replay">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+    </button>
+
+    <div id="progressWrap" class="progress-wrap" title="Click to scrub">
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="chapter-pills">
+      <button type="button" class="ch-pill active" data-ch="0">01</button>
+      <button type="button" class="ch-pill" data-ch="1">02</button>
+      <button type="button" class="ch-pill" data-ch="2">03</button>
+      <button type="button" class="ch-pill" data-ch="3">04</button>
+      <button type="button" class="ch-pill" data-ch="4">05</button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =====================================================================
+      // TIMELINE CONFIGURATION (5 Chapters x 7.5s = 37.5s Total)
+      // =====================================================================
+      const CHAPTER_DURATION = 7500;
+      const CHAPTERS = [
+        { num: '01 / 05', name: 'Geocoding' },
+        { num: '02 / 05', name: 'Live Overlays' },
+        { num: '03 / 05', name: 'Demand Rhythm' },
+        { num: '04 / 05', name: 'Monte Carlo' },
+        { num: '05 / 05', name: 'Turn-by-Turn' }
+      ];
+      const TOTAL_DURATION = CHAPTER_DURATION * CHAPTERS.length;
+
+      let currentTime = 0;
+      let isPlaying = true;
+      let lastFrameTs = null;
+      let activeChapterIdx = -1;
+
+      // DOM References
+      const chapterEls = CHAPTERS.map((_, i) => document.getElementById('ch-' + i));
+      const pillEls = Array.from(document.querySelectorAll('.ch-pill'));
+      const topChNum = document.getElementById('topChNum');
+      const topChName = document.getElementById('topChName');
+      const progressFill = document.getElementById('progressFill');
+      const progressWrap = document.getElementById('progressWrap');
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const iconPause = document.getElementById('iconPause');
+      const iconPlay = document.getElementById('iconPlay');
+      const replayBtn = document.getElementById('replayBtn');
+      const c5ReplayBtn = document.getElementById('c5-replay-btn');
+
+      // =====================================================================
+      // BUILD STATIC SVG & DOM ELEMENTS FOR CHAPTERS
+      // =====================================================================
+      // Chapter 01: 10 Pizza Joint Pins
+      const PIN_COORDS = [
+        [235, 145], [295, 155], [210, 195], [315, 205], [250, 235],
+        [170, 140], [345, 130], [185, 245], [375, 185], [275, 110]
+      ];
+      const c1PinsGroup = document.getElementById('c1-pins');
+      const c1PinEls = PIN_COORDS.map(([x, y]) => {
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', x);
+        c.setAttribute('cy', y);
+        c.setAttribute('r', '5.5');
+        c.setAttribute('fill', '#a61c52');
+        c.setAttribute('stroke', '#ffffff');
+        c.setAttribute('stroke-width', '2');
+        c.setAttribute('opacity', '0');
+        c.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        c1PinsGroup.appendChild(c);
+        return c;
+      });
+
+      // Chapter 03: Friday 24h Curve
+      const FRIDAY_CURVE = [20,14,10,10,10,10,10,11,12,14,18,30,54,60,46,32,34,54,86,96,95,86,68,46];
+      const c3BarsWrap = document.getElementById('c3-bars');
+      const c3BarEls = FRIDAY_CURVE.map((val) => {
+        const col = document.createElement('div');
+        col.className = 'c3-bar-col';
+        const bar = document.createElement('div');
+        bar.className = 'c3-bar';
+        col.appendChild(bar);
+        c3BarsWrap.appendChild(col);
+        return { bar, val };
+      });
+
+      // Chapter 04: 4 Contender Pizza Joints
+      const CONTENDERS = [
+        { name: 'Franco Manca Victoria', finalProb: 44.2, eta: '22.4 min', p90: '29m', isWinner: true },
+        { name: "Domino's Pizza — Victoria", finalProb: 27.8, eta: '24.6 min', p90: '32m', isWinner: false },
+        { name: 'Pizza Pilgrims Victoria', finalProb: 16.5, eta: '26.1 min', p90: '34m', isWinner: false },
+        { name: 'PizzaExpress Victoria', finalProb: 11.5, eta: '27.8 min', p90: '36m', isWinner: false }
+      ];
+      const c4RacersWrap = document.getElementById('c4-racers');
+      const c4RacerEls = CONTENDERS.map((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'racer-row';
+        row.innerHTML = `
+          <div class="racer-top">
+            <span class="racer-name"><span class="racer-rank">0${idx + 1}</span> ${item.name}</span>
+            <div class="racer-badges">
+              <span class="racer-eta">${item.eta} • P90 ${item.p90}</span>
+              <span class="racer-prob">0.0%</span>
+            </div>
+          </div>
+          <div class="racer-track"><div class="racer-fill"></div></div>
+        `;
+        c4RacersWrap.appendChild(row);
+        return {
+          row,
+          probEl: row.querySelector('.racer-prob'),
+          fillEl: row.querySelector('.racer-fill'),
+          data: item
+        };
+      });
+
+      // =====================================================================
+      // DETERMINISTIC CHAPTER RENDERERS (p = 0.0 -> 1.0 within chapter)
+      // =====================================================================
+      const POSTCODE_STR = 'SW1A 1AA';
+
+      function renderChapter0(p) {
+        // 1. Type postcode (0.0 -> 0.28)
+        const typeProg = Math.min(1, p / 0.28);
+        const chars = Math.floor(typeProg * POSTCODE_STR.length);
+        document.getElementById('c1-typed').textContent = POSTCODE_STR.slice(0, chars);
+
+        // 2. Radar pulse (0.26 -> 0.85)
+        const r1 = document.getElementById('c1-radar-1');
+        const r2 = document.getElementById('c1-radar-2');
+        if (p > 0.26) {
+          const rp = Math.min(1, (p - 0.26) / 0.55);
+          r1.setAttribute('r', (rp * 155).toFixed(1));
+          r1.setAttribute('opacity', (1 - rp * 0.75).toFixed(2));
+          r2.setAttribute('r', (Math.min(1, rp * 1.15) * 180).toFixed(1));
+          r2.setAttribute('opacity', (0.75 * (1 - rp * 0.6)).toFixed(2));
+        } else {
+          r1.setAttribute('r', '0');
+          r1.setAttribute('opacity', '0');
+          r2.setAttribute('r', '0');
+          r2.setAttribute('opacity', '0');
+        }
+
+        // 3. Light up 10 pins sequentially (0.34 -> 0.82)
+        let litCount = 0;
+        c1PinEls.forEach((pin, i) => {
+          const threshold = 0.34 + i * 0.045;
+          if (p >= threshold) {
+            pin.setAttribute('opacity', '1');
+            litCount++;
+          } else {
+            pin.setAttribute('opacity', '0');
+          }
+        });
+        document.getElementById('c1-pin-count').textContent = litCount + ' / 10';
+      }
+
+      function renderChapter1(p) {
+        const c0 = document.getElementById('c2-card-0');
+        const c1 = document.getElementById('c2-card-1');
+        const c2 = document.getElementById('c2-card-2');
+        const heat = document.getElementById('c2-heat-group');
+
+        c0.classList.toggle('visible', p >= 0.08);
+        c1.classList.toggle('visible', p >= 0.28);
+        c2.classList.toggle('visible', p >= 0.48);
+        heat.setAttribute('opacity', p >= 0.32 ? '1' : '0');
+      }
+
+      function renderChapter2(p) {
+        // Rise bars (0.0 -> 0.25)
+        const rise = Math.min(1, p / 0.25);
+        // Sweep cursor from 00:00 -> 19:00 (0.20 -> 0.82)
+        const sweepProg = Math.max(0, Math.min(1, (p - 0.20) / 0.62));
+        const activeHour = Math.round(sweepProg * 19);
+
+        c3BarEls.forEach(({ bar, val }, h) => {
+          bar.style.height = (val * rise).toFixed(1) + '%';
+          bar.classList.toggle('active', h === activeHour && p >= 0.18);
+        });
+
+        const busyPct = FRIDAY_CURVE[activeHour];
+        const prepMult = (0.72 + (busyPct / 100) * 1.28).toFixed(2);
+        document.getElementById('c3-hour-label').textContent =
+          String(activeHour).padStart(2, '0') + ':00';
+        document.getElementById('c3-busy-val').textContent = busyPct + '%';
+        document.getElementById('c3-prep-val').textContent = prepMult + 'x';
+      }
+
+      function renderChapter3(p) {
+        // Count 0 -> 5,000 trials (0.05 -> 0.72)
+        const simProg = Math.max(0, Math.min(1, (p - 0.05) / 0.67));
+        const eased = 1 - Math.pow(1 - simProg, 3);
+        const trials = Math.round(eased * 5000);
+        document.getElementById('c4-trials').textContent = trials.toLocaleString();
+
+        const settled = p >= 0.74;
+        const badge = document.getElementById('c4-badge');
+        badge.textContent = settled ? 'Winner Locked' : 'Simulating...';
+
+        c4RacerEls.forEach(({ row, probEl, fillEl, data }, idx) => {
+          // Subtle live oscillation while racing, then settle cleanly
+          const wobble = settled ? 0 : Math.sin(p * 30 + idx * 1.8) * 3.5 * (1 - simProg);
+          const curProb = Math.max(0, data.finalProb * eased + wobble);
+          probEl.textContent = curProb.toFixed(1) + '% Fastest';
+          fillEl.style.width = Math.min(100, curProb * 1.85).toFixed(1) + '%';
+          row.classList.toggle('winner', settled && data.isWinner);
+        });
+      }
+
+      function renderChapter4(p) {
+        const drawer = document.getElementById('c5-drawer');
+        const route = document.getElementById('c5-route');
+
+        // Expand inline drawer at 0.12
+        drawer.classList.toggle('open', p >= 0.12);
+
+        // Draw OSRM route line (0.24 -> 0.68)
+        const drawProg = Math.max(0, Math.min(1, (p - 0.24) / 0.44));
+        route.setAttribute('stroke-dashoffset', (320 * (1 - drawProg)).toFixed(1));
+
+        // Reveal turn-by-turn steps sequentially
+        for (let i = 0; i < 4; i++) {
+          const stepEl = document.getElementById('c5-step-' + i);
+          stepEl.classList.toggle('visible', p >= 0.30 + i * 0.12);
+        }
+      }
+
+      const RENDERERS = [
+        renderChapter0,
+        renderChapter1,
+        renderChapter2,
+        renderChapter3,
+        renderChapter4
+      ];
+
+      // =====================================================================
+      // PLAYBACK ENGINE
+      // =====================================================================
+      function syncPlayButton() {
+        iconPause.style.display = isPlaying ? 'block' : 'none';
+        iconPlay.style.display = isPlaying ? 'none' : 'block';
+      }
+
+      function updateUI() {
+        const clamped = Math.max(0, Math.min(TOTAL_DURATION - 1, currentTime));
+        const chIdx = Math.floor(clamped / CHAPTER_DURATION);
+        const chProgress = (clamped - chIdx * CHAPTER_DURATION) / CHAPTER_DURATION;
+
+        if (chIdx !== activeChapterIdx) {
+          activeChapterIdx = chIdx;
+          chapterEls.forEach((el, i) => el.classList.toggle('active', i === chIdx));
+          pillEls.forEach((el, i) => el.classList.toggle('active', i === chIdx));
+          topChNum.textContent = CHAPTERS[chIdx].num;
+          topChName.textContent = CHAPTERS[chIdx].name;
+        }
+
+        progressFill.style.width = ((currentTime / TOTAL_DURATION) * 100).toFixed(2) + '%';
+        RENDERERS[chIdx](chProgress);
+      }
+
+      function tick(ts) {
+        if (lastFrameTs === null) lastFrameTs = ts;
+        const dt = ts - lastFrameTs;
+        lastFrameTs = ts;
+
+        if (isPlaying) {
+          currentTime += dt;
+          if (currentTime >= TOTAL_DURATION) {
+            currentTime = TOTAL_DURATION - 1;
+            isPlaying = false;
+            syncPlayButton();
+          }
+          updateUI();
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function jumpToChapter(idx) {
+        const target = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+        currentTime = target * CHAPTER_DURATION + 10;
+        lastFrameTs = null;
+        updateUI();
+      }
+
+      function replayAll() {
+        currentTime = 0;
+        isPlaying = true;
+        lastFrameTs = null;
+        syncPlayButton();
+        updateUI();
+      }
+
+      // =====================================================================
+      // EVENT LISTENERS (CONTROLS, SCRUBBER, KEYBOARD)
+      // =====================================================================
+      playPauseBtn.addEventListener('click', () => {
+        if (!isPlaying && currentTime >= TOTAL_DURATION - 50) {
+          replayAll();
+          return;
+        }
+        isPlaying = !isPlaying;
+        lastFrameTs = null;
+        syncPlayButton();
+      });
+
+      replayBtn.addEventListener('click', replayAll);
+      c5ReplayBtn.addEventListener('click', replayAll);
+
+      pillEls.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          jumpToChapter(parseInt(btn.dataset.ch, 10));
+        });
+      });
+
+      progressWrap.addEventListener('click', (e) => {
+        const rect = progressWrap.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        currentTime = ratio * TOTAL_DURATION;
+        lastFrameTs = null;
+        updateUI();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          playPauseBtn.click();
+        } else if (e.code === 'ArrowRight') {
+          e.preventDefault();
+          jumpToChapter(activeChapterIdx + 1);
+        } else if (e.code === 'ArrowLeft') {
+          e.preventDefault();
+          jumpToChapter(activeChapterIdx - 1);
+        } else if (e.key === 'r' || e.key === 'R') {
+          replayAll();
+        }
+      });
+
+      // Initialize & start playback
+      syncPlayButton();
+      updateUI();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
