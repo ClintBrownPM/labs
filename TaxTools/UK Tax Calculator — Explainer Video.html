@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UK Self Assessment. Reimagined. — Keynote Explainer</title>
+<style>
+  :root {
+    --bg: #000000;
+    --glass: rgba(24, 26, 32, 0.58);
+    --glass-strong: rgba(28, 30, 38, 0.78);
+    --border: rgba(255, 255, 255, 0.12);
+    --border-bright: rgba(255, 255, 255, 0.24);
+    --text: #f5f5f7;
+    --muted: #86868b;
+    --accent: #2997ff;
+    --accent-soft: rgba(41, 151, 255, 0.18);
+    --green: #30d158;
+    --purple: #bf5af2;
+    --amber: #ff9f0a;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+    --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: clamp(10px, 2.5vw, 28px);
+    background:
+      radial-gradient(circle at 50% 0%, rgba(41, 151, 255, 0.08), transparent 55%),
+      radial-gradient(circle at 80% 100%, rgba(191, 90, 242, 0.06), transparent 50%),
+      #000000;
+  }
+
+  /* Cinematic 16:9 Showcase Frame */
+  .player-shell {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    border-radius: clamp(14px, 2vw, 26px);
+    border: 1px solid var(--border);
+    box-shadow:
+      0 30px 90px rgba(0, 0, 0, 0.9),
+      0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+      0 0 80px rgba(41, 151, 255, 0.06);
+    overflow: hidden;
+    user-select: none;
+    isolation: isolate;
+  }
+
+  .player-shell:fullscreen {
+    max-width: none;
+    width: 100vw;
+    height: 100vh;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border: none;
+  }
+
+  /* Ambient Parallax Glow Orbs */
+  .ambient-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(85px);
+    opacity: 0.42;
+    transition: transform 1.8s var(--ease), background 1.8s var(--ease), opacity 1.4s var(--ease);
+    will-change: transform;
+  }
+  .orb-1 {
+    width: 48%;
+    height: 62%;
+    top: -18%;
+    left: 26%;
+    background: radial-gradient(circle, rgba(41, 151, 255, 0.36), transparent 70%);
+  }
+  .orb-2 {
+    width: 38%;
+    height: 52%;
+    bottom: -22%;
+    right: 8%;
+    background: radial-gradient(circle, rgba(160, 180, 210, 0.22), transparent 70%);
+  }
+
+  /* Scene-specific ambient moods */
+  .player-shell[data-scene="1"] .orb-1 { transform: translate(-8%, 6%) scale(1.08); background: radial-gradient(circle, rgba(41, 151, 255, 0.42), transparent 70%); }
+  .player-shell[data-scene="2"] .orb-1 { transform: translate(12%, 4%) scale(1.12); background: radial-gradient(circle, rgba(48, 209, 88, 0.26), transparent 70%); }
+  .player-shell[data-scene="3"] .orb-1 { transform: translate(0%, 10%) scale(1.15); background: radial-gradient(circle, rgba(191, 90, 242, 0.28), transparent 70%); }
+  .player-shell[data-scene="4"] .orb-1 { transform: translate(0%, -6%) scale(1.22); background: radial-gradient(circle, rgba(41, 151, 255, 0.38), transparent 70%); }
+
+  /* Subtle Film Grain / Grid Texture */
+  .stage-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.65) 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at center, rgba(0,0,0,0.65) 0%, transparent 78%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Top-Right Utility Pills */
+  .top-utils {
+    position: absolute;
+    top: clamp(10px, 1.8vw, 18px);
+    right: clamp(10px, 1.8vw, 18px);
+    z-index: 30;
+    display: flex;
+    gap: 8px;
+    transition: opacity 0.45s ease;
+  }
+  .player-shell.playing:not(:hover) .top-utils {
+    opacity: 0.28;
+  }
+  .util-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: clamp(10.5px, 1vw, 12px);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .util-pill:hover {
+    background: rgba(50, 54, 66, 0.82);
+    border-color: var(--border-bright);
+    transform: translateY(-1px);
+  }
+  .util-pill.active-mode {
+    border-color: rgba(41, 151, 255, 0.6);
+    background: rgba(41, 151, 255, 0.18);
+    color: #fff;
+  }
+
+  /* Local MP4 Video Layer */
+  .mp4-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: #000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+  .mp4-stage.visible { display: flex; }
+  .mp4-stage video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* Motion Film Stage */
+  .motion-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(20px, 5vw, 64px) clamp(20px, 6vw, 76px) clamp(64px, 9vw, 96px);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.985);
+    transition: opacity 0.75s var(--ease), transform 0.9s var(--ease), visibility 0.75s;
+  }
+  .scene.active {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+  }
+
+  /* Typography */
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(41, 151, 255, 0.12);
+    border: 1px solid rgba(41, 151, 255, 0.35);
+    color: #7cc4ff;
+    font-size: clamp(10px, 1.1vw, 12.5px);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: clamp(12px, 2vw, 22px);
+    box-shadow: 0 0 24px rgba(41, 151, 255, 0.22);
+  }
+  .eyebrow-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .hero-title {
+    font-size: clamp(26px, 5.2vw, 68px);
+    font-weight: 700;
+    letter-spacing: -0.038em;
+    line-height: 1.05;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff 15%, #b8c2d0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .hero-sub {
+    margin-top: clamp(10px, 1.6vw, 20px);
+    max-width: 680px;
+    font-size: clamp(12.5px, 1.6vw, 20px);
+    font-weight: 400;
+    line-height: 1.42;
+    letter-spacing: -0.015em;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .scene-kicker {
+    font-size: clamp(10px, 1.05vw, 12px);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .scene-heading {
+    font-size: clamp(20px, 3vw, 38px);
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    text-align: center;
+    background: linear-gradient(180deg, #ffffff 20%, #b4becb 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: clamp(14px, 2.2vw, 26px);
+  }
+
+  /* Staggered Reveal Helpers */
+  .anim {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.8s var(--ease), transform 0.9s var(--ease);
+  }
+  .scene.active .anim { opacity: 1; transform: translateY(0); }
+  .scene.active .d1 { transition-delay: 0.08s; }
+  .scene.active .d2 { transition-delay: 0.22s; }
+  .scene.active .d3 { transition-delay: 0.38s; }
+  .scene.active .d4 { transition-delay: 0.54s; }
+  .scene.active .d5 { transition-delay: 0.70s; }
+
+  /* SCENE 2: Drop & Parse */
+  .drop-showcase {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(12px, 1.8vw, 20px);
+  }
+  .pdf-cards-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(8px, 1.4vw, 16px);
+    width: 100%;
+  }
+  .pdf-card {
+    background: var(--glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: clamp(10px, 1.4vw, 16px);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateY(-28px) scale(0.94);
+    opacity: 0;
+    transition: transform 0.95s var(--ease), opacity 0.8s var(--ease), border-color 0.4s;
+  }
+  .scene.active .pdf-card { transform: translateY(0) scale(1); opacity: 1; }
+  .scene.active .pdf-card:nth-child(1) { transition-delay: 0.18s; }
+  .scene.active .pdf-card:nth-child(2) { transition-delay: 0.34s; }
+  .scene.active .pdf-card:nth-child(3) { transition-delay: 0.50s; }
+
+  .pdf-icon {
+    width: clamp(28px, 3vw, 36px);
+    height: clamp(34px, 3.6vw, 44px);
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(41,151,255,0.22), rgba(255,255,255,0.04));
+    border: 1px solid rgba(41,151,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: clamp(8px, 0.85vw, 10px);
+    font-weight: 700;
+    color: #8ccaff;
+    flex-shrink: 0;
+  }
+  .pdf-meta { min-width: 0; }
+  .pdf-name {
+    font-family: var(--mono);
+    font-size: clamp(9.5px, 1vw, 12px);
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pdf-sub {
+    font-size: clamp(9px, 0.9vw, 11px);
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .luminous-dropzone {
+    position: relative;
+    width: 100%;
+    padding: clamp(14px, 2vw, 24px);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+    border: 1px solid rgba(41, 151, 255, 0.32);
+    box-shadow: 0 0 40px rgba(41, 151, 255, 0.12) inset;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .scan-beam {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 32%;
+    left: -35%;
+    background: linear-gradient(90deg, transparent, rgba(41, 151, 255, 0.28), rgba(255, 255, 255, 0.22), transparent);
+    filter: blur(4px);
+    pointer-events: none;
+  }
+  .scene.active .scan-beam {
+    animation: beamSweep 2.4s var(--ease) 0.5s infinite;
+  }
+  @keyframes beamSweep {
+    0% { left: -35%; }
+    100% { left: 115%; }
+  }
+
+  .verify-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: clamp(6px, 1vw, 12px);
+    position: relative;
+    z-index: 2;
+  }
+  .v-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(48, 209, 88, 0.12);
+    border: 1px solid rgba(48, 209, 88, 0.35);
+    color: #70f094;
+    font-size: clamp(10px, 1vw, 12px);
+    font-weight: 600;
+  }
+
+  /* SCENE 3: TCGA 1992 Pipeline */
+  .tcga-layout {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(12px, 1.8vw, 20px);
+  }
+  .pipeline-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto 1fr;
+    align-items: center;
+    gap: clamp(6px, 1vw, 14px);
+  }
+  .pipe-node {
+    background: var(--glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: clamp(12px, 1.6vw, 20px);
+    text-align: center;
+    position: relative;
+  }
+  .pipe-node.highlight {
+    border-color: rgba(41, 151, 255, 0.48);
+    box-shadow: 0 0 32px rgba(41, 151, 255, 0.14);
+  }
+  .pipe-step {
+    font-family: var(--mono);
+    font-size: clamp(9px, 0.9vw, 11px);
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .pipe-title {
+    font-size: clamp(12px, 1.45vw, 17px);
+    font-weight: 700;
+    margin-top: 4px;
+    letter-spacing: -0.02em;
+  }
+  .pipe-desc {
+    font-size: clamp(9.5px, 0.95vw, 11.5px);
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .pipe-arrow {
+    font-family: var(--mono);
+    font-size: clamp(14px, 1.8vw, 22px);
+    color: rgba(41, 151, 255, 0.75);
+    animation: arrowPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes arrowPulse {
+    0%, 100% { opacity: 0.35; transform: translateX(0); }
+    50% { opacity: 1; transform: translateX(3px); }
+  }
+
+  .fx-metrics-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(8px, 1.2vw, 14px);
+  }
+  .metric-glass {
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: clamp(10px, 1.3vw, 15px) clamp(12px, 1.5vw, 18px);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .metric-label {
+    font-size: clamp(9px, 0.85vw, 10.5px);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+  }
+  .metric-val {
+    font-family: var(--mono);
+    font-size: clamp(14px, 1.9vw, 23px);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .metric-val.blue { color: #64b5ff; }
+  .metric-val.green { color: #5ce67e; }
+
+  /* SCENE 4: Bento Grid */
+  .bento-grid {
+    width: 100%;
+    max-width: 880px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(10px, 1.4vw, 16px);
+  }
+  .bento-card {
+    background: var(--glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: clamp(12px, 1.7vw, 22px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+  }
+  .bento-card::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.28), transparent);
+  }
+  .bento-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .sa-tag {
+    font-family: var(--mono);
+    font-size: clamp(9.5px, 0.95vw, 11px);
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: rgba(41, 151, 255, 0.14);
+    color: #7cc4ff;
+    border: 1px solid rgba(41, 151, 255, 0.3);
+  }
+  .sa-tag.purple { background: rgba(191, 90, 242, 0.15); color: #dda0ff; border-color: rgba(191, 90, 242, 0.32); }
+  .sa-tag.green { background: rgba(48, 209, 88, 0.14); color: #70f094; border-color: rgba(48, 209, 88, 0.32); }
+  .sa-tag.amber { background: rgba(255, 159, 10, 0.14); color: #ffc66b; border-color: rgba(255, 159, 10, 0.32); }
+
+  .bento-title {
+    font-size: clamp(13px, 1.45vw, 17px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .bento-figure {
+    font-family: var(--mono);
+    font-size: clamp(18px, 2.4vw, 30px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .bento-foot {
+    font-size: clamp(9.5px, 0.95vw, 11.5px);
+    color: var(--muted);
+  }
+
+  /* SCENE 5: Finale */
+  .finale-ring {
+    width: clamp(64px, 7.5vw, 96px);
+    height: clamp(64px, 7.5vw, 96px);
+    border-radius: 50%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: clamp(14px, 2vw, 24px);
+    background: radial-gradient(circle, rgba(41,151,255,0.16), transparent 68%);
+    box-shadow: 0 0 0 1px rgba(41,151,255,0.45), 0 0 42px rgba(41,151,255,0.32);
+  }
+  .finale-ring svg {
+    width: 44%;
+    height: 44%;
+    stroke: #ffffff;
+    fill: none;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .replay-cta {
+    margin-top: clamp(16px, 2.4vw, 28px);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #000000;
+    border: none;
+    font-size: clamp(12px, 1.2vw, 14px);
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s var(--ease), box-shadow 0.2s;
+  }
+  .replay-cta:hover {
+    transform: scale(1.04);
+    box-shadow: 0 0 28px rgba(255, 255, 255, 0.32);
+  }
+
+  /* Apple TV+ Floating Glass Control Bar */
+  .control-bar-wrap {
+    position: absolute;
+    left: clamp(12px, 2.2vw, 24px);
+    right: clamp(12px, 2.2vw, 24px);
+    bottom: clamp(10px, 1.8vw, 18px);
+    z-index: 30;
+    transition: opacity 0.4s ease, transform 0.4s var(--ease);
+  }
+  .control-bar {
+    background: var(--glass-strong);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 8px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Timeline Scrubber */
+  .scrubber-track {
+    position: relative;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .scrubber-rail {
+    position: relative;
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: visible;
+  }
+  .scrubber-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #2997ff, #7cc4ff);
+  }
+  .scrubber-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ffffff;
+    transform: translate(-50%, -50%) scale(0.85);
+    box-shadow: 0 0 10px rgba(41, 151, 255, 0.7);
+    transition: transform 0.15s ease;
+  }
+  .scrubber-track:hover .scrubber-thumb {
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  .chapter-tick {
+    position: absolute;
+    top: -2px;
+    width: 2px;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 1px;
+    pointer-events: none;
+  }
+
+  .controls-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctrl-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    width: 30px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .ctrl-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+  .ctrl-btn.text-btn {
+    width: auto;
+    padding: 0 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .ctrl-btn.sound-on {
+    color: var(--accent);
+    background: rgba(41, 151, 255, 0.14);
+  }
+
+  .timecode {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .scene-pill {
+    font-size: 11px;
+    font-weight: 500;
+    color: #d2d2d7;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 3px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Embed Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 620px;
+    background: #14161c;
+    border: 1px solid var(--border-bright);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .modal-head h3 { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+  .modal-code {
+    width: 100%;
+    height: 120px;
+    background: #090a0d;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    color: #8ccaff;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    resize: none;
+    margin-bottom: 14px;
+  }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  @media (max-width: 680px) {
+    .player-shell { aspect-ratio: 4 / 3; }
+    .pdf-cards-row { grid-template-columns: 1fr; }
+    .pipeline-row { grid-template-columns: 1fr; }
+    .pipe-arrow { display: none; }
+    .bento-grid { grid-template-columns: 1fr; }
+    .scene-pill { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="player-shell playing" id="playerShell" data-scene="0">
+  <!-- Ambient Lighting & Grid -->
+  <div class="ambient-layer">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+  <div class="stage-grid"></div>
+
+  <!-- Top-Right Utility Pills -->
+  <div class="top-utils">
+    <button class="util-pill" id="modeToggleBtn" style="display:none" onclick="togglePlaybackSource()">Switch to Motion Film</button>
+    <button class="util-pill" onclick="document.getElementById('mp4FileInput').click()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      Load MP4
+    </button>
+    <input type="file" id="mp4FileInput" accept="video/mp4,video/webm,video/quicktime" style="display:none" onchange="handleMp4File(this.files[0])" />
+    <button class="util-pill" onclick="openEmbedModal()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      Copy Embed
+    </button>
+  </div>
+
+  <!-- Local MP4 Stage -->
+  <div class="mp4-stage" id="mp4Stage">
+    <video id="mp4Video" playsinline></video>
+  </div>
+
+  <!-- Built-in 5-Scene Apple Keynote Motion Film -->
+  <div class="motion-stage" id="motionStage">
+
+    <!-- SCENE 1 (0–6s): THE REVEAL -->
+    <section class="scene active" id="scene-0">
+      <div class="eyebrow anim d1"><span class="eyebrow-dot"></span>100% Client-Side • Zero Uploads</div>
+      <h1 class="hero-title anim d2">UK Self Assessment.<br/>Reimagined.</h1>
+      <p class="hero-sub anim d3">Payslips, P60s, and Morgan Stanley E*TRADE — unified in one private HTML file.</p>
+    </section>
+
+    <!-- SCENE 2 (6–13s): DROP & PARSE -->
+    <section class="scene" id="scene-1">
+      <div class="scene-kicker anim d1">Instant Local Ingestion</div>
+      <h2 class="scene-heading anim d2">Drop your PDFs. Watch them reconcile.</h2>
+      <div class="drop-showcase">
+        <div class="pdf-cards-row">
+          <div class="pdf-card">
+            <div class="pdf-icon">PDF</div>
+            <div class="pdf-meta">
+              <div class="pdf-name">Payslip_20250327.pdf</div>
+              <div class="pdf-sub">SA102 • Penny-reconciled</div>
+            </div>
+          </div>
+          <div class="pdf-card">
+            <div class="pdf-icon">P60</div>
+            <div class="pdf-meta">
+              <div class="pdf-name">P60_2025.pdf</div>
+              <div class="pdf-sub">End-of-year PAYE audit</div>
+            </div>
+          </div>
+          <div class="pdf-card">
+            <div class="pdf-icon">MS</div>
+            <div class="pdf-meta">
+              <div class="pdf-name">TradeConfirmations.pdf</div>
+              <div class="pdf-sub">Multi-page batch fills</div>
+            </div>
+          </div>
+        </div>
+        <div class="luminous-dropzone anim d3">
+          <div class="scan-beam"></div>
+          <div style="font-size:clamp(11px,1.2vw,14px);color:#d2d2d7;font-weight:500;">2D Spatial PDF Engine • Browser-Only Processing</div>
+          <div class="verify-pills">
+            <span class="v-pill">✓ YTD Excluded</span>
+            <span class="v-pill">✓ Batch Split</span>
+            <span class="v-pill">✓ Zero Uploads</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 3 (13–21s): UK TCGA 1992 ENGINE -->
+    <section class="scene" id="scene-2">
+      <div class="scene-kicker anim d1">Statutory Share Identification</div>
+      <h2 class="scene-heading anim d2">Built for UK TCGA 1992. Not US FIFO.</h2>
+      <div class="tcga-layout">
+        <div class="pipeline-row anim d2">
+          <div class="pipe-node">
+            <div class="pipe-step">Rule 01</div>
+            <div class="pipe-title">Same-Day (s.105)</div>
+            <div class="pipe-desc">Aggregates daily fills per ticker</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node">
+            <div class="pipe-step">Rule 02</div>
+            <div class="pipe-title">30-Day B&amp;B (s.106A)</div>
+            <div class="pipe-desc">Chronological post-sale match</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div class="pipe-node highlight">
+            <div class="pipe-step">Rule 03</div>
+            <div class="pipe-title">Section 104 Pool</div>
+            <div class="pipe-desc">Multi-year GBP average cost</div>
+          </div>
+        </div>
+        <div class="fx-metrics-bar anim d3">
+          <div class="metric-glass">
+            <div class="metric-label">HMRC Monthly FX (USD/£)</div>
+            <div class="metric-val blue" id="fxCounter">1.3271</div>
+          </div>
+          <div class="metric-glass">
+            <div class="metric-label">Section 104 Pool Cost</div>
+            <div class="metric-val" id="poolCounter">£0.00</div>
+          </div>
+          <div class="metric-glass">
+            <div class="metric-label">Verified Net Disposals</div>
+            <div class="metric-val green" id="dispCounter">0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 4 (21–29s): COMPLETE HMRC RETURN BENTO -->
+    <section class="scene" id="scene-3">
+      <div class="scene-kicker anim d1">2021/22 – 2027/28+</div>
+      <h2 class="scene-heading anim d2">Every schedule. Ready to file.</h2>
+      <div class="bento-grid">
+        <div class="bento-card anim d1">
+          <div class="bento-top">
+            <span class="sa-tag">SA102</span>
+            <span class="bento-foot">Employment &amp; Payrolled BiKs</span>
+          </div>
+          <div class="bento-title">Taxable Pay &amp; PAYE</div>
+          <div class="bento-figure">£158,297.64</div>
+          <div class="bento-foot">PAYE Reconciled • Employer NI Excluded</div>
+        </div>
+        <div class="bento-card anim d2">
+          <div class="bento-top">
+            <span class="sa-tag green">SA106</span>
+            <span class="bento-foot">HS263 Per-Category Cap</span>
+          </div>
+          <div class="bento-title">Foreign Income &amp; FTCR</div>
+          <div class="bento-figure">£3,951.05</div>
+          <div class="bento-foot">US Dividends, Overseas Property &amp; Pensions</div>
+        </div>
+        <div class="bento-card anim d3">
+          <div class="bento-top">
+            <span class="sa-tag purple">SA100 TR4</span>
+            <span class="bento-foot">Annual Allowance Audit</span>
+          </div>
+          <div class="bento-title">SIPP Pension Relief</div>
+          <div class="bento-figure">£38,410.36</div>
+          <div class="bento-foot">Auto-Grossed Up • Restores Personal Allowance</div>
+        </div>
+        <div class="bento-card anim d4">
+          <div class="bento-top">
+            <span class="sa-tag amber">SA108</span>
+            <span class="bento-foot">Listed Shares Boxes 23–27</span>
+          </div>
+          <div class="bento-title">Capital Gains Schedule</div>
+          <div class="bento-figure">2021/22 – 2027/28+</div>
+          <div class="bento-foot">Loss Carry-Forward &amp; White Space Notes</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE 5 (29–35s): FINALE -->
+    <section class="scene" id="scene-4">
+      <div class="finale-ring anim d1">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <h1 class="hero-title anim d2">One file. Complete clarity.<br/>Ready for HMRC.</h1>
+      <button class="replay-cta anim d3" onclick="replayFromStart()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+        Replay Film
+      </button>
+    </section>
+
+  </div>
+
+  <!-- Apple TV+ Style Floating Glass Control Bar -->
+  <div class="control-bar-wrap">
+    <div class="control-bar">
+      <div class="scrubber-track" id="scrubberTrack">
+        <div class="scrubber-rail">
+          <div class="scrubber-fill" id="scrubberFill"></div>
+          <div class="scrubber-thumb" id="scrubberThumb"></div>
+          <!-- Chapter Ticks (6s, 13s, 21s, 29s of 35s) -->
+          <div class="chapter-tick" style="left:17.14%"></div>
+          <div class="chapter-tick" style="left:37.14%"></div>
+          <div class="chapter-tick" style="left:60.00%"></div>
+          <div class="chapter-tick" style="left:82.86%"></div>
+        </div>
+      </div>
+      <div class="controls-row">
+        <div class="ctrl-group">
+          <button class="ctrl-btn" id="playPauseBtn" title="Play / Pause (Space)" onclick="togglePlay()">
+            <svg id="iconPause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <svg id="iconPlay" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" style="display:none"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <button class="ctrl-btn" title="Restart" onclick="replayFromStart()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+          </button>
+          <span class="timecode" id="timecodeDisplay">0:00 / 0:35</span>
+          <span class="scene-pill" id="sceneLabelPill">1. The Reveal</span>
+        </div>
+        <div class="ctrl-group">
+          <button class="ctrl-btn text-btn" id="speedBtn" title="Playback Speed" onclick="cycleSpeed()">1x</button>
+          <button class="ctrl-btn" id="soundBtn" title="Toggle Ambient Chimes" onclick="toggleSound()">
+            <svg id="iconMuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+            <svg id="iconUnmuted" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button class="ctrl-btn" title="Fullscreen" onclick="toggleFullscreen()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Copy Embed Modal -->
+<div class="modal-backdrop" id="embedModal" onclick="if(event.target===this) closeEmbedModal()">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>Embed This Explainer Showcase</h3>
+      <button class="util-pill" onclick="closeEmbedModal()">Close</button>
+    </div>
+    <textarea class="modal-code" id="embedSnippet" readonly><iframe src="apple_tax_explainer.html" style="width:100%;max-width:1200px;aspect-ratio:16/9;border:0;border-radius:20px;overflow:hidden;" allow="fullscreen" loading="lazy"></iframe></textarea>
+    <div class="modal-actions">
+      <button class="util-pill active-mode" id="copyEmbedBtn" onclick="copyEmbedCode()">Copy Snippet</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// APPLE KEYNOTE MOTION ENGINE (60fps requestAnimationFrame + Web Audio Chimes)
+// ============================================================================
+const TOTAL_DURATION = 35.0;
+const SCENES = [
+  { id: 0, start: 0,  end: 6,  label: '1. The Reveal', chime: [261.63, 329.63, 392.00] },
+  { id: 1, start: 6,  end: 13, label: '2. Drop & Parse', chime: [293.66, 369.99, 440.00] },
+  { id: 2, start: 13, end: 21, label: '3. UK TCGA 1992 Engine', chime: [329.63, 392.00, 493.88] },
+  { id: 3, start: 21, end: 29, label: '4. Complete HMRC Return', chime: [349.23, 440.00, 523.25] },
+  { id: 4, start: 29, end: 35, label: '5. Ready for HMRC', chime: [392.00, 493.88, 587.33, 783.99] }
+];
+
+const SPEEDS = [1, 1.25, 1.5];
+let speedIdx = 0;
+let isPlaying = true;
+let currentTime = 0;
+let lastFrameTs = null;
+let activeSceneIdx = 0;
+let soundEnabled = false;
+let audioCtx = null;
+let mp4Mode = false;
+let hasMp4Loaded = false;
+
+const shell = document.getElementById('playerShell');
+const mp4Stage = document.getElementById('mp4Stage');
+const mp4Video = document.getElementById('mp4Video');
+const motionStage = document.getElementById('motionStage');
+const scrubberTrack = document.getElementById('scrubberTrack');
+const scrubberFill = document.getElementById('scrubberFill');
+const scrubberThumb = document.getElementById('scrubberThumb');
+const timecodeDisplay = document.getElementById('timecodeDisplay');
+const sceneLabelPill = document.getElementById('sceneLabelPill');
+const iconPause = document.getElementById('iconPause');
+const iconPlay = document.getElementById('iconPlay');
+
+function formatTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${m}:${String(r).padStart(2, '0')}`;
+}
+
+function playHarmonicChime(freqs) {
+  if (!soundEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const now = audioCtx.currentTime;
+    freqs.forEach((f, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.045);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.045);
+      gain.gain.exponentialRampToValueAtTime(0.035, now + idx * 0.045 + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.045 + 1.1);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now + idx * 0.045);
+      osc.stop(now + idx * 0.045 + 1.15);
+    });
+  } catch (_) {}
+}
+
+function getSceneIndexForTime(t) {
+  for (let i = SCENES.length - 1; i >= 0; i--) {
+    if (t >= SCENES[i].start) return i;
+  }
+  return 0;
+}
+
+function updateSceneCounters(t) {
+  // Smooth animated counters during Scene 3 (13s – 21s)
+  if (t >= 13 && t <= 21) {
+    const p = Math.min(1, Math.max(0, (t - 13.4) / 3.8));
+    const eased = 1 - Math.pow(1 - p, 3);
+    const poolVal = 24812.40 * eased;
+    const dispVal = Math.round(45 * eased);
+    const fxRates = ['1.2457', '1.3271', '1.3126', '1.3554'];
+    const fxIdx = Math.min(fxRates.length - 1, Math.floor(((t - 13) / 8) * fxRates.length));
+    document.getElementById('fxCounter').textContent = fxRates[fxIdx];
+    document.getElementById('poolCounter').textContent = '£' + poolVal.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    document.getElementById('dispCounter').textContent = String(dispVal);
+  }
+}
+
+function syncUI() {
+  const dur = mp4Mode && mp4Video.duration ? mp4Video.duration : TOTAL_DURATION;
+  const t = mp4Mode ? (mp4Video.currentTime || 0) : currentTime;
+  const pct = dur > 0 ? Math.min(100, Math.max(0, (t / dur) * 100)) : 0;
+
+  scrubberFill.style.width = pct + '%';
+  scrubberThumb.style.left = pct + '%';
+  timecodeDisplay.textContent = `${formatTime(t)} / ${formatTime(dur)}`;
+
+  if (!mp4Mode) {
+    const idx = getSceneIndexForTime(t);
+    if (idx !== activeSceneIdx) {
+      document.getElementById(`scene-${activeSceneIdx}`).classList.remove('active');
+      document.getElementById(`scene-${idx}`).classList.add('active');
+      activeSceneIdx = idx;
+      shell.dataset.scene = String(idx);
+      sceneLabelPill.textContent = SCENES[idx].label;
+      playHarmonicChime(SCENES[idx].chime);
+    }
+    updateSceneCounters(t);
+  } else {
+    sceneLabelPill.textContent = 'Local MP4 Video';
+  }
+
+  iconPause.style.display = isPlaying ? 'block' : 'none';
+  iconPlay.style.display = isPlaying ? 'none' : 'block';
+  shell.classList.toggle('playing', isPlaying);
+}
+
+function tick(ts) {
+  if (lastFrameTs === null) lastFrameTs = ts;
+  const dt = Math.min(0.1, (ts - lastFrameTs) / 1000);
+  lastFrameTs = ts;
+
+  if (!mp4Mode && isPlaying) {
+    currentTime += dt * SPEEDS[speedIdx];
+    if (currentTime >= TOTAL_DURATION) {
+      currentTime = TOTAL_DURATION;
+      isPlaying = false;
+    }
+  }
+  syncUI();
+  requestAnimationFrame(tick);
+}
+
+function togglePlay() {
+  if (mp4Mode) {
+    if (mp4Video.paused) { mp4Video.play(); isPlaying = true; }
+    else { mp4Video.pause(); isPlaying = false; }
+  } else {
+    if (!isPlaying && currentTime >= TOTAL_DURATION - 0.05) currentTime = 0;
+    isPlaying = !isPlaying;
+  }
+  syncUI();
+}
+
+function replayFromStart() {
+  if (mp4Mode) {
+    mp4Video.currentTime = 0;
+    mp4Video.play();
+    isPlaying = true;
+  } else {
+    currentTime = 0;
+    isPlaying = true;
+    playHarmonicChime(SCENES[0].chime);
+  }
+  syncUI();
+}
+
+function cycleSpeed() {
+  speedIdx = (speedIdx + 1) % SPEEDS.length;
+  const rate = SPEEDS[speedIdx];
+  document.getElementById('speedBtn').textContent = rate + 'x';
+  mp4Video.playbackRate = rate;
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('soundBtn');
+  btn.classList.toggle('sound-on', soundEnabled);
+  document.getElementById('iconMuted').style.display = soundEnabled ? 'none' : 'block';
+  document.getElementById('iconUnmuted').style.display = soundEnabled ? 'block' : 'none';
+  if (mp4Mode) mp4Video.muted = !soundEnabled;
+  if (soundEnabled && !mp4Mode) playHarmonicChime(SCENES[activeSceneIdx].chime);
+}
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    shell.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+}
+
+// Scrubber Click & Drag
+let dragging = false;
+function seekFromEvent(e) {
+  const rect = scrubberTrack.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  if (mp4Mode && mp4Video.duration) {
+    mp4Video.currentTime = ratio * mp4Video.duration;
+  } else {
+    currentTime = ratio * TOTAL_DURATION;
+  }
+  syncUI();
+}
+
+scrubberTrack.addEventListener('mousedown', e => { dragging = true; seekFromEvent(e); });
+window.addEventListener('mousemove', e => { if (dragging) seekFromEvent(e); });
+window.addEventListener('mouseup', () => { dragging = false; });
+scrubberTrack.addEventListener('touchstart', e => { dragging = true; seekFromEvent(e); }, { passive: true });
+window.addEventListener('touchmove', e => { if (dragging) seekFromEvent(e); }, { passive: true });
+window.addEventListener('touchend', () => { dragging = false; });
+
+// Keyboard Shortcut (Spacebar)
+window.addEventListener('keydown', e => {
+  if (e.code === 'Space' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) {
+    e.preventDefault();
+    togglePlay();
+  }
+});
+
+// Local MP4 Loader + Drag-and-Drop onto Stage
+function handleMp4File(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  mp4Video.src = url;
+  mp4Video.muted = !soundEnabled;
+  mp4Video.playbackRate = SPEEDS[speedIdx];
+  hasMp4Loaded = true;
+  mp4Mode = true;
+  mp4Stage.classList.add('visible');
+  motionStage.style.display = 'none';
+  const toggleBtn = document.getElementById('modeToggleBtn');
+  toggleBtn.style.display = 'inline-flex';
+  toggleBtn.textContent = 'Switch to Motion Film';
+  toggleBtn.classList.add('active-mode');
+  mp4Video.play().then(() => { isPlaying = true; syncUI(); }).catch(() => { isPlaying = false; syncUI(); });
+}
+
+function togglePlaybackSource() {
+  if (!hasMp4Loaded) return;
+  mp4Mode = !mp4Mode;
+  const toggleBtn = document.getElementById('modeToggleBtn');
+  if (mp4Mode) {
+    mp4Stage.classList.add('visible');
+    motionStage.style.display = 'none';
+    toggleBtn.textContent = 'Switch to Motion Film';
+    mp4Video.play();
+    isPlaying = true;
+  } else {
+    mp4Video.pause();
+    mp4Stage.classList.remove('visible');
+    motionStage.style.display = 'block';
+    toggleBtn.textContent = 'Switch to Loaded MP4';
+    isPlaying = true;
+  }
+  syncUI();
+}
+
+shell.addEventListener('dragover', e => e.preventDefault());
+shell.addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer?.files?.[0];
+  if (f && f.type.startsWith('video/')) handleMp4File(f);
+});
+
+// Embed Modal
+function openEmbedModal() { document.getElementById('embedModal').classList.add('open'); }
+function closeEmbedModal() { document.getElementById('embedModal').classList.remove('open'); }
+function copyEmbedCode() {
+  const ta = document.getElementById('embedSnippet');
+  ta.select();
+  document.execCommand('copy');
+  const btn = document.getElementById('copyEmbedBtn');
+  btn.textContent = 'Copied!';
+  setTimeout(() => { btn.textContent = 'Copy Snippet'; }, 1600);
+}
+
+window.onload = () => {
+  requestAnimationFrame(tick);
+};
+</script>
+</body>
+</html>

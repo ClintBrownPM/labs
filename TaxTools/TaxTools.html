@@ -1,0 +1,3074 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>UK Self Assessment Tax, Payslip & Morgan Stanley / E*TRADE Calculator</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script id="embedded-workspace" type="application/json">null</script>
+<style>
+  :root {
+    --bg: #0b101b;
+    --surface: #121927;
+    --surface-2: #192336;
+    --border: #28354d;
+    --text: #e6edf7;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --green: #10b981;
+    --green-dim: rgba(16, 185, 129, 0.15);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245, 158, 11, 0.16);
+    --red: #f43f5e;
+    --red-dim: rgba(244, 63, 94, 0.15);
+    --purple: #a78bfa;
+    --purple-dim: rgba(167, 139, 250, 0.15);
+    --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(15, 22, 36, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand p { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .badge {
+    font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+    background: var(--accent-dim); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .badge.green { background: var(--green-dim); color: var(--green); border-color: rgba(16, 185, 129, 0.35); }
+  .badge.amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(245, 158, 11, 0.35); }
+  .badge.red { background: var(--red-dim); color: var(--red); border-color: rgba(244, 63, 94, 0.35); }
+  .badge.purple { background: var(--purple-dim); color: var(--purple); border-color: rgba(167, 139, 250, 0.35); }
+
+  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  button, select, input, textarea {
+    font-family: inherit; font-size: 12px; color: var(--text); background: var(--surface-2);
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px;
+  }
+  button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+  button:hover, select:hover { border-color: var(--accent); background: #202d45; }
+  button.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  button.primary:hover { background: #0ea5e9; }
+  button.emerald { background: #059669; border-color: #10b981; color: #fff; }
+  button.emerald:hover { background: #10b981; }
+  button.danger { color: var(--red); border-color: rgba(244, 63, 94, 0.4); }
+  button.danger:hover { background: var(--red-dim); }
+  button.sm { padding: 3px 8px; font-size: 11px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+  .container { max-width: 1580px; margin: 0 auto; padding: 16px 20px 48px; }
+
+  .dropzone {
+    border: 2px dashed var(--border); background: var(--surface); border-radius: 10px;
+    padding: 18px; text-align: center; cursor: pointer; margin-bottom: 14px; transition: 0.15s ease;
+  }
+  .dropzone.dragover { border-color: var(--accent); background: var(--accent-dim); }
+  .dropzone h3 { font-size: 14px; margin-bottom: 4px; }
+  .dropzone p { font-size: 12px; color: var(--muted); }
+
+  .year-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px;
+  }
+  .year-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .year-pill {
+    padding: 5px 11px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--border);
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .year-pill.active { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .year-pill.has-data::after { content: " •"; color: var(--green); }
+
+  .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .tab { background: transparent; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 14px; color: var(--muted); font-size: 12.5px; }
+  .tab:hover { color: var(--text); background: transparent; }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px; }
+  .card-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 4px; }
+  .card-val { font-family: var(--mono); font-size: 19px; font-weight: 700; }
+  .card-sub { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+  .section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin: 16px 0 10px; }
+  .section-head h2 { font-size: 14px; font-weight: 700; }
+
+  .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+  th { background: var(--surface-2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(56, 189, 248, 0.03); }
+  tr.total-row td { background: rgba(56, 189, 248, 0.08); font-weight: 700; border-top: 1.5px solid var(--border); }
+  tr.highlight-row td { background: rgba(16, 185, 129, 0.08); font-weight: 700; }
+
+  .notice { background: var(--surface-2); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 0 6px 6px 0; margin-bottom: 14px; font-size: 12px; }
+  .notice.warn { border-left-color: var(--amber); }
+  .notice.good { border-left-color: var(--green); }
+  .notice.danger { border-left-color: var(--red); background: var(--red-dim); }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; }
+
+  td input, td select { padding: 3px 6px; font-size: 11.5px; background: var(--bg); width: 100%; }
+  td input.num-in { text-align: right; font-family: var(--mono); }
+
+  .fx-cell { display: flex; align-items: center; gap: 4px; justify-content: flex-end; }
+  .fx-tag { font-size: 9.5px; padding: 1px 4px; border-radius: 3px; font-weight: 700; text-transform: uppercase; }
+  .fx-tag.hmrc { background: var(--green-dim); color: var(--green); }
+  .fx-tag.fallback { background: var(--amber-dim); color: var(--amber); }
+  .fx-tag.manual { background: var(--accent-dim); color: var(--accent); }
+
+  .box-pill {
+    display: inline-block; padding: 2px 6px; border-radius: 4px; background: var(--surface-2);
+    border: 1px solid var(--border); font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--accent); white-space: nowrap;
+  }
+
+  .whitespace-box {
+    background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px;
+    font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; line-height: 1.55;
+  }
+
+  .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75); z-index: 60; align-items: center; justify-content: center; padding: 20px; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; max-width: 960px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; }
+  .modal-head { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .modal-body { padding: 14px; overflow: auto; font-family: var(--mono); font-size: 11.5px; white-space: pre-wrap; background: var(--bg); }
+
+  .toast {
+    position: fixed; bottom: 18px; right: 18px; z-index: 80;
+    background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 14px; border-radius: 8px; font-size: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    display: none;
+  }
+  .toast.show { display: block; }
+
+  .hidden { display: none !important; }
+
+  @media print {
+    body { background: #fff; color: #000; font-size: 10.5pt; }
+    header, .dropzone, .year-bar, .tabs, .no-print, .toast { display: none !important; }
+    .panel { display: none !important; }
+    #panel-hmrc { display: block !important; }
+    .card, .table-wrap { background: #fff; border: 1px solid #999; }
+    th { background: #f1f5f9 !important; color: #000 !important; }
+    td, th { border-color: #ccc !important; color: #000 !important; }
+    .box-pill, .badge { border: 1px solid #666; color: #000 !important; background: #f8fafc !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>
+      UK Self Assessment Tax, Payslip &amp; Morgan Stanley Calculator
+      <span class="badge" id="rangeBadge">England &amp; Wales • 2021/22 – 2027/28+</span>
+      <span class="badge green" id="docSummaryBadge">0 PDFs Loaded</span>
+    </h1>
+    <p>100% Client-Side • Multi-Page Payslips, P60s &amp; Morgan Stanley / E*TRADE (RSUs, ESPP, Options, Dividends, Batch Trade Confirmations) • TCGA 1992 Section 104 Pool</p>
+  </div>
+  <div class="toolbar no-print">
+    <button onclick="loadDemoWorkspace()">Load Demo Sample</button>
+    <button onclick="exportWorkspaceJSON()">Export JSON</button>
+    <button onclick="document.getElementById('jsonImportFile').click()">Import JSON</button>
+    <input type="file" id="jsonImportFile" accept=".json" class="hidden" onchange="importWorkspaceJSON(event)" />
+    <button class="primary" onclick="downloadOfflineHtml()">Download Offline .HTML</button>
+    <button class="emerald" onclick="printHmrcReport()">Print / Save HMRC PDF</button>
+    <button class="danger" onclick="openResetModal()">Reset</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="dropzone no-print" id="dropzone" onclick="document.getElementById('bulkPdfInput').click()">
+    <h3>Bulk Upload Payslips, P60 Certificates &amp; Morgan Stanley / E*TRADE / Shareworks PDFs</h3>
+    <p>Drag &amp; drop or click to select multiple PDFs across 2021/22 – 2027/28+. Automatically routes multi-page Payslips (SA102), P60s (end-of-year reconciliation), and Morgan Stanley / E*TRADE Batch Trade Confirmations, RSU Releases, ESPP, Options &amp; Statements (SA106 &amp; SA108). Zero data leaves your device.</p>
+    <input type="file" id="bulkPdfInput" accept=".pdf,application/pdf" multiple class="hidden" onchange="handleBulkFiles(this.files)" />
+  </div>
+
+  <div class="year-bar no-print">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <strong style="font-size:12px;color:var(--muted);">Active Tax Year:</strong>
+      <div class="year-pills" id="yearPillsContainer"></div>
+    </div>
+    <div id="parseStatusText" style="font-size:12px;color:var(--muted);">Ready — pre-loaded with HMRC rates through 2027/28</div>
+  </div>
+
+  <div class="tabs no-print">
+    <button class="tab active" data-tab="overview" onclick="switchTab('overview')">1. Multi-Year Tax Overview</button>
+    <button class="tab" data-tab="docs" onclick="switchTab('docs')">2. Uploaded PDFs &amp; Equity Audit (<span id="docTabCount">0</span>)</button>
+    <button class="tab" data-tab="payslips" onclick="switchTab('payslips')">3. Payslips &amp; P60 Matrix (<span id="psTabCount">0</span>)</button>
+    <button class="tab" data-tab="msledger" onclick="switchTab('msledger')">4. Morgan Stanley Ledger &amp; FX (<span id="msTabCount">0</span>)</button>
+    <button class="tab" data-tab="topups" onclick="switchTab('topups')">5. Top-Ups, HMRC FX &amp; Tax Rates</button>
+    <button class="tab" data-tab="hmrc" onclick="switchTab('hmrc')">6. HMRC Self Assessment Report (SA100–SA108)</button>
+  </div>
+
+  <!-- TAB 1: MULTI-YEAR OVERVIEW -->
+  <div id="panel-overview" class="panel active">
+    <div class="kpi-grid" id="overviewKpis"></div>
+    <div id="taperAlertBox" class="notice warn hidden"></div>
+    <div id="overviewAuditAlerts"></div>
+
+    <div class="notice good">
+      <strong>Future-Proof Tax Engine:</strong> Pre-loaded with published HMRC rates &amp; allowances from <strong>2021/22 through 2027/28</strong> (including the 2022/23 blended NICs, 30 Oct 2024 mid-year CGT rate change, 2025/26 15% Employer NICs, 2026/27 +2% dividend tax hike, and 2027/28 +4% savings tax hike). To model 2028/29+, click <strong>+ Add Next Tax Year</strong> in Tab 5.
+    </div>
+
+    <div class="section-head">
+      <h2>Year-by-Year UK Tax Liability Summary (England &amp; Wales)</h2>
+      <span class="badge">Click any row or tax year pill to inspect full SA100–SA108 return</span>
+    </div>
+    <div class="table-wrap">
+      <table id="multiYearSummaryTable"></table>
+    </div>
+  </div>
+
+  <!-- TAB 2: UPLOADED PDFS & EQUITY AUDIT -->
+  <div id="panel-docs" class="panel">
+    <div class="section-head">
+      <h2>Payslip vs. Morgan Stanley / E*TRADE Equity Cross-Check (Per Tax Year)</h2>
+    </div>
+    <div class="table-wrap">
+      <table id="rsuCrossCheckTable"></table>
+    </div>
+
+    <div class="section-head">
+      <h2>Uploaded PDF Triage &amp; Validation Log</h2>
+      <button class="sm" onclick="document.getElementById('pasteModal').classList.add('open')">Paste PDF Text to Test Parser</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>File Name</th>
+            <th>Category</th>
+            <th>Detected Period / Tax Year</th>
+            <th>Status</th>
+            <th>Audit Notes</th>
+            <th class="num">Extracted Rows</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="uploadedDocsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 3: PAYSLIPS & P60 MATRIX -->
+  <div id="panel-payslips" class="panel">
+    <div class="section-head">
+      <h2>P60 End-of-Year Reconciliation (<span id="psYearHeading">2025/26</span>)</h2>
+      <button class="sm primary" id="alignP60Btn" onclick="alignActiveYearToP60()">Align SA102 Pay &amp; Tax to P60</button>
+    </div>
+    <div class="table-wrap" id="p60ReconWrap"></div>
+
+    <div class="section-head">
+      <h2>Side-by-Side Payslip Line-Item Matrix (<span id="psMatrixYearHeading">2025/26</span>)</h2>
+      <span style="font-size:12px;color:var(--muted);">Extracts Payments, Deductions &amp; Benefits across all pages (Amount column only). Click any cell to override.</span>
+    </div>
+    <div class="table-wrap">
+      <table id="payslipMatrixTable"></table>
+    </div>
+  </div>
+
+  <!-- TAB 4: MORGAN STANLEY / E*TRADE LEDGER & FX -->
+  <div id="panel-msledger" class="panel">
+    <div class="section-head">
+      <h2>Morgan Stanley / E*TRADE Transaction &amp; HMRC FX Ledger (All Tax Years)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <select id="msFilterYear" onchange="renderMsLedger()">
+          <option value="all">Year: All</option>
+        </select>
+        <select id="msFilterType" onchange="renderMsLedger()">
+          <option value="all">Type: All</option>
+          <option value="SELL">Sell (Disposal)</option>
+          <option value="BUY">Buy</option>
+          <option value="RSU_VEST">RSU Vest</option>
+          <option value="ESPP_BUY">ESPP Buy</option>
+          <option value="OPTION_EXERCISE">Option Exercise</option>
+          <option value="DIVIDEND">Dividend</option>
+          <option value="WITHHOLDING_TAX">US Tax Withheld</option>
+          <option value="S104_OPENING">Opening S104 Pool</option>
+        </select>
+        <select id="msFilterSelect" onchange="renderMsLedger()">
+          <option value="all">Status: All</option>
+          <option value="active">Status: Active Only</option>
+          <option value="quarantined">Status: Quarantined Only</option>
+        </select>
+        <input type="text" id="msFilterTicker" placeholder="Ticker (e.g. ADSK)" style="width:115px;" oninput="renderMsLedger()" />
+        <button onclick="reapplyHmrcFx()">Re-Apply HMRC Monthly FX</button>
+        <button onclick="addManualMsRow('S104_OPENING')">+ Add Opening S104 Pool</button>
+        <button class="primary" onclick="addManualMsRow('SELL')">+ Add Transaction Row</button>
+      </div>
+    </div>
+    <div id="ledgerAuditAlerts"></div>
+    <div class="notice">
+      <strong>UK Capital Gains Cost Basis (TCGA 1992 s.119A):</strong> Keep all years' equity events in this ledger so your Section 104 pooled average GBP cost carries forward accurately. For <strong>RSU Vests</strong>, <strong>ESPP Purchases</strong>, and <strong>Option Exercises</strong>, HMRC allows the full <strong>FMV on the vest/purchase/exercise date</strong> as your CGT cost basis (because the discount/spread was already taxed as employment income via PAYE). If you held shares before 6 April 2021, add an <strong>Opening S104 Pool</strong> row dated <code>2021-04-05</code> or earlier.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Inc</th>
+            <th>Date</th>
+            <th>Tax Year</th>
+            <th>Event Type</th>
+            <th>Ticker</th>
+            <th class="num">Net Qty</th>
+            <th class="num">FMV / Trade ($)</th>
+            <th class="num">Buy/Strike ($)</th>
+            <th class="num">Gross / Prin ($)</th>
+            <th class="num">Fees / US Tax ($)</th>
+            <th class="num">Net ($)</th>
+            <th class="num">FX (USD/£) &amp; Src</th>
+            <th class="num">GBP Value</th>
+            <th>Provenance / Source</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="msLedgerBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 5: TOP-UPS, HMRC FX & TAX RATES -->
+  <div id="panel-topups" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">Taxpayer Identity &amp; Global Settings (England &amp; Wales)</div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="field">
+            <label>Taxpayer Full Name (Optional)</label>
+            <input type="text" id="tpName" placeholder="e.g. Clint Brown" oninput="saveProfileInput()" />
+          </div>
+          <div class="field">
+            <label>HMRC UTR (10-digit, Optional)</label>
+            <input type="text" id="tpUtr" placeholder="e.g. 12345 67890" oninput="saveProfileInput()" />
+          </div>
+          <div class="field">
+            <label>Student Loan Plan</label>
+            <select id="tpStudentLoan" onchange="saveProfileInput()">
+              <option value="none">None</option>
+              <option value="plan1">Plan 1 (9%)</option>
+              <option value="plan2">Plan 2 (9%)</option>
+              <option value="plan4">Plan 4 Scotland (9%)</option>
+              <option value="plan5">Plan 5 (9%, from Apr 2026)</option>
+              <option value="postgrad">Postgraduate Loan (6%)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>US Dividend Treaty Cap (W-8BEN)</label>
+            <select id="tpW8ben" onchange="saveProfileInput()">
+              <option value="15">Active W-8BEN (15% Max FTCR)</option>
+              <option value="30">No W-8BEN (30% Withheld / 15% Treaty Cap)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Manual Top-Ups for Active Tax Year (<span id="topupYearLabel">2025/26</span>)</div>
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="field">
+            <label>Net SIPP / Relief-at-Source Pension (£)</label>
+            <input type="number" id="yrSippNet" step="100" min="0" oninput="saveYearTopup()" />
+          </div>
+          <div class="field">
+            <label>UK Savings Interest Gross (£)</label>
+            <input type="number" id="yrUkInterest" step="50" min="0" oninput="saveYearTopup()" />
+          </div>
+          <div class="field">
+            <label>Manual Brought-Forward Cap Losses (£)</label>
+            <input type="number" id="yrBfLosses" step="50" min="0" oninput="saveYearTopup()" />
+          </div>
+          <div class="field">
+            <label>Employer NIC Transfer Election (ITEPA s.481)</label>
+            <select id="yrErNicTransfer" onchange="saveYearTopup()">
+              <option value="false">No (Standard Employer NICs)</option>
+              <option value="true">Yes (Employee Pays ER NIC on Equity Vest)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Manual Employment Pay Override (£, 0 = Payslips)</label>
+            <input type="number" id="yrManualPay" step="500" min="0" oninput="saveYearTopup()" />
+          </div>
+          <div class="field">
+            <label>Manual PAYE Deducted Override (£, 0 = Payslips)</label>
+            <input type="number" id="yrManualPaye" step="250" min="0" oninput="saveYearTopup()" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-label">HMRC Official Monthly USD → GBP Exchange Rates (1 GBP = X USD)</div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 10px;">Default HMRC Trade Tariff monthly rates (2022–2026) with forward projection. Add future months (<code>YYYY-MM,rate</code>) anytime.</p>
+        <textarea id="fxCsvBox" rows="9" style="width:100%;font-family:var(--mono);font-size:11.5px;"></textarea>
+        <div style="margin-top:8px;">
+          <button class="primary" onclick="saveFxCsv()">Save HMRC FX Table &amp; Recalculate</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="card-label" style="margin:0;">Future-Proof Tax Year Rates &amp; Allowances (JSON)</div>
+          <button class="sm primary" onclick="addNextTaxYear()">+ Add Next Tax Year (2028/29+)</button>
+        </div>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 10px;">Published HMRC rules for 2023/24 – 2027/28. Click <strong>+ Add Next Tax Year</strong> when future Budgets publish new bands or allowances.</p>
+        <textarea id="taxRulesJsonBox" rows="9" style="width:100%;font-family:var(--mono);font-size:11px;"></textarea>
+        <div style="margin-top:8px;">
+          <button class="primary" onclick="saveTaxRulesJson()">Save Tax Rules &amp; Recalculate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 6: HMRC SELF ASSESSMENT REPORT -->
+  <div id="panel-hmrc" class="panel">
+    <div class="section-head">
+      <h2>HMRC Self Assessment Working Paper — Tax Year <span id="hmrcYearTitle">2025/26</span> (England &amp; Wales)</h2>
+      <div class="no-print" style="display:flex;gap:8px;">
+        <button onclick="exportHmrcCsv()">Export SA106/SA108 CSV</button>
+        <button class="emerald" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+    <div id="hmrcReportContainer"></div>
+  </div>
+</div>
+
+<!-- RAW INSPECT MODAL -->
+<div class="modal-backdrop" id="rawModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong id="rawModalTitle">Extracted PDF Text</strong>
+      <button class="sm" onclick="document.getElementById('rawModal').classList.remove('open')">Close</button>
+    </div>
+    <div class="modal-body" id="rawModalBody"></div>
+  </div>
+</div>
+
+<!-- PASTE RAW TEXT TEST MODAL -->
+<div class="modal-backdrop" id="pasteModal">
+  <div class="modal">
+    <div class="modal-head">
+      <strong>Paste PDF Text to Test Parser</strong>
+      <button class="sm" onclick="document.getElementById('pasteModal').classList.remove('open')">Close</button>
+    </div>
+    <div style="padding:14px;display:grid;gap:10px;">
+      <input type="text" id="pasteFileName" value="MorganStanley_Release_Confirm.pdf" />
+      <textarea id="pasteTextArea" rows="10" style="width:100%;font-family:var(--mono);font-size:11.5px;" placeholder="Paste copied text from a Payslip, P60, or Morgan Stanley / E*TRADE PDF here..."></textarea>
+      <div style="text-align:right;">
+        <button class="primary" onclick="importPastedText()">Parse &amp; Add</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESET CONFIRM MODAL (NO alert/confirm) -->
+<div class="modal-backdrop" id="resetModal">
+  <div class="modal" style="max-width:440px;">
+    <div class="modal-head">
+      <strong>Reset Workspace?</strong>
+      <button class="sm" onclick="document.getElementById('resetModal').classList.remove('open')">Cancel</button>
+    </div>
+    <div style="padding:16px;display:grid;gap:14px;">
+      <p style="color:var(--muted);font-size:12.5px;">This will clear all uploaded Payslips, P60s, Morgan Stanley transactions, and manual overrides in this browser.</p>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button onclick="document.getElementById('resetModal').classList.remove('open')">Cancel</button>
+        <button class="danger" onclick="confirmResetWorkspace()">Yes, Clear Everything</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastBox"></div>
+
+<script>
+// ============================================================================
+// 1. PUBLISHED HMRC RATES & ALLOWANCES (2021/22 – 2027/28, ENGLAND & WALES)
+// ============================================================================
+const DEFAULT_TAX_YEARS = [
+  {
+    key: '2021/22', label: '2021/22',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 150000,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 2000, divBasic: 0.075, divHigher: 0.325, divAdd: 0.381,
+    savBasic: 0.20, savHigher: 0.40, savAdd: 0.45,
+    nicPT: 9568, nicUEL: 50270, nicMain: 0.12, nicUpper: 0.02,
+    erNicRate: 0.138,
+    cgtAEA: 12300, cgtBasicPre: 0.10, cgtHigherPre: 0.20, cgtBasicPost: 0.10, cgtHigherPost: 0.20, cgtSplit: '9999-12-31',
+    sl: { plan1: { t: 19895, r: 0.09 }, plan2: { t: 27295, r: 0.09 }, plan4: { t: 25000, r: 0.09 }, plan5: { t: 25000, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  },
+  {
+    key: '2022/23', label: '2022/23',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 150000,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 2000, divBasic: 0.0875, divHigher: 0.3375, divAdd: 0.3935,
+    savBasic: 0.20, savHigher: 0.40, savAdd: 0.45,
+    nicPT: 11908, nicUEL: 50270, nicMain: 0.1273, nicUpper: 0.0273,
+    erNicRate: 0.1453,
+    cgtAEA: 12300, cgtBasicPre: 0.10, cgtHigherPre: 0.20, cgtBasicPost: 0.10, cgtHigherPost: 0.20, cgtSplit: '9999-12-31',
+    sl: { plan1: { t: 20195, r: 0.09 }, plan2: { t: 27295, r: 0.09 }, plan4: { t: 25375, r: 0.09 }, plan5: { t: 25000, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  },
+  {
+    key: '2023/24', label: '2023/24',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 125140,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 1000, divBasic: 0.0875, divHigher: 0.3375, divAdd: 0.3935,
+    savBasic: 0.20, savHigher: 0.40, savAdd: 0.45,
+    nicPT: 12570, nicUEL: 50270, nicMain: 0.115, nicUpper: 0.02,
+    erNicRate: 0.138,
+    cgtAEA: 6000, cgtBasicPre: 0.10, cgtHigherPre: 0.20, cgtBasicPost: 0.10, cgtHigherPost: 0.20, cgtSplit: '9999-12-31',
+    sl: { plan1: { t: 22015, r: 0.09 }, plan2: { t: 27295, r: 0.09 }, plan4: { t: 27660, r: 0.09 }, plan5: { t: 25000, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  },
+  {
+    key: '2024/25', label: '2024/25',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 125140,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 500, divBasic: 0.0875, divHigher: 0.3375, divAdd: 0.3935,
+    savBasic: 0.20, savHigher: 0.40, savAdd: 0.45,
+    nicPT: 12570, nicUEL: 50270, nicMain: 0.08, nicUpper: 0.02,
+    erNicRate: 0.138,
+    cgtAEA: 3000, cgtBasicPre: 0.10, cgtHigherPre: 0.20, cgtBasicPost: 0.18, cgtHigherPost: 0.24, cgtSplit: '2024-10-30',
+    sl: { plan1: { t: 24990, r: 0.09 }, plan2: { t: 27295, r: 0.09 }, plan4: { t: 31395, r: 0.09 }, plan5: { t: 25000, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  },
+  {
+    key: '2025/26', label: '2025/26',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 125140,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 500, divBasic: 0.0875, divHigher: 0.3375, divAdd: 0.3935,
+    savBasic: 0.20, savHigher: 0.40, savAdd: 0.45,
+    nicPT: 12570, nicUEL: 50270, nicMain: 0.08, nicUpper: 0.02,
+    erNicRate: 0.15,
+    cgtAEA: 3000, cgtBasicPre: 0.18, cgtHigherPre: 0.24, cgtBasicPost: 0.18, cgtHigherPost: 0.24, cgtSplit: '2025-04-06',
+    sl: { plan1: { t: 26065, r: 0.09 }, plan2: { t: 28470, r: 0.09 }, plan4: { t: 32745, r: 0.09 }, plan5: { t: 25000, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  },
+  {
+    key: '2026/27', label: '2026/27',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 125140,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 500, divBasic: 0.1075, divHigher: 0.3575, divAdd: 0.3935,
+    savBasic: 0.20, savHigher: 0.40, savAdd: 0.45,
+    nicPT: 12570, nicUEL: 50270, nicMain: 0.08, nicUpper: 0.02,
+    erNicRate: 0.15,
+    cgtAEA: 3000, cgtBasicPre: 0.18, cgtHigherPre: 0.24, cgtBasicPost: 0.18, cgtHigherPost: 0.24, cgtSplit: '2026-04-06',
+    sl: { plan1: { t: 26900, r: 0.09 }, plan2: { t: 29385, r: 0.09 }, plan4: { t: 33795, r: 0.09 }, plan5: { t: 25000, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  },
+  {
+    key: '2027/28', label: '2027/28',
+    pa: 12570, paTaper: 100000, basicBand: 37700, addThreshold: 125140,
+    basicRate: 0.20, higherRate: 0.40, addRate: 0.45,
+    divAllow: 500, divBasic: 0.1075, divHigher: 0.3575, divAdd: 0.3935,
+    savBasic: 0.24, savHigher: 0.44, savAdd: 0.49,
+    nicPT: 12570, nicUEL: 50270, nicMain: 0.08, nicUpper: 0.02,
+    erNicRate: 0.15,
+    cgtAEA: 3000, cgtBasicPre: 0.18, cgtHigherPre: 0.24, cgtBasicPost: 0.18, cgtHigherPost: 0.24, cgtSplit: '2027-04-06',
+    sl: { plan1: { t: 26900, r: 0.09 }, plan2: { t: 29385, r: 0.09 }, plan4: { t: 33795, r: 0.09 }, plan5: { t: 26025, r: 0.09 }, postgrad: { t: 21000, r: 0.06 } }
+  }
+];
+
+const DEFAULT_HMRC_FX = {
+  "2021-04": 1.3812, "2021-05": 1.4068, "2021-06": 1.4125, "2021-07": 1.3814,
+  "2021-08": 1.3842, "2021-09": 1.3785, "2021-10": 1.3641, "2021-11": 1.3512,
+  "2021-12": 1.3284, "2022-01": 1.3562, "2022-02": 1.3548, "2022-03": 1.3189,
+  "2022-04": 1.3212, "2022-05": 1.3048, "2022-06": 1.2471, "2022-07": 1.1984,
+  "2022-08": 1.1996, "2022-09": 1.1821, "2022-10": 1.1331, "2022-11": 1.1259,
+  "2022-12": 1.2065, "2023-01": 1.2406, "2023-02": 1.2392, "2023-03": 1.2002,
+  "2023-04": 1.2421, "2023-05": 1.2485, "2023-06": 1.2612, "2023-07": 1.2874,
+  "2023-08": 1.2719, "2023-09": 1.2408, "2023-10": 1.2165, "2023-11": 1.2414,
+  "2023-12": 1.2655, "2024-01": 1.2704, "2024-02": 1.2631, "2024-03": 1.2712,
+  "2024-04": 1.2518, "2024-05": 1.2634, "2024-06": 1.2716, "2024-07": 1.2852,
+  "2024-08": 1.2943, "2024-09": 1.3215, "2024-10": 1.3054, "2024-11": 1.2742,
+  "2024-12": 1.2648, "2025-01": 1.2365, "2025-02": 1.2530, "2025-03": 1.2912,
+  "2025-04": 1.3120, "2025-05": 1.3340, "2025-06": 1.3510, "2025-07": 1.3480,
+  "2025-08": 1.3420, "2025-09": 1.3390, "2025-10": 1.3250, "2025-11": 1.3328,
+  "2025-12": 1.3126, "2026-01": 1.3329, "2026-02": 1.3410, "2026-03": 1.3573,
+  "2026-04": 1.3361, "2026-05": 1.3502, "2026-06": 1.3399, "2026-07": 1.3404,
+  "2026-08": 1.3367, "2026-09": 1.3554, "2026-10": 1.3456, "2026-11": 1.3360,
+  "2026-12": 1.3360
+};
+
+const TAX_PERIOD_MONTHS = [
+  { p: 1, m: '04', name: 'Apr' }, { p: 2, m: '05', name: 'May' }, { p: 3, m: '06', name: 'Jun' },
+  { p: 4, m: '07', name: 'Jul' }, { p: 5, m: '08', name: 'Aug' }, { p: 6, m: '09', name: 'Sep' },
+  { p: 7, m: '10', name: 'Oct' }, { p: 8, m: '11', name: 'Nov' }, { p: 9, m: '12', name: 'Dec' },
+  { p: 10, m: '01', name: 'Jan' }, { p: 11, m: '02', name: 'Feb' }, { p: 12, m: '03', name: 'Mar' }
+];
+
+const KNOWN_ISSUERS = {
+  AUTODESK: 'ADSK', MICROSOFT: 'MSFT', APPLE: 'AAPL', ALPHABET: 'GOOGL',
+  GOOGLE: 'GOOGL', AMAZON: 'AMZN', META: 'META', NVIDIA: 'NVDA', SALESFORCE: 'CRM', ADOBE: 'ADBE'
+};
+
+const MONTH_MAP = {
+  jan: '01', january: '01', feb: '02', february: '02', mar: '03', march: '03',
+  apr: '04', april: '04', may: '05', jun: '06', june: '06', jul: '07', july: '07',
+  aug: '08', august: '08', sep: '09', sept: '09', september: '09',
+  oct: '10', october: '10', nov: '11', november: '11', dec: '12', december: '12'
+};
+
+const STORAGE_KEY = 'uk_tax_suite_consolidated_v3';
+
+function showToast(msg) {
+  const el = document.getElementById('toastBox');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+}
+
+function createDefaultState() {
+  const yearTopups = {};
+  DEFAULT_TAX_YEARS.forEach(y => {
+    yearTopups[y.key] = { sippNet: 0, ukInterest: 0, bfLosses: 0, erNicTransfer: false, manualPay: 0, manualPaye: 0 };
+  });
+  return {
+    activeYear: '2025/26',
+    profile: { name: '', utr: '', studentLoan: 'none', w8ben: 15 },
+    taxYears: JSON.parse(JSON.stringify(DEFAULT_TAX_YEARS)),
+    yearTopups,
+    docs: [],
+    payslips: [],
+    p60s: {},
+    psOverrides: {},
+    msTxs: [],
+    fxRates: { ...DEFAULT_HMRC_FX }
+  };
+}
+
+let state = loadInitialState();
+
+function loadInitialState() {
+  try {
+    const emb = document.getElementById('embedded-workspace');
+    if (emb && emb.textContent && emb.textContent.trim() !== 'null') {
+      return mergeDefaultState(JSON.parse(emb.textContent));
+    }
+  } catch (e) {}
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return mergeDefaultState(JSON.parse(raw));
+  } catch (e) {}
+  return createDefaultState();
+}
+
+function mergeDefaultState(parsed) {
+  const base = createDefaultState();
+  const s = Object.assign(base, parsed || {});
+  if (!Array.isArray(s.taxYears) || !s.taxYears.length) {
+    s.taxYears = JSON.parse(JSON.stringify(DEFAULT_TAX_YEARS));
+  } else {
+    ['2021/22', '2022/23'].forEach(yk => {
+      if (!s.taxYears.some(y => y.key === yk)) {
+        const def = DEFAULT_TAX_YEARS.find(d => d.key === yk);
+        if (def) s.taxYears.push(JSON.parse(JSON.stringify(def)));
+      }
+    });
+    s.taxYears.sort((a, b) => a.key.localeCompare(b.key));
+  }
+  s.taxYears.forEach(y => {
+    s.yearTopups[y.key] = Object.assign({ sippNet: 0, ukInterest: 0, bfLosses: 0, erNicTransfer: false, manualPay: 0, manualPaye: 0 }, s.yearTopups[y.key] || {});
+  });
+  if (!s.fxRates || !Object.keys(s.fxRates).length) s.fxRates = { ...DEFAULT_HMRC_FX };
+  else s.fxRates = Object.assign({ ...DEFAULT_HMRC_FX }, s.fxRates);
+  return s;
+}
+
+function saveState() {
+  try {
+    const compactDocs = state.docs.map(({ structuredPages, ...rest }) => rest);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, docs: compactDocs }));
+  } catch (e) {}
+}
+
+// ============================================================================
+// 2. MULTI-PAGE PDF EXTRACTION (2D SPATIAL PDF.JS + BINARY STREAM FALLBACK)
+// ============================================================================
+const dz = document.getElementById('dropzone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('dragover');
+  if (e.dataTransfer.files.length) handleBulkFiles(e.dataTransfer.files);
+});
+
+async function sha256Buffer(buf) {
+  const hash = await crypto.subtle.digest('SHA-256', buf);
+  return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+function stitchAllPagesItems(pagesItems) {
+  const merged = [];
+  (pagesItems || []).forEach((items, pageIdx) => {
+    const yOffset = pageIdx * 2000;
+    (items || []).forEach(it => {
+      if (!it.str || !it.str.trim()) return;
+      const tr = [...(it.transform || [1, 0, 0, 1, 0, 0])];
+      tr[5] = tr[5] - yOffset;
+      merged.push({ ...it, transform: tr });
+    });
+  });
+  return merged;
+}
+
+async function extractPdfContent(arrayBuffer) {
+  if (window.pdfjsLib) {
+    try {
+      const pdf = await pdfjsLib.getDocument({
+        data: new Uint8Array(arrayBuffer.slice(0)),
+        disableWorker: true,
+        isEvalSupported: false,
+        useSystemFonts: true
+      }).promise;
+      const pagesItems = [];
+      const pagesText = [];
+      const structuredPages = [];
+
+      for (let p = 1; p <= pdf.numPages; p++) {
+        const page = await pdf.getPage(p);
+        const content = await page.getTextContent();
+        pagesItems.push(content.items);
+
+        const items = content.items
+          .filter(it => it.str && it.str.trim().length > 0)
+          .map(it => ({ str: it.str.trim(), x: it.transform[4], y: it.transform[5], w: it.width || it.str.length * 5 }))
+          .sort((a, b) => Math.abs(b.y - a.y) > 3.8 ? b.y - a.y : a.x - b.x);
+
+        const rows = [];
+        let curRow = [], rowY = null;
+        for (const it of items) {
+          if (rowY === null || Math.abs(it.y - rowY) <= 3.8) {
+            curRow.push(it);
+            if (rowY === null) rowY = it.y;
+          } else {
+            rows.push(curRow);
+            curRow = [it];
+            rowY = it.y;
+          }
+        }
+        if (curRow.length) rows.push(curRow);
+
+        const structuredRows = rows.map(r => {
+          r.sort((a, b) => a.x - b.x);
+          const cells = [];
+          for (const item of r) {
+            const prev = cells[cells.length - 1];
+            if (prev && (item.x - prev.xEnd) <= 14) {
+              prev.text += ' ' + item.str;
+              prev.xEnd = Math.max(prev.xEnd, item.x + item.w);
+              prev.xCenter = (prev.xStart + prev.xEnd) / 2;
+            } else {
+              cells.push({ text: item.str, xStart: item.x, xEnd: item.x + item.w, xCenter: item.x + item.w / 2, y: item.y });
+            }
+          }
+          return cells;
+        });
+        structuredPages.push(structuredRows);
+        pagesText.push(`--- PAGE ${p} ---\n` + structuredRows.map(c => c.map(x => x.text).join('  |  ')).join('\n'));
+      }
+      return { engine: 'PDF.js', rawText: pagesText.join('\n\n'), pagesItems, structuredPages };
+    } catch (err) {
+      console.warn('PDF.js fallback triggered:', err);
+    }
+  }
+
+  const bytes = new Uint8Array(arrayBuffer);
+  const rawStr = new TextDecoder('latin1').decode(bytes);
+  const extracted = [];
+  const streamRegex = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+  let m;
+  while ((m = streamRegex.exec(rawStr)) !== null) {
+    const chunkStr = m[1];
+    const chunkBytes = new Uint8Array(chunkStr.length);
+    for (let i = 0; i < chunkStr.length; i++) chunkBytes[i] = chunkStr.charCodeAt(i) & 0xff;
+    let textStream = chunkStr;
+    if (typeof DecompressionStream !== 'undefined') {
+      try {
+        const ds = new DecompressionStream('deflate');
+        const w = ds.writable.getWriter();
+        w.write(chunkBytes);
+        w.close();
+        textStream = new TextDecoder('latin1').decode(await new Response(ds.readable).arrayBuffer());
+      } catch (_) {}
+    }
+    const opRe = /(\((?:[^()\\]|\\.)*\)\s*Tj|\[(?:[^\]\\]|\\.)*\]\s*TJ)/g;
+    let op;
+    while ((op = opRe.exec(textStream)) !== null) {
+      const token = op[1];
+      const parts = [...token.matchAll(/\(((?:[^()\\]|\\.)*)\)/g)].map(x => x[1].replace(/\\([()\\])/g, '$1'));
+      if (parts.length) extracted.push(parts.join(''));
+    }
+  }
+  const rawText = extracted.join('\n');
+  return { engine: 'Binary Fallback', rawText, pagesItems: [[]], structuredPages: buildPseudoGrid(rawText) };
+}
+
+function buildPseudoGrid(rawText) {
+  const lines = rawText.split(/\r?\n/).filter(l => l.trim() && !l.startsWith('--- PAGE'));
+  return [lines.map((line, idx) => line.split(/\s*\|\s*/).filter(Boolean).map((p, cIdx) => ({
+    text: p.trim(), xStart: cIdx * 100, xEnd: (cIdx + 1) * 100 - 10, xCenter: cIdx * 100 + 45, y: 1000 - idx * 12
+  })))];
+}
+
+// ============================================================================
+// 3. DOCUMENT ROUTING & PARSERS (P60, PAYSLIP, MORGAN STANLEY / E*TRADE)
+// ============================================================================
+function routeDocument(fileName, rawText) {
+  const u = rawText.toUpperCase();
+  const fn = fileName.toUpperCase();
+
+  if (/P60\s+END\s+OF\s+YEAR\s+CERTIFICATE/i.test(rawText) || fn.includes('P60')) {
+    return { category: 'P60', subType: 'P60 End of Year Certificate', priority: 4, validity: 'green', validLabel: 'VALID — P60', include: true };
+  }
+
+  const isBrokerage = /(E\*TRADE|MORGAN\s+STANLEY|STOCKPLAN\s+CONNECT|SHAREWORKS|RELEASE\s+CONFIRMATION|TRADE\s+CONFIRMATION|ESPP\s+PURCHASE|OPTION\s+EXERCISE|FORM\s+1042-S|FORM\s+1099-B|GAINS\s+AND\s+LOSSES|SHARES\s+VESTED)/i.test(rawText)
+    || /(ETRADE|MORGAN|SHAREWORKS|RELEASE|CONFIRM|ESPP|OPTION|1042|1099)/i.test(fn);
+
+  if (!isBrokerage && /\bPAYMENTS\b/i.test(rawText) && /\bDEDUCTIONS\b/i.test(rawText)) {
+    return { category: 'PAYSLIP', subType: 'UK Employment Payslip', priority: 4, validity: 'green', validLabel: 'VALID — PAYSLIP', include: true };
+  }
+
+  if (u.includes('FORM 1042-S') || fn.includes('1042')) {
+    return { category: 'MS_RECONCILE', subType: 'Form 1042-S (US Calendar Year)', priority: 1, validity: 'amber', validLabel: 'RECONCILE ONLY', include: false };
+  }
+  if (u.includes('FORM 1099-B') || u.includes('GAINS AND LOSSES') || u.includes('GAIN & LOSS') || fn.includes('1099') || fn.includes('GAIN')) {
+    return { category: 'MS_INVALID', subType: 'Gains & Losses / 1099-B (US FIFO)', priority: 0, validity: 'red', validLabel: 'INVALID FOR HMRC', include: false };
+  }
+  if (/(ESPP|EMPLOYEE\s+STOCK\s+PURCHASE)/i.test(rawText) && /(PURCHASE\s+CONFIRMATION|PURCHASE\s+DATE|PURCHASE\s+PRICE)/i.test(rawText)) {
+    return { category: 'MS_RELEASE', subType: 'ESPP Purchase Confirmation', priority: 3, validity: 'green', validLabel: 'VALID — PRIMARY', include: true };
+  }
+  if (/(OPTION\s+EXERCISE|STOCK\s+OPTION|EXERCISE\s+CONFIRMATION)/i.test(rawText)) {
+    return { category: 'MS_RELEASE', subType: 'Stock Option Exercise Confirmation', priority: 3, validity: 'green', validLabel: 'VALID — PRIMARY', include: true };
+  }
+  if (/(RELEASE\s+CONFIRMATION|RESTRICTED\s+STOCK|SHARES\s+VESTED|TAX\s+WITHHOLDING\s+SHARES|VESTING\s+SCHEDULE|SHARE\s+RELEASE)/i.test(rawText) || /(RELEASE|VEST)/i.test(fn)) {
+    return { category: 'MS_RELEASE', subType: 'RSU / Stock Plan Release Confirmation', priority: 3, validity: 'green', validLabel: 'VALID — PRIMARY', include: true };
+  }
+  if (/(TRADE\s+CONFIRMATION|CONFIRMATION\s+OF\s+(?:TRANSACTION|SALE|PURCHASE))/i.test(rawText) || ((u.includes('BOUGHT') || u.includes('SOLD')) && u.includes('SETTLEMENT DATE'))) {
+    return { category: 'MS_TRADE', subType: 'Trade Confirmation', priority: 3, validity: 'green', validLabel: 'VALID — PRIMARY', include: true };
+  }
+  return { category: 'MS_STATEMENT', subType: 'Monthly / Quarterly Brokerage Statement', priority: 2, validity: 'green', validLabel: 'VALID — STATEMENT', include: true };
+}
+
+function parseP60(allTextItems, rawText, fileName) {
+  let lineTexts = rawText.split(/\r?\n/);
+  if (allTextItems && allTextItems.length) {
+    const tokens = allTextItems.filter(it => it.str && it.str.trim()).map(it => ({ str: it.str.trim(), x: it.transform[4], y: it.transform[5] }));
+    tokens.sort((a, b) => Math.abs(b.y - a.y) > 5 ? b.y - a.y : a.x - b.x);
+    const lines = [];
+    for (const t of tokens) {
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.y - t.y) <= 5) last.tokens.push(t);
+      else lines.push({ y: t.y, tokens: [t] });
+    }
+    lineTexts = lines.map(l => l.tokens.sort((a, b) => a.x - b.x).map(t => t.str).join(' '));
+  }
+  const full = lineTexts.join('\n');
+  let taxYear = '2025/26';
+  const ym = full.match(/Tax\s+year\s+to\s+5\s+April\s+(20\d{2})/i);
+  if (ym) {
+    const endY = parseInt(ym[1], 10);
+    taxYear = `${endY - 1}/${String(endY).slice(2)}`;
+  }
+  let totalPay = null, totalTax = null, employeeNIC = null;
+  for (const lt of lineTexts) {
+    if (/\bPay\b/i.test(lt) && !/Statutory|Maternity|Paternity|Adoption|Shared|Bereavement|tax/i.test(lt)) {
+      const nums = [...lt.matchAll(/\b(\d{1,3}(?:,\d{3})*\.\d{2})\b/g)].map(m => parseFloat(m[1].replace(/,/g, '')));
+      if (nums.length) totalPay = nums[nums.length - 1];
+    }
+    if (/Tax\s+deducted/i.test(lt)) {
+      const nums = [...lt.matchAll(/\b(\d{1,3}(?:,\d{3})*\.\d{2})\b/g)].map(m => parseFloat(m[1].replace(/,/g, '')));
+      if (nums.length) totalTax = nums[nums.length - 1];
+    }
+  }
+  for (const lt of lineTexts) {
+    const decs = [...lt.matchAll(/\b(\d{1,3}(?:,\d{3})*\.\d{2})\b/g)].map(m => parseFloat(m[1].replace(/,/g, '')));
+    if (decs.length === 1 && /\b[A-Z]\b/.test(lt) && decs[0] !== totalPay && decs[0] !== totalTax) {
+      employeeNIC = decs[0];
+      break;
+    }
+  }
+  const codeM = full.match(/Final\s+tax\s+code\s+([A-Z0-9]+)/i);
+  return { fileName, taxYear, totalPay, totalTax, employeeNIC, taxCode: codeM ? codeM[1] : '' };
+}
+
+const MONEY_RE = /^[+-]?\(?[£$€]?\s*[+-]?\d{1,3}(?:[.,]\d{3})*(?:\.\d{2})\)?-?$/;
+const CUR_ONLY_RE = /^[£$€-]$/;
+const SUMMARY_BLACKLIST_RE = /^(?:gross\s*pay|total\s*deductions|net\s*pay|taxable\s*pay|earnings\s*for\s*ni|ee\s*national\s*insurance|er\s*national\s*insurance|er\s*pension|this\s*period|year\s*to\s*date|to\s*date|amount\s*to\s*date|payments|deductions|benefits|units|rate|amount)$/i;
+
+function normalizeHomoglyphs(str) {
+  return String(str || '').replace(/[\u03A1\u0391\u03A5\u0395\u039D\u0399]/g, ch => ({
+    '\u03A1': 'P', '\u0391': 'A', '\u03A5': 'Y', '\u0395': 'E', '\u039D': 'N', '\u0399': 'I'
+  }[ch] || ch));
+}
+
+function isMoneyStr(s) { return /\.\d{2}\)?-?$/.test(s.trim()) && MONEY_RE.test(s.trim()); }
+function parseMoney(str) {
+  let s = str.trim().replace(/[£$€\s]/g, '');
+  let neg = false;
+  if (s.startsWith('(') && s.endsWith(')')) { neg = true; s = s.slice(1, -1); }
+  if (s.endsWith('-')) { neg = true; s = s.slice(0, -1); }
+  if (s.startsWith('-')) { neg = true; s = s.slice(1); }
+  if (s.startsWith('+')) s = s.slice(1);
+  const dot = s.lastIndexOf('.');
+  if (dot !== -1) s = s.slice(0, dot).replace(/[.,]/g, '') + '.' + s.slice(dot + 1);
+  else s = s.replace(/,/g, '');
+  const v = parseFloat(s);
+  return isNaN(v) ? null : (neg ? -v : v);
+}
+function addCents(a, b) { return Math.round((a + b) * 100) / 100; }
+
+function parsePayslip(allTextItems, rawText, fileName) {
+  const tokens = (allTextItems || [])
+    .filter(it => it.str && it.str.trim())
+    .map(it => ({
+      str: normalizeHomoglyphs(it.str.trim()),
+      x: it.transform[4],
+      y: it.transform[5],
+      w: it.width || it.str.length * 5
+    }));
+
+  const HEADERS = [
+    { name: 'Payments', re: /^payments$/i },
+    { name: 'Deductions', re: /^deductions$/i },
+    { name: 'Benefits', re: /^benefits$/i },
+    { name: 'This Period', re: /^this\s+period$/i },
+    { name: 'Year To Date', re: /^year\s+to\s+date$/i }
+  ];
+
+  // 1. Detect section headers on RAW PDF.js tokens FIRST
+  const anchorMap = new Map();
+  tokens.forEach(tok => {
+    for (const h of HEADERS) {
+      if (h.re.test(tok.str) && !anchorMap.has(h.name)) {
+        anchorMap.set(h.name, { name: h.name, x: tok.x, y: tok.y });
+        break;
+      }
+    }
+  });
+
+  // 2. Fallback: tight same-line horizontal merge (|Δy| <= 3.5, gap <= 5pt) ONLY for missing headers
+  if (anchorMap.size < HEADERS.length && tokens.length) {
+    const sortedToks = tokens.slice().sort((a, b) => Math.abs(b.y - a.y) > 3.5 ? b.y - a.y : a.x - b.x);
+    const tightLines = [];
+    for (const t of sortedToks) {
+      const last = tightLines[tightLines.length - 1];
+      if (last && Math.abs(last.y - t.y) <= 3.5) last.tokens.push(t);
+      else tightLines.push({ y: t.y, tokens: [t] });
+    }
+    for (const line of tightLines) {
+      line.tokens.sort((a, b) => a.x - b.x);
+      const phrases = [];
+      for (const t of line.tokens) {
+        const prev = phrases[phrases.length - 1];
+        if (prev && (t.x - prev.xEnd) <= 5) {
+          prev.str += ' ' + t.str;
+          prev.xEnd = Math.max(prev.xEnd, t.x + t.w);
+        } else {
+          phrases.push({ str: t.str, x: t.x, xEnd: t.x + t.w, y: t.y });
+        }
+      }
+      for (const p of phrases) {
+        for (const h of HEADERS) {
+          if (h.re.test(p.str.trim()) && !anchorMap.has(h.name)) {
+            anchorMap.set(h.name, { name: h.name, x: p.x, y: p.y });
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  const payAnchor = anchorMap.get('Payments') || null;
+  const dedAnchor = anchorMap.get('Deductions') || null;
+  const benAnchor = anchorMap.get('Benefits') || null;
+  const tpAnchor = anchorMap.get('This Period') || null;
+  const ytdAnchor = anchorMap.get('Year To Date') || null;
+
+  // Lower-band ceiling: Payments & Deductions MUST hard-stop above highest y of ANY lower-band header
+  const lowerYs = [benAnchor, tpAnchor, ytdAnchor].filter(Boolean).map(a => a.y);
+  const lowerBandY = lowerYs.length ? Math.max(...lowerYs) + 6 : -Infinity;
+
+  // Build strict spatial bounding boxes
+  const boxes = [];
+  if (payAnchor) {
+    const xMax = (dedAnchor && dedAnchor.x > payAnchor.x + 40) ? dedAnchor.x - 10 : Infinity;
+    boxes.push({ name: 'Payments', xMin: payAnchor.x - 24, xMax, yTop: payAnchor.y + 8, yBottom: lowerBandY });
+  }
+  if (dedAnchor) {
+    const xMax = (payAnchor && payAnchor.x > dedAnchor.x + 40) ? payAnchor.x - 10 : Infinity;
+    boxes.push({ name: 'Deductions', xMin: dedAnchor.x - 24, xMax, yTop: dedAnchor.y + 8, yBottom: lowerBandY });
+  }
+  if (benAnchor) {
+    const rightAnchors = [tpAnchor, ytdAnchor].filter(a => a && a.x > benAnchor.x + 20).map(a => a.x);
+    const xMax = rightAnchors.length ? Math.min(...rightAnchors) - 8 : benAnchor.x + 170;
+    boxes.push({ name: 'Benefits', xMin: benAnchor.x - 24, xMax, yTop: benAnchor.y + 8, yBottom: -Infinity });
+  }
+
+  const bySec = { Payments: [], Deductions: [], Benefits: [] };
+  tokens.forEach(tok => {
+    for (const box of boxes) {
+      if (tok.x >= box.xMin && tok.x < box.xMax && tok.y <= box.yTop && tok.y > box.yBottom) {
+        bySec[box.name].push(tok);
+        break;
+      }
+    }
+  });
+
+  // Inside Benefits, detect "To Date" column header x and discard ALL tokens at x >= toDateX - 5
+  if (bySec.Benefits.length) {
+    const benSorted = bySec.Benefits.slice().sort((a, b) => Math.abs(b.y - a.y) > 4 ? b.y - a.y : a.x - b.x);
+    let toDateX = null;
+    for (let i = 0; i < benSorted.length; i++) {
+      const t = benSorted[i];
+      if (/^to\s+date$/i.test(t.str)) { toDateX = t.x; break; }
+      if (/^to$/i.test(t.str) && benSorted[i + 1] && /^date$/i.test(benSorted[i + 1].str) && Math.abs(benSorted[i + 1].y - t.y) <= 4) {
+        toDateX = t.x; break;
+      }
+      if (/^amount\s+to\s+date$/i.test(t.str)) { toDateX = t.x + t.w * 0.52; break; }
+    }
+    if (toDateX !== null) {
+      bySec.Benefits = bySec.Benefits.filter(t => t.x < toDateX - 5);
+    }
+  }
+
+  const items = [];
+  const targets = {};
+  const sectionSums = {};
+
+  ['Payments', 'Deductions', 'Benefits'].forEach(sec => {
+    const secToks = bySec[sec].sort((a, b) => Math.abs(b.y - a.y) > 5.5 ? b.y - a.y : a.x - b.x);
+    const lines = [];
+    for (const t of secToks) {
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.y - t.y) <= 5.5) last.tokens.push(t);
+      else lines.push({ y: t.y, tokens: [t] });
+    }
+
+    // Parse each line into { y, words, nums, hasLoneMinus }
+    const parsedLines = lines.map(l => {
+      l.tokens.sort((a, b) => a.x - b.x);
+      const merged = [];
+      let hasLoneMinus = false;
+      for (let i = 0; i < l.tokens.length; i++) {
+        const c = l.tokens[i], n = l.tokens[i + 1];
+        if (n && CUR_ONLY_RE.test(c.str) && isMoneyStr(n.str)) {
+          merged.push({ str: c.str + n.str, x: c.x });
+          i++;
+        } else if (c.str === '-') {
+          hasLoneMinus = true;
+        } else if (!CUR_ONLY_RE.test(c.str)) {
+          merged.push(c);
+        }
+      }
+      const nums = merged.filter(t => isMoneyStr(t.str)).map(t => parseMoney(t.str)).filter(v => v !== null);
+      const words = merged.filter(t => !isMoneyStr(t.str)).map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+      return { y: l.y, words, nums, hasLoneMinus };
+    });
+
+    // Merge wrapped negative amounts (e.g. ESOP RSUref + lone '-' on line y, £12,705.96 on line y - 12pt with no label)
+    const rows = [];
+    for (let i = 0; i < parsedLines.length; i++) {
+      const cur = parsedLines[i];
+      if (cur.words && !cur.nums.length && i + 1 < parsedLines.length) {
+        const nxt = parsedLines[i + 1];
+        if (!nxt.words && nxt.nums.length && (cur.y - nxt.y) >= 0 && (cur.y - nxt.y) <= 18) {
+          let amt = (sec === 'Benefits') ? nxt.nums[0] : nxt.nums[nxt.nums.length - 1];
+          if ((cur.hasLoneMinus || nxt.hasLoneMinus) && amt > 0) amt = -amt;
+          rows.push({ name: cur.words, amount: amt });
+          i++;
+          continue;
+        }
+      }
+      if (cur.words && cur.nums.length) {
+        let amt = (sec === 'Benefits') ? cur.nums[0] : cur.nums[cur.nums.length - 1];
+        if (cur.hasLoneMinus && amt > 0) amt = -amt;
+        rows.push({ name: cur.words, amount: amt });
+      }
+    }
+
+    // Immediately break once section's own Total row is read; filter blacklisted summary labels
+    const lineRows = [];
+    for (const r of rows) {
+      if (/^total$/i.test(r.name)) {
+        targets[sec] = r.amount;
+        break;
+      }
+      if (SUMMARY_BLACKLIST_RE.test(r.name)) continue;
+      lineRows.push(r);
+    }
+
+    // Single-sign reconciliation against printed Total if needed
+    if (typeof targets[sec] === 'number') {
+      const curSum = lineRows.reduce((s, r) => addCents(s, r.amount), 0);
+      const diff = addCents(curSum, -targets[sec]);
+      if (Math.abs(diff) > 0.02) {
+        const cand = lineRows.find(r => r.amount > 0 && Math.abs(addCents(2 * r.amount, -diff)) <= 0.02);
+        if (cand) cand.amount = -cand.amount;
+      }
+    }
+
+    sectionSums[sec] = lineRows.reduce((s, r) => addCents(s, r.amount), 0);
+
+    lineRows.forEach(r => {
+      const n = r.name.toLowerCase();
+      let type = 'Earnings';
+      if (sec === 'Benefits' || /^bik/i.test(n)) type = 'Benefits';
+      else if (/(rsu|esop|espp|stock\s*opt|option)/i.test(n)) type = (sec === 'Payments') ? 'Equity' : 'Equity Ded';
+      else if (/pension/i.test(n)) type = 'Pension';
+      else if (sec === 'Deductions') {
+        type = (/^(?:p\.?a\.?y\.?e\.?(?:\s*tax)?|income\s*tax|n\.?i\.?|national\s*insurance|ee\s*n\.?i\.?)$/i.test(r.name.trim())) ? 'Tax' : 'Deductions';
+      }
+      const key = `${sec}::${n.replace(/[^a-z0-9]+/g, ' ').trim()}`;
+      items.push({ key, section: sec, name: r.name, type, amount: r.amount });
+    });
+  });
+
+  // Extract exact DD/MM/YYYY date (respecting 6 April UK tax year boundary) & explicit Tax Period
+  let isoDate = '';
+  let yyyy = '2025', mm = '05';
+  const dmy = rawText.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+  const mName = rawText.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*,?\s*(20\d{2})\b/i);
+  const fnM = fileName.match(/(20\d{2})[-_]?(\d{2})[-_]?(\d{2})?/);
+  if (dmy) {
+    const dd = dmy[1].padStart(2, '0');
+    mm = dmy[2].padStart(2, '0');
+    yyyy = dmy[3];
+    isoDate = `${yyyy}-${mm}-${dd}`;
+  } else if (fnM && fnM[3]) {
+    yyyy = fnM[1]; mm = fnM[2];
+    isoDate = `${yyyy}-${mm}-${fnM[3]}`;
+  } else if (mName) {
+    mm = MONTH_MAP[mName[1].toLowerCase()]; yyyy = mName[2];
+    isoDate = `${yyyy}-${mm}-28`;
+  } else if (fnM) {
+    yyyy = fnM[1]; mm = fnM[2];
+    isoDate = `${yyyy}-${mm}-28`;
+  }
+
+  const taxYear = getUKTaxYearFromISO(isoDate || `${yyyy}-${mm}-28`);
+  let taxPeriod = null;
+  const tpRowM = rawText.match(/\b\d{1,2}[\/\-]\d{1,2}[\/\-]20\d{2}\s*\|\s*(\d{1,2})\s*\|/);
+  const tpLblM = rawText.match(/Tax\s*Period\s*[:|]?\s*(\d{1,2})\b/i);
+  if (tpRowM && +tpRowM[1] >= 1 && +tpRowM[1] <= 12) taxPeriod = +tpRowM[1];
+  else if (tpLblM && +tpLblM[1] >= 1 && +tpLblM[1] <= 12) taxPeriod = +tpLblM[1];
+  else {
+    const tpObj = TAX_PERIOD_MONTHS.find(t => t.m === mm);
+    taxPeriod = tpObj ? tpObj.p : null;
+  }
+
+  const payOk = typeof targets.Payments === 'number' ? Math.abs(addCents(sectionSums.Payments || 0, -targets.Payments)) <= 0.01 : null;
+  const dedOk = typeof targets.Deductions === 'number' ? Math.abs(addCents(sectionSums.Deductions || 0, -targets.Deductions)) <= 0.01 : null;
+
+  return {
+    periodKey: `${yyyy}-${mm}`,
+    label: `${yyyy}-${mm}`,
+    payDate: isoDate,
+    taxYear,
+    taxPeriod,
+    items,
+    targets,
+    sectionSums,
+    reconciled: { payOk, dedOk }
+  };
+}
+function parseMoney(str) {
+  let s = str.trim().replace(/[£$€\s]/g, '');
+  let neg = false;
+  if (s.startsWith('(') && s.endsWith(')')) { neg = true; s = s.slice(1, -1); }
+  if (s.endsWith('-')) { neg = true; s = s.slice(0, -1); }
+  if (s.startsWith('-')) { neg = true; s = s.slice(1); }
+  if (s.startsWith('+')) s = s.slice(1);
+  const dot = s.lastIndexOf('.');
+  if (dot !== -1) s = s.slice(0, dot).replace(/[.,]/g, '') + '.' + s.slice(dot + 1);
+  else s = s.replace(/,/g, '');
+  const v = parseFloat(s);
+  return isNaN(v) ? null : (neg ? -v : v);
+}
+function addCents(a, b) { return Math.round((a + b) * 100) / 100; }
+
+function parsePayslip(allTextItems, rawText, fileName) {
+  const tokens = (allTextItems || []).filter(it => it.str && it.str.trim()).map(it => ({
+    str: it.str.trim(), x: it.transform[4], y: it.transform[5], w: it.width || it.str.length * 5
+  }));
+  const HEADERS = [
+    { name: 'Payments', re: /^payments$/i },
+    { name: 'Deductions', re: /^deductions$/i },
+    { name: 'Benefits', re: /^benefits$/i },
+    { name: 'This Period', re: /^this\s+period$/i },
+    { name: 'Year To Date', re: /^year\s+to\s+date$/i }
+  ];
+  const anchors = [];
+  tokens.forEach(tok => {
+    for (const h of HEADERS) if (h.re.test(tok.str)) { anchors.push({ name: h.name, x: tok.x, y: tok.y }); break; }
+  });
+  const boxes = anchors.map(a => {
+    const xMin = a.x - 24, yTop = a.y + 8;
+    const below = anchors.filter(b => b !== a && b.y < a.y - 12 && Math.abs(b.x - a.x) < 130);
+    const yBottom = below.length ? Math.max(...below.map(b => b.y + 6)) : -Infinity;
+    const right = anchors.filter(b => b !== a && b.x > a.x + 45 && b.y <= yTop + 10 && b.y > yBottom + 10);
+    const xMax = right.length ? Math.min(...right.map(b => b.x - 12)) : Infinity;
+    return { name: a.name, xMin, xMax, yBottom, yTop };
+  });
+
+  const bySec = { Payments: [], Deductions: [], Benefits: [] };
+  tokens.forEach(tok => {
+    for (const box of boxes) {
+      if (tok.x >= box.xMin && tok.x < box.xMax && tok.y <= box.yTop && tok.y > box.yBottom) {
+        if (bySec[box.name]) bySec[box.name].push(tok);
+        break;
+      }
+    }
+  });
+
+  const items = [];
+  const targets = {};
+  ['Payments', 'Deductions', 'Benefits'].forEach(sec => {
+    const secToks = bySec[sec].sort((a, b) => Math.abs(b.y - a.y) > 5.5 ? b.y - a.y : a.x - b.x);
+    const lines = [];
+    for (const t of secToks) {
+      const last = lines[lines.length - 1];
+      if (last && Math.abs(last.y - t.y) <= 5.5) last.tokens.push(t);
+      else lines.push({ y: t.y, tokens: [t] });
+    }
+    const rows = [];
+    for (const l of lines) {
+      l.tokens.sort((a, b) => a.x - b.x);
+      const merged = [];
+      for (let i = 0; i < l.tokens.length; i++) {
+        const c = l.tokens[i], n = l.tokens[i + 1];
+        if (n && CUR_ONLY_RE.test(c.str) && isMoneyStr(n.str)) { merged.push({ str: c.str + n.str, x: c.x }); i++; }
+        else if (!CUR_ONLY_RE.test(c.str)) merged.push(c);
+      }
+      const nums = merged.filter(t => isMoneyStr(t.str)).map(t => parseMoney(t.str)).filter(v => v !== null);
+      const words = merged.filter(t => !isMoneyStr(t.str)).map(t => t.str).join(' ').replace(/\s+/g, ' ').trim();
+      if (nums.length && words) rows.push({ name: words, amount: nums[0] });
+    }
+    const tot = rows.find(r => /^total$/i.test(r.name));
+    const lineRows = rows.filter(r => !/^total$/i.test(r.name));
+    if (tot) {
+      targets[sec] = tot.amount;
+      const curSum = lineRows.reduce((s, r) => addCents(s, r.amount), 0);
+      const diff = addCents(curSum, -tot.amount);
+      if (Math.abs(diff) > 0.02) {
+        const cand = lineRows.find(r => r.amount > 0 && Math.abs(addCents(2 * r.amount, -diff)) <= 0.02);
+        if (cand) cand.amount = -cand.amount;
+      }
+    }
+    lineRows.forEach(r => {
+      const n = r.name.toLowerCase();
+      let type = 'Earnings';
+      if (sec === 'Benefits' || /^bik/i.test(n)) type = 'Benefits';
+      else if (/(rsu|esop|espp|option)/i.test(n)) type = 'RSU';
+      else if (/pension/i.test(n)) type = 'Pension';
+      else if (sec === 'Deductions') type = /^(p\.?a\.?y\.?e\.?|n\.?i\.?|tax|national insurance)/i.test(n) ? 'Tax' : 'Deductions';
+      const key = `${sec}::${n.replace(/[^a-z0-9]+/g, ' ').trim()}`;
+      items.push({ key, section: sec, name: r.name, type, amount: r.amount });
+    });
+  });
+
+  let yyyy = '2025', mm = '05';
+  const dmy = rawText.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+  const mName = rawText.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s*,?\s*(20\d{2})\b/i);
+  const fnM = fileName.match(/(20\d{2})[-_]?(\d{2})/);
+  if (dmy) { mm = dmy[2].padStart(2, '0'); yyyy = dmy[3]; }
+  else if (mName) { mm = MONTH_MAP[mName[1].toLowerCase()]; yyyy = mName[2]; }
+  else if (fnM) { yyyy = fnM[1]; mm = fnM[2]; }
+
+  const yNum = parseInt(yyyy, 10), mNum = parseInt(mm, 10);
+  const taxYear = mNum >= 4 ? `${yNum}/${String(yNum + 1).slice(2)}` : `${yNum - 1}/${String(yNum).slice(2)}`;
+  const tpObj = TAX_PERIOD_MONTHS.find(t => t.m === mm);
+  return { periodKey: `${yyyy}-${mm}`, label: `${yyyy}-${mm}`, taxYear, taxPeriod: tpObj ? tpObj.p : null, items, targets };
+}
+
+// ============================================================================
+// 4. HARDENED MORGAN STANLEY / E*TRADE / SHAREWORKS PARSER (PASS-GATED + SANITY QUARANTINE)
+// ============================================================================
+function inferStatementContext(text) {
+  const periodMatches = [...text.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\s*(?:-|to|through|–|—)\s*(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/gi)];
+  if (periodMatches.length) {
+    const m = periodMatches[0];
+    return { startMonth: +m[1], startYear: +m[3], endMonth: +m[4], endYear: +m[6] };
+  }
+  const anyYear = text.match(/\b(202[1-9])\b/);
+  const y = anyYear ? parseInt(anyYear[1], 10) : 2025;
+  return { startMonth: 1, startYear: y, endMonth: 12, endYear: y };
+}
+
+function getUKTaxYearFromISO(iso) {
+  if (!iso || iso.length < 10) return '2025/26';
+  const [y, m, d] = iso.split('-').map(Number);
+  const start = (m < 4 || (m === 4 && d < 6)) ? y - 1 : y;
+  return `${start}/${String(start + 1).slice(-2)}`;
+}
+
+function lookupFxInfo(iso) {
+  if (!iso || iso.length < 7) return { rate: 1.30, source: 'fallback' };
+  const ym = iso.slice(0, 7);
+  if (state.fxRates && typeof state.fxRates[ym] === 'number' && state.fxRates[ym] > 0) {
+    return { rate: state.fxRates[ym], source: 'hmrc' };
+  }
+  return { rate: 1.30, source: 'fallback' };
+}
+
+function normalizeToISO(str, stmtCtx) {
+  if (!str) return '';
+  const s = str.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const slash = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
+  if (slash) {
+    const mm = slash[1].padStart(2, '0'), dd = slash[2].padStart(2, '0');
+    let yy = slash[3];
+    if (yy.length === 2) yy = (parseInt(yy, 10) < 70 ? '20' : '19') + yy;
+    if (+mm >= 1 && +mm <= 12 && +dd >= 1 && +dd <= 31) return `${yy}-${mm}-${dd}`;
+  }
+  const dMonY = s.match(/^(\d{1,2})[\s\-]([A-Za-z]{3,9})[\s\-](\d{2,4})$/);
+  if (dMonY && MONTH_MAP[dMonY[2].toLowerCase()]) {
+    const yy = dMonY[3].length === 2 ? '20' + dMonY[3] : dMonY[3];
+    return `${yy}-${MONTH_MAP[dMonY[2].toLowerCase()]}-${dMonY[1].padStart(2, '0')}`;
+  }
+  const monDY = s.match(/^([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(\d{4})$/);
+  if (monDY && MONTH_MAP[monDY[1].toLowerCase()]) {
+    return `${monDY[3]}-${MONTH_MAP[monDY[1].toLowerCase()]}-${monDY[2].padStart(2, '0')}`;
+  }
+  const md = s.match(/^(\d{1,2})\/(\d{1,2})$/);
+  if (md && stmtCtx && +md[1] >= 1 && +md[1] <= 12) {
+    const mmNum = +md[1];
+    const yr = (stmtCtx.startYear !== stmtCtx.endYear && mmNum >= stmtCtx.startMonth) ? stmtCtx.startYear : stmtCtx.endYear;
+    return `${yr}-${String(mmNum).padStart(2, '0')}-${md[2].padStart(2, '0')}`;
+  }
+  return '';
+}
+
+function parseMsNum(s) {
+  if (!s) return NaN;
+  let t = String(s).trim(), neg = false;
+  if (t.startsWith('(') && t.endsWith(')')) { neg = true; t = t.slice(1, -1); }
+  if (t.startsWith('-') || t.endsWith('-')) { neg = true; t = t.replace(/^-|-$/g, ''); }
+  const v = parseFloat(t.replace(/[$,\s]/g, ''));
+  return isNaN(v) ? NaN : (neg ? -v : v);
+}
+
+function detectDocTicker(text) {
+  const symM = text.match(/\b(?:Symbol|Ticker)\s*[:|]?\s*([A-Z]{2,5})\b/i);
+  if (symM && !['USD', 'TAX', 'NET', 'QTY', 'RSU'].includes(symM[1].toUpperCase())) return symM[1].toUpperCase();
+  const u = text.toUpperCase();
+  for (const [k, v] of Object.entries(KNOWN_ISSUERS)) if (u.includes(k)) return v;
+  return 'ADSK';
+}
+
+function findCellNear(hdr, row, dist = 75) {
+  if (!hdr || !row) return null;
+  let best = null, minD = Infinity;
+  for (const c of row) {
+    const ov = Math.min(hdr.xEnd, c.xEnd) - Math.max(hdr.xStart, c.xStart);
+    const d = ov > 0 ? 0 : Math.abs(hdr.xCenter - c.xCenter);
+    if (d <= dist && d < minD) { minD = d; best = c.text; }
+  }
+  return best;
+}
+
+const STATEMENT_EXCLUDE_RE = /\b(SELL\s+TO\s+COVER|SOLD\s+TO\s+COVER|SHARES\s+WITHHELD|TAX\s+WITHHOLDING\s+SHARES|WITHHELD\s+FOR\s+TAX|ACCOUNT\s+NUMBER|CUSIP|ORDER\s*#|ORDER\s+ID|CONFIRMATION\s*#|GRANT\s+NUMBER|GRANT\s+ID|REFERENCE\s*#|TOTAL|SUBTOTAL|BEGINNING\s+BALANCE|ENDING\s+BALANCE|OPENING\s+BALANCE|CLOSING\s+BALANCE|UNREALIZED|COST\s+BASIS|MARKET\s+VALUE|PORTFOLIO|HOLDINGS|SUMMARY|YEAR\s+TO\s+DATE|YTD|MONEY\s+MARKET|SWEEP|CASH\s+BALANCE)\b/i;
+
+function applySanityQuarantine(tx, consistencyFailed = false) {
+  const reasons = [];
+  if (consistencyFailed) reasons.push('unverified qty*price != amount');
+  if (tx.grossUsd > 500000) reasons.push(`gross $${tx.grossUsd.toLocaleString()} > $500k`);
+  if (tx.qty > 50000) reasons.push(`qty ${tx.qty} > 50,000`);
+  if (tx.fmvUsd > 10000) reasons.push(`price $${tx.fmvUsd} > $10,000`);
+  if (reasons.length) {
+    tx.include = false;
+    tx.quarantined = true;
+    tx.quarantineReason = `Quarantined (${reasons.join('; ')}) — inspect source line before including.`;
+    tx.extractionMethod = 'Quarantined';
+  } else {
+    tx.quarantined = false;
+    tx.quarantineReason = '';
+  }
+  return tx;
+}
+
+function stripNonFinancialTokens(str) {
+  return str
+    .replace(/\b\d{4}-\d{2}-\d{2}\b/g, ' ')
+    .replace(/\b\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?\b/g, ' ')
+    .replace(/\b\d+(?:\.\d+)?%/g, ' ')
+    .replace(/#\s*[A-Z0-9\-]+/gi, ' ')
+    .replace(/\b(?=[A-Z0-9]{8,10}\b)(?=.*\d)(?=.*[A-Z])[A-Z0-9]+\b/g, ' ')
+    .replace(/(?<![\$\.\d])\b\d{6,}\b(?![\.\d])/g, ' ');
+}
+
+function findVerifiedTradeTriple(nums) {
+  for (let i = 0; i < nums.length; i++) {
+    for (let j = i + 1; j < nums.length; j++) {
+      for (let k = j + 1; k < nums.length; k++) {
+        const perms = [
+          [nums[i], nums[j], nums[k]],
+          [nums[i], nums[k], nums[j]],
+          [nums[j], nums[k], nums[i]]
+        ];
+        for (const [qty, price, amount] of perms) {
+          if (qty <= 0 || price <= 0 || amount <= 0) continue;
+          const prod = qty * price;
+          const relErr = Math.abs(prod - amount) / Math.max(amount, 1);
+          if (relErr <= 0.05) {
+            const diff = Math.abs(amount - prod);
+            return { qty, price, amount, fees: diff <= 250 ? +diff.toFixed(2) : 0 };
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+// ============================================================================
+// DEDICATED MULTI-PAGE E*TRADE / MORGAN STANLEY TRADE CONFIRMATION PARSER
+// Handles stacked 2-line headers, multi-trade pages, Terms & Conditions pages,
+// DETACH HERE deposit slips, reversed Trade/Settlement dates, and blank qty=1.
+// ============================================================================
+const CONFIRM_TICKER_STOP = new Set([
+  'TRADE', 'SETL', 'DATE', 'MKT', 'CPT', 'CUSIP', 'BUY', 'SELL', 'SOLD', 'BOUGHT',
+  'ACCT', 'TYPE', 'STOCK', 'PLAN', 'CASH', 'INC', 'LLC', 'USD', 'FEE', 'NET',
+  'PAGE', 'OF', 'FROM', 'THE', 'AND', 'FOR', 'BOX', 'PO', 'NJ', 'UK', 'SW'
+]);
+
+function splitRawTextIntoPages(rawText) {
+  const parts = String(rawText || '').split(/--- PAGE (\d+) ---/);
+  if (parts.length <= 1) return [{ pageNum: 1, text: String(rawText || '') }];
+  const pages = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    pages.push({ pageNum: parseInt(parts[i], 10) || ((i + 1) / 2), text: parts[i + 1] || '' });
+  }
+  return pages;
+}
+
+function parseEtradeBatchConfirmations(docId, fileName, route, rawText, stmtCtx, defaultTicker) {
+  const pages = splitRawTextIntoPages(rawText);
+  const results = [];
+
+  for (const { pageNum, text } of pages) {
+    // Skip Terms and Conditions / Payment for Order Flow boilerplate pages
+    const isBoilerplate = /Terms\s+and\s+Conditions|Payment\s+for\s+Order\s+Flow/i.test(text);
+    const hasTradeAnchors = /\bPRINCIPAL\b/i.test(text) && /\bNET\s*AMOUNT\b/i.test(text);
+    if (isBoilerplate && !hasTradeAnchors) continue;
+    if (!/\bPRINCIPAL\b/i.test(text) && !/\bNET\s*AMOUNT\b/i.test(text)) continue;
+
+    // Slice BEFORE "DETACH HERE" or "Use This Deposit Slip" to eliminate deposit slip numbers
+    let faceText = text;
+    const detachIdx = faceText.search(/DETACH\s+HERE|Use\s+This\s+Deposit\s+Slip/i);
+    if (detachIdx !== -1) faceText = faceText.slice(0, detachIdx);
+
+    // Split into individual trade blocks ending at NET AMOUNT $X,XXX.XX
+    const blocks = [];
+    const netRe = /NET\s*AMOUNT[\s|:$]*([\d,]+\.\d{2})/gi;
+    let lastEnd = 0;
+    let nm;
+    while ((nm = netRe.exec(faceText)) !== null) {
+      const endIdx = nm.index + nm[0].length;
+      blocks.push({ text: faceText.slice(lastEnd, endIdx), netAmount: parseMsNum(nm[1]) });
+      lastEnd = endIdx;
+    }
+
+    // Fallback if NET AMOUNT is absent: split on PRINCIPAL blocks
+    if (!blocks.length && /\bPRINCIPAL\b/i.test(faceText)) {
+      blocks.push({ text: faceText, netAmount: NaN });
+    }
+
+    blocks.forEach((blk, bIdx) => {
+      let body = blk.text;
+      // On the first block of a page, strip header boilerplate up through ACCT TYPE / TYPE header
+      if (bIdx === 0) {
+        const hdrEnd = body.search(/\bACCT[\s|]*TYPE\b/i);
+        if (hdrEnd !== -1) {
+          body = body.slice(hdrEnd + body.slice(hdrEnd).match(/\bACCT[\s|]*TYPE\b/i)[0].length);
+        } else {
+          const typeHdr = body.search(/\bPRICE[\s|]+(?:ACCT[\s|]+)?TYPE\b/i);
+          if (typeHdr !== -1) {
+            body = body.slice(typeHdr + body.slice(typeHdr).match(/\bPRICE[\s|]+(?:ACCT[\s|]+)?TYPE\b/i)[0].length);
+          }
+        }
+      }
+
+      // 1. Extract all dates and take the EARLIEST date as Trade Date (Settlement is T+1/T+2 later)
+      const dateTokens = [...body.matchAll(/\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/g)]
+        .map(m => normalizeToISO(m[1], stmtCtx))
+        .filter(Boolean)
+        .sort();
+      const iso = dateTokens[0] || '';
+      if (!iso) return;
+
+      // 2. Extract Side (BUY or SELL) ignoring "BUY/SELL" header
+      const sideM = body.match(/(?<![\/A-Z])(SELL|SOLD|BUY|BOUGHT)(?![\/A-Z])/i);
+      if (!sideM) return;
+      const side = /^B/i.test(sideM[1]) ? 'BUY' : 'SELL';
+
+      // 3. Extract Principal, Net Amount, Commission, Fee
+      const prinM = body.match(/PRINCIPAL[\s|:$]*([\d,]+\.\d{2})/i);
+      const principal = prinM ? parseMsNum(prinM[1]) : NaN;
+      const netAmount = !isNaN(blk.netAmount) ? blk.netAmount : NaN;
+
+      const commM = body.match(/COMMISSION[\s|:$]*([\d,]+\.\d{2})/i);
+      const feeM = body.match(/\bFEE[\s|:$]*([\d,]+\.\d{2})/i);
+      const commission = commM ? parseMsNum(commM[1]) : 0;
+      const fee = feeM ? parseMsNum(feeM[1]) : 0;
+      const summedFees = +((isNaN(commission) ? 0 : commission) + (isNaN(fee) ? 0 : fee)).toFixed(2);
+
+      let finalFees = summedFees;
+      if (!isNaN(principal) && !isNaN(netAmount)) {
+        const derivedFees = +(Math.abs(principal - netAmount)).toFixed(2);
+        if (Math.abs(summedFees - derivedFees) <= 0.03) {
+          finalFees = summedFees;
+        } else if (derivedFees >= 0 && derivedFees < 500) {
+          finalFees = derivedFees;
+        }
+      }
+
+      // 4. Extract Execution Price BEFORE PRINCIPAL
+      const prinPos = prinM ? prinM.index : body.length;
+      const beforePrin = body.slice(0, prinPos);
+      const priceMatches = [...beforePrin.matchAll(/\$\s*([\d,]+\.\d{2,4})/g)];
+      const priceMatch = priceMatches.length ? priceMatches[priceMatches.length - 1] : null;
+      let price = priceMatch ? parseMsNum(priceMatch[1]) : NaN;
+
+      // 5. Extract Ticker near BUY/SELL
+      let ticker = defaultTicker;
+      const windowStart = Math.max(0, sideM.index - 45);
+      const windowEnd = Math.min(body.length, sideM.index + 45);
+      const nearSide = body.slice(windowStart, windowEnd);
+      const tkTokens = nearSide.match(/\b[A-Z]{1,5}\b/g) || [];
+      const foundTk = tkTokens.find(t => !CONFIRM_TICKER_STOP.has(t));
+      if (foundTk) ticker = foundTk;
+
+      // 6. Extract Quantity between BUY/SELL and $PRICE; mathematically recover from principal/price if missing or >2% off
+      let qty = NaN;
+      if (priceMatch && priceMatch.index > sideM.index) {
+        const between = beforePrin.slice(sideM.index + sideM[0].length, priceMatch.index);
+        const qtyM = between.match(/\b([\d,]+(?:\.\d{1,4})?)\b/);
+        if (qtyM) qty = parseMsNum(qtyM[1]);
+      }
+
+      if (!isNaN(principal) && !isNaN(price) && price > 0) {
+        const expected = !isNaN(qty) && qty > 0 ? qty * price : 0;
+        if (isNaN(qty) || qty <= 0 || Math.abs(expected - principal) / Math.max(principal, 1) > 0.02) {
+          let recovered = principal / price;
+          if (Math.abs(recovered - Math.round(recovered)) <= 0.005) {
+            recovered = Math.round(recovered);
+          } else {
+            recovered = +recovered.toFixed(4);
+          }
+          qty = recovered;
+        }
+      }
+
+      if (isNaN(qty) || qty <= 0) return;
+      if (isNaN(price) || price <= 0) {
+        price = !isNaN(principal) && principal > 0 ? +(principal / qty).toFixed(4) : 0;
+      }
+      const grossUsd = !isNaN(principal) && principal > 0 ? +principal.toFixed(2) : +(qty * price).toFixed(2);
+      const netUsd = !isNaN(netAmount) && netAmount > 0 ? +netAmount.toFixed(2) : +(side === 'SELL' ? grossUsd - finalFees : grossUsd + finalFees).toFixed(2);
+      const fx = lookupFxInfo(iso);
+      const cleanSummary = body.replace(/\s+/g, ' ').trim().slice(0, 260);
+
+      results.push(applySanityQuarantine({
+        id: crypto.randomUUID(),
+        docId,
+        include: route.include !== false,
+        date: iso,
+        taxYear: getUKTaxYearFromISO(iso),
+        type: side,
+        ticker,
+        qty,
+        vestedQty: 0,
+        fmvUsd: price,
+        purchasePriceUsd: 0,
+        grossUsd,
+        feesUsd: finalFees,
+        netUsd,
+        fxRate: fx.rate,
+        fxSource: fx.source,
+        sourceFile: fileName,
+        pageNum,
+        extractionMethod: `E*TRADE Confirm (p.${pageNum})`,
+        matchedLine: cleanSummary
+      }));
+    });
+  }
+
+  return results;
+}
+
+function parseMorganStanleyPdf(docId, fileName, route, rawText, structuredPages, existingTxs) {
+  if (route.category === 'MS_INVALID' || route.category === 'MS_RECONCILE') return { rows: [], deduped: 0 };
+  const pages = structuredPages && structuredPages.length ? structuredPages : buildPseudoGrid(rawText);
+  const stmtCtx = inferStatementContext(rawText);
+  const ticker = detectDocTicker(rawText);
+  const cands = [];
+  const allowRelease = route.category === 'MS_RELEASE' || route.category === 'MS_STATEMENT';
+
+  // PASS 2 (Dedicated Multi-Page E*TRADE Batch Trade Confirmation Parser)
+  if (route.category === 'MS_TRADE') {
+    const batchRows = parseEtradeBatchConfirmations(docId, fileName, route, rawText, stmtCtx, ticker);
+    cands.push(...batchRows);
+  }
+
+  const allowTrade2D = (route.category === 'MS_TRADE' && !cands.length) || route.category === 'MS_STATEMENT';
+
+  // PASS A: 2D Spatial Columnar Tables
+  for (const pageRows of pages) {
+    for (let r = 0; r < pageRows.length; r++) {
+      const row = pageRows[r];
+      if (allowRelease) {
+        const relHdr = row.find(c => /\b(?:Release|Vest|Vesting)\s*Date\b/i.test(c.text));
+        const netHdr = row.find(c => /\b(?:Net\s*Shares|Shares\s*Issued|Shares\s*Deposited|Shares\s*Delivered)\b/i.test(c.text));
+        const vestHdr = row.find(c => /\b(?:Shares\s*Vested|Vested\s*Shares|Shares\s*Released)\b/i.test(c.text));
+        if (relHdr && (netHdr || vestHdr)) {
+          const wthHdr = row.find(c => /\b(?:Shares\s*Withheld|Tax\s*Withholding|Sold\s*to\s*Cover)\b/i.test(c.text));
+          const prcHdr = row.find(c => /\b(?:Release|Vest|Market|FMV)\s*(?:Price|Value)\b/i.test(c.text));
+          for (let off = 1; off <= 6 && r + off < pageRows.length; off++) {
+            const dRow = pageRows[r + off];
+            const dLine = dRow.map(c => c.text).join(' | ');
+            if (/\b(?:Total|Subtotal|Tax\s*Summary)\b/i.test(dLine)) break;
+            const iso = normalizeToISO(findCellNear(relHdr, dRow), stmtCtx);
+            if (!iso) continue;
+            let netQty = parseMsNum(findCellNear(netHdr, dRow));
+            const vQty = parseMsNum(findCellNear(vestHdr, dRow));
+            const wQty = parseMsNum(findCellNear(wthHdr, dRow));
+            if ((isNaN(netQty) || netQty <= 0) && !isNaN(vQty) && vQty > 0) netQty = !isNaN(wQty) ? +(vQty - wQty).toFixed(4) : vQty;
+            let fmv = parseMsNum(findCellNear(prcHdr, dRow));
+            if (isNaN(fmv) || fmv <= 0) {
+              const dc = dRow.find(c => /^\$[\d,]+\.\d{2,4}$/.test(c.text.trim()));
+              if (dc) fmv = parseMsNum(dc.text);
+            }
+            if (!isNaN(netQty) && netQty > 0) {
+              const fx = lookupFxInfo(iso);
+              cands.push(applySanityQuarantine({
+                id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+                type: 'RSU_VEST', ticker, qty: netQty, vestedQty: !isNaN(vQty) ? vQty : netQty,
+                fmvUsd: fmv || 0, purchasePriceUsd: 0, grossUsd: +(netQty * (fmv || 0)).toFixed(2),
+                feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+                extractionMethod: '2D Table', matchedLine: dLine
+              }));
+            }
+          }
+        }
+      }
+
+      if (allowTrade2D) {
+        const trHdr = row.find(c => /\bTrade\s*Date\b/i.test(c.text));
+        const qtyHdr = row.find(c => /\b(?:Quantity|Shares)\b/i.test(c.text));
+        const prcHdr = row.find(c => /\b(?:Execution\s*)?Price\b/i.test(c.text));
+        if (trHdr && (qtyHdr || prcHdr)) {
+          const actHdr = row.find(c => /\b(?:Action|Buy\/Sell|Transaction|Side)\b/i.test(c.text));
+          const prinHdr = row.find(c => /\b(?:Principal|Gross\s*Amount|Net\s*Amount)\b/i.test(c.text));
+          const feeHdr = row.find(c => /\b(?:Commission|Fee|Fees)\b/i.test(c.text));
+          for (let off = 1; off <= 4 && r + off < pageRows.length; off++) {
+            const dRow = pageRows[r + off];
+            const dLine = dRow.map(c => c.text).join(' | ');
+            if (STATEMENT_EXCLUDE_RE.test(dLine)) continue;
+            const iso = normalizeToISO(findCellNear(trHdr, dRow), stmtCtx);
+            if (!iso) continue;
+            const actStr = findCellNear(actHdr, dRow) || dLine;
+            const sideM = actStr.match(/\b(BOUGHT|SOLD|BUY|SELL)\b/i);
+            const qty = Math.abs(parseMsNum(findCellNear(qtyHdr, dRow)));
+            const prc = Math.abs(parseMsNum(findCellNear(prcHdr, dRow)));
+            const prin = Math.abs(parseMsNum(findCellNear(prinHdr, dRow)));
+            const fee = Math.abs(parseMsNum(findCellNear(feeHdr, dRow))) || 0;
+            if (sideM && !isNaN(qty) && qty > 0) {
+              const side = /^B/i.test(sideM[1]) ? 'BUY' : 'SELL';
+              const validPrc = !isNaN(prc) && prc > 0 ? prc : (!isNaN(prin) && prin > 0 ? +(prin / qty).toFixed(4) : 0);
+              const gross = !isNaN(prin) && prin > 0 ? prin : +(qty * validPrc).toFixed(2);
+              const fx = lookupFxInfo(iso);
+              cands.push(applySanityQuarantine({
+                id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+                type: side, ticker, qty, vestedQty: 0, fmvUsd: validPrc, purchasePriceUsd: 0,
+                grossUsd: +gross.toFixed(2), feesUsd: +fee.toFixed(2), fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+                extractionMethod: '2D Table', matchedLine: dLine
+              }));
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // PASS B: Key-Value Vertical Blocks (only if 2D found 0 rows)
+  if (!cands.length && route.category === 'MS_RELEASE') {
+    if (/(ESPP|EMPLOYEE\s+STOCK\s+PURCHASE)/i.test(rawText)) {
+      const dtM = rawText.match(/Purchase\s*Date\s*[:|]?\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/i);
+      const qtyM = rawText.match(/(?:Shares\s*Purchased|Quantity)\s*[:|]?\s*([\d,]+(?:\.\d+)?)/i);
+      const buyM = rawText.match(/Purchase\s*Price\s*[:|]?\s*\$?([\d,]+\.\d{2,4})/i);
+      const fmvM = rawText.match(/(?:Fair\s*Market\s*Value|FMV|Market\s*Price)\s*[:|]?\s*\$?([\d,]+\.\d{2,4})/i);
+      const iso = dtM ? normalizeToISO(dtM[1], stmtCtx) : '';
+      const qty = qtyM ? parseMsNum(qtyM[1]) : NaN;
+      if (iso && !isNaN(qty) && qty > 0) {
+        const fmv = fmvM ? parseMsNum(fmvM[1]) : (buyM ? parseMsNum(buyM[1]) : 0);
+        const buyP = buyM ? parseMsNum(buyM[1]) : fmv;
+        const fx = lookupFxInfo(iso);
+        cands.push(applySanityQuarantine({
+          id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+          type: 'ESPP_BUY', ticker, qty, vestedQty: qty, fmvUsd: fmv, purchasePriceUsd: buyP,
+          grossUsd: +(qty * fmv).toFixed(2), feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+          extractionMethod: 'Key-Value', matchedLine: `ESPP Purchase ${iso}: ${qty} @ FMV $${fmv} (Buy $${buyP})`
+        }));
+      }
+    } else if (/(OPTION\s+EXERCISE|STOCK\s+OPTION)/i.test(rawText)) {
+      const dtM = rawText.match(/Exercise\s*Date\s*[:|]?\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/i);
+      const qtyM = rawText.match(/(?:Shares\s*Exercised|Quantity)\s*[:|]?\s*([\d,]+(?:\.\d+)?)/i);
+      const strikeM = rawText.match(/(?:Exercise|Grant|Strike)\s*Price\s*[:|]?\s*\$?([\d,]+\.\d{2,4})/i);
+      const fmvM = rawText.match(/(?:Fair\s*Market\s*Value|FMV|Market\s*Price)\s*[:|]?\s*\$?([\d,]+\.\d{2,4})/i);
+      const iso = dtM ? normalizeToISO(dtM[1], stmtCtx) : '';
+      const qty = qtyM ? parseMsNum(qtyM[1]) : NaN;
+      if (iso && !isNaN(qty) && qty > 0) {
+        const fmv = fmvM ? parseMsNum(fmvM[1]) : 0;
+        const strike = strikeM ? parseMsNum(strikeM[1]) : 0;
+        const fx = lookupFxInfo(iso);
+        cands.push(applySanityQuarantine({
+          id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+          type: 'OPTION_EXERCISE', ticker, qty, vestedQty: qty, fmvUsd: fmv, purchasePriceUsd: strike,
+          grossUsd: +(qty * fmv).toFixed(2), feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+          extractionMethod: 'Key-Value', matchedLine: `Option Exercise ${iso}: ${qty} @ FMV $${fmv} (Strike $${strike})`
+        }));
+      }
+    } else {
+      const relDateM = rawText.match(/(?:Release|Vest|Vesting)\s*Date\s*[:|]?\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/i);
+      const netQtyM = rawText.match(/(?:Net\s*Shares(?:\s*Issued|\s*Deposited|\s*Delivered)?|Shares\s*Issued|Shares\s*Deposited)\s*[:|]?\s*([\d,]+(?:\.\d+)?)/i)
+        || rawText.match(/(?:Shares\s*Vested|Shares\s*Released)\s*[:|]?\s*([\d,]+(?:\.\d+)?)/i);
+      const priceM = rawText.match(/(?:Release|Vest|Market|FMV)\s*(?:Price|Value)\s*[:|]?\s*\$?([\d,]+\.\d{2,4})/i);
+      const iso = relDateM ? normalizeToISO(relDateM[1], stmtCtx) : '';
+      const qty = netQtyM ? parseMsNum(netQtyM[1]) : NaN;
+      const fmv = priceM ? parseMsNum(priceM[1]) : 0;
+      if (iso && !isNaN(qty) && qty > 0) {
+        const fx = lookupFxInfo(iso);
+        cands.push(applySanityQuarantine({
+          id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+          type: 'RSU_VEST', ticker, qty, vestedQty: qty, fmvUsd: fmv, purchasePriceUsd: 0,
+          grossUsd: +(qty * fmv).toFixed(2), feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+          extractionMethod: 'Key-Value', matchedLine: `RSU Release ${iso}: ${qty} @ $${fmv}`
+        }));
+      }
+    }
+  }
+
+  if (!cands.length && route.category === 'MS_TRADE') {
+    const trDateM = rawText.match(/Trade\s*Date\s*[:|]?\s*(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2}|[A-Za-z]{3,9}\s+\d{1,2},?\s+\d{4})/i);
+    const actM = rawText.match(/(?:YOU\s+|Action\s*[:|]?\s*)(BOUGHT|SOLD|BUY|SELL)\b/i);
+    const qtyM = rawText.match(/(?:Quantity|Shares)\s*[:|]?\s*([\d,]+(?:\.\d+)?)/i);
+    const priceM = rawText.match(/(?:Execution\s*)?Price\s*[:|]?\s*\$?([\d,]+\.\d{2,4})/i);
+    const prinM = rawText.match(/(?:Principal|Gross\s*Amount)\s*[:|]?\s*\$?([\d,]+\.\d{2})/i);
+    const iso = trDateM ? normalizeToISO(trDateM[1], stmtCtx) : '';
+    const qty = qtyM ? parseMsNum(qtyM[1]) : NaN;
+    const prc = priceM ? parseMsNum(priceM[1]) : 0;
+    const prin = prinM ? parseMsNum(prinM[1]) : NaN;
+    if (iso && actM && !isNaN(qty) && qty > 0) {
+      const side = /^B/i.test(actM[1]) ? 'BUY' : 'SELL';
+      const gross = !isNaN(prin) && prin > 0 ? prin : +(qty * prc).toFixed(2);
+      const fx = lookupFxInfo(iso);
+      cands.push(applySanityQuarantine({
+        id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+        type: side, ticker, qty, vestedQty: 0, fmvUsd: prc, purchasePriceUsd: 0,
+        grossUsd: +gross.toFixed(2), feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+        extractionMethod: 'Key-Value', matchedLine: `Trade ${side} ${iso}: ${qty} @ $${prc}`
+      }));
+    }
+  }
+
+  // PASS C: Strictly Hardened Statement Activity Scanner (ONLY for MS_STATEMENT)
+  if (route.category === 'MS_STATEMENT') {
+    const flatLines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const leadDate = /^(\d{1,2}[\/\-]\d{1,2}(?:[\/\-]\d{2,4})?|\d{4}-\d{2}-\d{2}|\d{1,2}[\s\-][A-Za-z]{3,9}[\s\-]\d{2,4})/;
+    const merged = [];
+    for (const l of flatLines) {
+      if (leadDate.test(l)) merged.push(l);
+      else if (merged.length && !/^--- PAGE/i.test(l) && !STATEMENT_EXCLUDE_RE.test(l) && merged[merged.length - 1].length < 240) {
+        merged[merged.length - 1] += ' | ' + l;
+      }
+    }
+
+    for (const line of merged) {
+      if (STATEMENT_EXCLUDE_RE.test(line)) continue;
+      const dm = line.match(leadDate);
+      if (!dm) continue;
+      const iso = normalizeToISO(dm[1], stmtCtx);
+      if (!iso) continue;
+      const rest = line.slice(dm[0].length).replace(/\|/g, ' ');
+      const cleaned = stripNonFinancialTokens(rest);
+      const decs = [...cleaned.matchAll(/\(?\-?\$?[\d,]+\.\d{2,4}\-?\)?/g)].map(m => parseMsNum(m[0])).filter(n => !isNaN(n));
+      const fx = lookupFxInfo(iso);
+
+      if (/\b(WITHHOLDING|NRA\s*TAX|FOREIGN\s*TAX|TAX\s*WITHHELD)\b/i.test(rest) && decs.length) {
+        const tax = Math.abs(decs[decs.length - 1]);
+        const matchDiv = cands.find(c => c.type === 'DIVIDEND' && c.date === iso && c.feesUsd === 0);
+        if (matchDiv) matchDiv.feesUsd = +tax.toFixed(2);
+        else cands.push(applySanityQuarantine({
+          id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+          type: 'WITHHOLDING_TAX', ticker, qty: 0, vestedQty: 0, fmvUsd: 0, purchasePriceUsd: 0, grossUsd: 0,
+          feesUsd: +tax.toFixed(2), fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+          extractionMethod: 'Statement Verified', matchedLine: line
+        }));
+      } else if (/\b(DIVIDEND|QUALIFIED\s+DIV|CASH\s+DIV)\b/i.test(rest) && decs.length) {
+        const div = Math.abs(decs[decs.length - 1]);
+        cands.push(applySanityQuarantine({
+          id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+          type: 'DIVIDEND', ticker, qty: 0, vestedQty: 0, fmvUsd: 0, purchasePriceUsd: 0, grossUsd: +div.toFixed(2),
+          feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+          extractionMethod: 'Statement Verified', matchedLine: line
+        }));
+      } else if (/\b(BOUGHT|SOLD|BUY|SELL)\b/i.test(rest)) {
+        const sm = rest.match(/\b(BOUGHT|SOLD|BUY|SELL)\b/i);
+        const side = /^B/i.test(sm[1]) ? 'BUY' : 'SELL';
+        const afterClean = stripNonFinancialTokens(rest.slice(sm.index + sm[0].length));
+        const nums = [...afterClean.matchAll(/\(?\-?\$?[\d,]+(?:\.\d+)?\-?\)?/g)]
+          .map(m => Math.abs(parseMsNum(m[0])))
+          .filter(n => !isNaN(n) && n > 0);
+        const verified = findVerifiedTradeTriple(nums);
+        if (verified) {
+          cands.push(applySanityQuarantine({
+            id: crypto.randomUUID(), docId, include: route.include !== false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+            type: side, ticker, qty: verified.qty, vestedQty: 0, fmvUsd: verified.price, purchasePriceUsd: 0,
+            grossUsd: +verified.amount.toFixed(2), feesUsd: verified.fees, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+            extractionMethod: 'Statement Verified', matchedLine: line
+          }));
+        } else if (nums.length >= 2) {
+          cands.push(applySanityQuarantine({
+            id: crypto.randomUUID(), docId, include: false, date: iso, taxYear: getUKTaxYearFromISO(iso),
+            type: side, ticker, qty: nums[0], vestedQty: 0, fmvUsd: nums[1], purchasePriceUsd: 0,
+            grossUsd: +(nums[0] * nums[1]).toFixed(2), feesUsd: 0, fxRate: fx.rate, fxSource: fx.source, sourceFile: fileName,
+            extractionMethod: 'Quarantined', matchedLine: line
+          }, true));
+        }
+      }
+    }
+  }
+
+  const fp = t => `${t.date}|${t.type}|${t.ticker}|${Number(t.qty || 0).toFixed(4)}|${Number(t.fmvUsd || 0).toFixed(3)}|${Number(t.grossUsd || 0).toFixed(2)}|${Number(t.feesUsd || 0).toFixed(2)}`;
+  const seen = new Set(existingTxs.map(fp));
+  let deduped = 0;
+  const rows = cands.filter(c => {
+    const k = fp(c);
+    if (seen.has(k)) { deduped++; return false; }
+    seen.add(k);
+    return true;
+  });
+  return { rows, deduped };
+}
+
+// ============================================================================
+// 5. BULK UPLOAD ORCHESTRATOR
+// ============================================================================
+async function handleBulkFiles(fileList) {
+  const statusEl = document.getElementById('parseStatusText');
+  let added = 0, skippedDupes = 0;
+
+  for (const file of fileList) {
+    statusEl.textContent = `Parsing ${file.name}...`;
+    const buf = await file.arrayBuffer();
+    const hash = await sha256Buffer(buf);
+    if (state.docs.some(d => d.hash === hash)) { skippedDupes++; continue; }
+
+    const { rawText, pagesItems, structuredPages } = await extractPdfContent(buf);
+    const stitchedItems = stitchAllPagesItems(pagesItems);
+    const route = routeDocument(file.name, rawText);
+    const docId = crypto.randomUUID();
+
+    if (route.category === 'P60') {
+      const p60 = parseP60(stitchedItems, rawText, file.name);
+      state.p60s[p60.taxYear] = p60;
+      state.docs.push({ id: docId, hash, fileName: file.name, category: 'P60', subType: route.subType, period: p60.taxYear, validity: 'green', validLabel: 'VALID — P60', notes: `Pay: £${(p60.totalPay || 0).toFixed(2)}, Tax: £${(p60.totalTax || 0).toFixed(2)}`, rowCount: 1, rawText });
+    } else if (route.category === 'PAYSLIP') {
+      const ps = parsePayslip(stitchedItems, rawText, file.name);
+      state.payslips = state.payslips.filter(p => p.periodKey !== ps.periodKey);
+      state.payslips.push({ id: docId, fileName: file.name, ...ps });
+      state.payslips.sort((a, b) => a.periodKey.localeCompare(b.periodKey));
+      const pSum = ps.sectionSums?.Payments || 0;
+      const bSum = ps.sectionSums?.Benefits || 0;
+      const dSum = ps.sectionSums?.Deductions || 0;
+      const pBadge = ps.reconciled?.payOk === true ? '✓' : (ps.reconciled?.payOk === false ? '⚠' : '');
+      const dBadge = ps.reconciled?.dedOk === true ? '✓' : (ps.reconciled?.dedOk === false ? '⚠' : '');
+      const psNotes = `Pay: £${pSum.toFixed(2)} ${pBadge} (Tot £${(ps.targets.Payments || 0).toFixed(2)}) | Ben: £${bSum.toFixed(2)} | Ded: £${dSum.toFixed(2)} ${dBadge} (Tot £${(ps.targets.Deductions || 0).toFixed(2)})`;
+      state.docs.push({ id: docId, hash, fileName: file.name, category: 'PAYSLIP', subType: route.subType, period: `${ps.label} (${ps.taxYear} P${ps.taxPeriod || '?'})`, validity: (ps.reconciled?.payOk === false || ps.reconciled?.dedOk === false) ? 'amber' : 'green', validLabel: (ps.reconciled?.payOk === false || ps.reconciled?.dedOk === false) ? 'CHECK TOTALS' : 'VALID — PAYSLIP', notes: psNotes, rowCount: ps.items.length, rawText });
+    } else {
+      state.docs.push({ id: docId, hash, fileName: file.name, category: route.category, subType: route.subType, priority: route.priority, period: 'Brokerage', validity: route.validity, validLabel: route.validLabel, notes: route.category === 'MS_INVALID' ? 'Excluded (US FIFO/Wash-Sale rules violate UK TCGA 1992)' : 'Parsed for SA106/SA108', rowCount: 0, rawText, structuredPages, route });
+    }
+    added++;
+  }
+
+  if (added > 0) {
+    rebuildMsLedger();
+    saveState();
+    renderAll();
+    const msg = `Loaded ${added} PDF(s)${skippedDupes ? ` (${skippedDupes} duplicate skipped)` : ''}.`;
+    statusEl.textContent = msg;
+    showToast(msg);
+  } else if (skippedDupes > 0) {
+    showToast(`Skipped ${skippedDupes} duplicate PDF(s) already in workspace.`);
+  }
+}
+
+function rebuildMsLedger() {
+  const manualRows = state.msTxs.filter(t => t.docId === 'manual');
+  const msDocs = state.docs.filter(d => d.category.startsWith('MS_')).sort((a, b) => (b.priority || 1) - (a.priority || 1));
+  const next = [...manualRows];
+  for (const d of msDocs) {
+    const { rows, deduped } = parseMorganStanleyPdf(d.id, d.fileName, d.route || { category: d.category }, d.rawText || '', d.structuredPages || null, next);
+    d.rowCount = rows.length;
+    if (rows.length) d.period = [...new Set(rows.map(r => r.taxYear))].sort().join(', ');
+    if (d.category === 'MS_INVALID') {
+      d.notes = 'Excluded (US FIFO/Wash-Sale rules violate UK TCGA 1992)';
+    } else if (d.category === 'MS_RECONCILE') {
+      d.notes = 'Excluded (Form 1042-S covers US calendar year; audit reference only)';
+    } else {
+      d.notes = `Extracted ${rows.length} row(s)` + (deduped > 0 ? `, ${deduped} duplicate(s) skipped` : '');
+    }
+    next.push(...rows);
+  }
+  state.msTxs = next;
+}
+
+// ============================================================================
+// 6. TCGA 1992 SHARE POOLING & MULTI-YEAR UK TAX ENGINE
+// ============================================================================
+function daysBetween(d1, d2) {
+  const t1 = Date.UTC(...d1.split('-').map((v, i) => i === 1 ? v - 1 : +v));
+  const t2 = Date.UTC(...d2.split('-').map((v, i) => i === 1 ? v - 1 : +v));
+  return Math.round((t2 - t1) / 86400000);
+}
+
+function runTcga1992Matching(activeTxs, targetYear) {
+  const acqTypes = new Set(['S104_OPENING', 'RSU_VEST', 'ESPP_BUY', 'OPTION_EXERCISE', 'BUY']);
+  const byTicker = {};
+
+  for (const t of activeTxs) {
+    if (!acqTypes.has(t.type) && t.type !== 'SELL') continue;
+    const tk = (t.ticker || 'ADSK').toUpperCase();
+    if (!byTicker[tk]) byTicker[tk] = [];
+    const fx = t.fxRate > 0 ? t.fxRate : 1.3;
+    const unitBasisUsd = t.fmvUsd > 0 ? t.fmvUsd : (t.qty > 0 ? t.grossUsd / t.qty : 0);
+    const totalUsdBasis = t.type === 'SELL' ? t.grossUsd : (t.grossUsd > 0 ? t.grossUsd : t.qty * unitBasisUsd);
+    byTicker[tk].push({
+      ...t,
+      remQty: t.qty,
+      costGbp: (totalUsdBasis + (t.type !== 'SELL' ? t.feesUsd : 0)) / fx,
+      procGbp: t.grossUsd / fx,
+      feeGbp: t.feesUsd / fx
+    });
+  }
+
+  const disposals = [];
+  const closingPools = {};
+
+  for (const [ticker, events] of Object.entries(byTicker)) {
+    events.sort((a, b) => a.date.localeCompare(b.date));
+    const acqs = events.filter(e => acqTypes.has(e.type));
+    const sells = events.filter(e => e.type === 'SELL');
+
+    // 1. Same-Day Rule (TCGA 1992 s.105)
+    for (const s of sells) {
+      for (const a of acqs) {
+        if (s.remQty <= 1e-8) break;
+        if (a.remQty <= 1e-8 || a.type === 'S104_OPENING') continue;
+        if (a.date === s.date) {
+          const m = Math.min(s.remQty, a.remQty);
+          const uc = a.qty > 0 ? a.costGbp / a.qty : 0;
+          s.matches = s.matches || [];
+          s.matches.push({ rule: 'Same-Day (s.105)', qty: m, cost: m * uc });
+          s.remQty -= m;
+          a.remQty -= m;
+        }
+      }
+    }
+
+    // 2. 30-Day Bed & Breakfast Rule (TCGA 1992 s.106A)
+    for (const s of sells) {
+      for (const a of acqs) {
+        if (s.remQty <= 1e-8) break;
+        if (a.remQty <= 1e-8 || a.type === 'S104_OPENING') continue;
+        const diff = daysBetween(s.date, a.date);
+        if (diff > 0 && diff <= 30) {
+          const m = Math.min(s.remQty, a.remQty);
+          const uc = a.qty > 0 ? a.costGbp / a.qty : 0;
+          s.matches = s.matches || [];
+          s.matches.push({ rule: `30-Day B&B (+${diff}d)`, qty: m, cost: m * uc });
+          s.remQty -= m;
+          a.remQty -= m;
+        }
+      }
+    }
+
+    // 3. Section 104 Holding Pool (TCGA 1992 s.104)
+    let poolQty = 0, poolCost = 0;
+    closingPools[ticker] = { qty: 0, costGbp: 0 };
+    const timeline = [...acqs.filter(a => a.remQty > 1e-8), ...sells].sort((a, b) => a.date !== b.date ? a.date.localeCompare(b.date) : (a.type === 'SELL' ? 1 : -1));
+    for (const ev of timeline) {
+      if (ev.type !== 'SELL') {
+        const uc = ev.qty > 0 ? ev.costGbp / ev.qty : 0;
+        poolCost += ev.remQty * uc;
+        poolQty += ev.remQty;
+        ev.remQty = 0;
+      } else {
+        let unmatchedQty = 0;
+        if (ev.remQty > 1e-8) {
+          const matchedFromPool = Math.min(ev.remQty, poolQty);
+          if (matchedFromPool > 1e-8) {
+            const avg = poolQty > 0 ? poolCost / poolQty : 0;
+            ev.matches = ev.matches || [];
+            ev.matches.push({ rule: 'Section 104 Pool', qty: matchedFromPool, cost: matchedFromPool * avg });
+            poolQty = Math.max(0, poolQty - matchedFromPool);
+            poolCost = Math.max(0, poolCost - matchedFromPool * avg);
+            ev.remQty -= matchedFromPool;
+          }
+          if (ev.remQty > 1e-6) {
+            unmatchedQty = ev.remQty;
+            ev.matches = ev.matches || [];
+            ev.matches.push({ rule: 'MISSING BASIS (£0 Cost)', qty: unmatchedQty, cost: 0 });
+            ev.remQty = 0;
+          }
+        }
+        if (ev.taxYear === targetYear) {
+          const cost = (ev.matches || []).reduce((acc, x) => acc + x.cost, 0);
+          const rule = (ev.matches || []).map(x => `${x.rule} (${x.qty.toFixed(2)})`).join(' + ') || 'Unmatched (Zero Cost)';
+          const unmatchedProceedsGbp = ev.qty > 0 ? (unmatchedQty / ev.qty) * ev.procGbp : 0;
+          disposals.push({
+            date: ev.date, ticker, qty: ev.qty, rule, procGbp: ev.procGbp, costGbp: cost, feeGbp: ev.feeGbp,
+            gainGbp: ev.procGbp - cost - ev.feeGbp, unmatchedQty, unmatchedProceedsGbp
+          });
+        }
+      }
+      if (ev.taxYear <= targetYear) closingPools[ticker] = { qty: poolQty, costGbp: poolCost };
+    }
+  }
+  const unmatchedCount = disposals.filter(d => d.unmatchedQty > 1e-6).length;
+  const unmatchedProceedsTotal = disposals.reduce((s, d) => s + (d.unmatchedProceedsGbp || 0), 0);
+  return { disposals, closingPools, unmatchedCount, unmatchedProceedsTotal };
+}
+
+function getPayslipCellVal(ps, item) {
+  const ovKey = `${ps.id}::${item.key}`;
+  if (Object.prototype.hasOwnProperty.call(state.psOverrides, ovKey)) return state.psOverrides[ovKey];
+  return item.amount;
+}
+
+function computeAllYearsSequential() {
+  let rollingCapitalLossCarry = 0;
+  return state.taxYears.map(rules => {
+    const yearKey = rules.key;
+    const topup = state.yearTopups[yearKey] || {};
+    const yearPayslips = state.payslips.filter(p => p.taxYear === yearKey);
+    const p60 = state.p60s[yearKey] || null;
+
+    let psPayments = 0, psBenefits = 0, psRsuIncome = 0, psPaye = 0, psNi = 0, psPension = 0, psSl = 0;
+    yearPayslips.forEach(ps => {
+      ps.items.forEach(it => {
+        const v = getPayslipCellVal(ps, it) || 0;
+        if (it.section === 'Payments') psPayments = addCents(psPayments, v);
+        if (it.section === 'Benefits') psBenefits = addCents(psBenefits, v);
+        if (it.section === 'Payments' && (it.type === 'Equity' || it.type === 'RSU')) psRsuIncome = addCents(psRsuIncome, v);
+        if (it.section === 'Deductions' && /^(?:p\.?a\.?y\.?e\.?(?:\s*tax)?|income\s*tax)$/i.test(normalizeHomoglyphs(it.name).trim())) psPaye = addCents(psPaye, v);
+        if (it.section === 'Deductions' && /^(?:n\.?i\.?|national\s*insurance|ee\s*n\.?i\.?)$/i.test(normalizeHomoglyphs(it.name).trim())) psNi = addCents(psNi, v);
+        if (it.section === 'Deductions' && /student\s*loan|postgrad/i.test(it.name)) psSl = addCents(psSl, v);
+        if (it.type === 'Pension') psPension = addCents(psPension, Math.abs(v));
+      });
+    });
+
+    const grossEmploymentPay = topup.manualPay > 0 ? topup.manualPay : addCents(psPayments, psBenefits);
+    const payeAlreadyPaid = topup.manualPaye > 0 ? topup.manualPaye : psPaye;
+
+    const activeMs = state.msTxs.filter(t => t.include);
+    const yearMsEquity = activeMs.filter(t => t.taxYear === yearKey && ['RSU_VEST', 'ESPP_BUY', 'OPTION_EXERCISE'].includes(t.type));
+    const msRsuNetGbp = yearMsEquity.reduce((s, t) => s + ((t.qty * (t.fmvUsd || 0)) / (t.fxRate || 1.3)), 0);
+    const msRsuGrossGbp = yearMsEquity.reduce((s, t) => {
+      const fx = t.fxRate || 1.3;
+      if (t.type === 'ESPP_BUY' || t.type === 'OPTION_EXERCISE') {
+        const spreadUsd = Math.max(0, (t.fmvUsd - (t.purchasePriceUsd || 0)) * t.qty);
+        return s + (spreadUsd / fx);
+      }
+      const grossShares = t.vestedQty > 0 ? t.vestedQty : t.qty;
+      return s + ((grossShares * (t.fmvUsd || 0)) / fx);
+    }, 0);
+
+    const rsuBaseForErNic = psRsuIncome > 0 ? psRsuIncome : msRsuGrossGbp;
+    const erNicTransferred = topup.erNicTransfer ? Math.max(0, rsuBaseForErNic * rules.erNicRate) : 0;
+    const netEmploymentIncome = Math.max(0, grossEmploymentPay - erNicTransferred);
+
+    const treatyCap = (Number(state.profile.w8ben) || 15) / 100;
+    const yearDivs = activeMs.filter(t => t.taxYear === yearKey && (t.type === 'DIVIDEND' || t.type === 'WITHHOLDING_TAX'));
+    let foreignDivGbp = 0, usTaxWithheldGbp = 0, allowableFtcrGbp = 0;
+    yearDivs.forEach(d => {
+      const fx = d.fxRate || 1.3;
+      const g = d.type === 'DIVIDEND' ? d.grossUsd / fx : 0;
+      const w = d.feesUsd / fx;
+      foreignDivGbp += g;
+      usTaxWithheldGbp += w;
+      allowableFtcrGbp += d.type === 'DIVIDEND' ? Math.min(w, g * treatyCap) : w;
+    });
+
+    const ukSavingsGbp = Math.max(0, Number(topup.ukInterest) || 0);
+    const sippNet = Math.max(0, Number(topup.sippNet) || 0);
+    const sippGross = sippNet / 0.80;
+
+    const totalNetIncome = netEmploymentIncome + ukSavingsGbp + foreignDivGbp;
+    const adjustedNetIncome = Math.max(0, totalNetIncome - sippGross);
+    const paReduction = Math.min(rules.pa, Math.floor(Math.max(0, adjustedNetIncome - rules.paTaper) / 2));
+    const effectivePA = Math.max(0, rules.pa - paReduction);
+
+    const extBasic = rules.basicBand + sippGross;
+    const extAdd = rules.addThreshold + sippGross;
+
+    function calcIT(nonSav, sav, div) {
+      let remPA = effectivePA;
+      const nsTaxable = Math.max(0, nonSav - remPA);
+      remPA = Math.max(0, remPA - nonSav);
+      const savTaxable = Math.max(0, sav - remPA);
+      remPA = Math.max(0, remPA - sav);
+      const divTaxable = Math.max(0, div - remPA);
+
+      const nsB = Math.min(nsTaxable, extBasic);
+      const nsH = Math.min(Math.max(0, nsTaxable - extBasic), Math.max(0, extAdd - extBasic));
+      const nsA = Math.max(0, nsTaxable - extAdd);
+      const taxNS = nsB * rules.basicRate + nsH * rules.higherRate + nsA * rules.addRate;
+
+      const totalTaxableAll = nsTaxable + savTaxable + divTaxable;
+      const psa = totalTaxableAll > extAdd ? 0 : (totalTaxableAll > extBasic ? 500 : 1000);
+      let cursor = nsTaxable;
+      const savZero = Math.min(savTaxable, psa);
+      cursor += savZero;
+      let remSav = savTaxable - savZero;
+      const savB = Math.min(remSav, Math.max(0, extBasic - cursor)); cursor += savB; remSav -= savB;
+      const savH = Math.min(remSav, Math.max(0, extAdd - cursor)); cursor += savH; remSav -= savH;
+      const savA = remSav;
+      const taxSav = savB * rules.savBasic + savH * rules.savHigher + savA * rules.savAdd;
+
+      const divZero = Math.min(divTaxable, rules.divAllow);
+      cursor += divZero;
+      let remDiv = divTaxable - divZero;
+      const divB = Math.min(remDiv, Math.max(0, extBasic - cursor)); cursor += divB; remDiv -= divB;
+      const divH = Math.min(remDiv, Math.max(0, extAdd - cursor)); cursor += divH; remDiv -= divH;
+      const divA = remDiv;
+      const taxDiv = divB * rules.divBasic + divH * rules.divHigher + divA * rules.divAdd;
+
+      return { totalTaxableAll, nsB, nsH, nsA, taxNS, savZero, savB, savH, savA, taxSav, divZero, divB, divH, divA, taxDiv, grossTax: taxNS + taxSav + taxDiv };
+    }
+
+    const it = calcIT(netEmploymentIncome, ukSavingsGbp, foreignDivGbp);
+    const itWithoutDivs = calcIT(netEmploymentIncome, ukSavingsGbp, 0);
+    const ukTaxOnForeignDivs = Math.max(0, it.grossTax - itWithoutDivs.grossTax);
+    const ftcrClaimed = Math.min(allowableFtcrGbp, ukTaxOnForeignDivs);
+    const netIncomeTax = Math.max(0, it.grossTax - ftcrClaimed);
+
+    const calcEmpNic = Math.max(0, Math.min(grossEmploymentPay, rules.nicUEL) - rules.nicPT) * rules.nicMain
+      + Math.max(0, grossEmploymentPay - rules.nicUEL) * rules.nicUpper;
+    const empNic = yearPayslips.length > 0 && psNi > 0 ? psNi : calcEmpNic;
+
+    let studentLoanTotal = 0;
+    const slPlan = state.profile.studentLoan;
+    if (slPlan && slPlan !== 'none' && rules.sl[slPlan]) {
+      const slRule = rules.sl[slPlan];
+      const slInc = netEmploymentIncome + ((ukSavingsGbp + foreignDivGbp) > 2000 ? (ukSavingsGbp + foreignDivGbp) : 0);
+      studentLoanTotal = Math.max(0, slInc - slRule.t) * slRule.r;
+    }
+    const studentLoanBalance = Math.max(0, studentLoanTotal - psSl);
+
+    // Capital Gains Tax (SA108) with Optimal 2024/25 Split-Year Allocation
+    const { disposals, closingPools, unmatchedCount, unmatchedProceedsTotal } = runTcga1992Matching(activeMs, yearKey);
+    let gainsPre = 0, gainsPost = 0, lossesYear = 0, cgtProceeds = 0, cgtCost = 0;
+    disposals.forEach(d => {
+      cgtProceeds += d.procGbp;
+      cgtCost += d.costGbp + d.feeGbp;
+      if (d.gainGbp >= 0) {
+        if (d.date >= rules.cgtSplit) gainsPost += d.gainGbp;
+        else gainsPre += d.gainGbp;
+      } else {
+        lossesYear += Math.abs(d.gainGbp);
+      }
+    });
+
+    const totalGains = gainsPre + gainsPost;
+    const bfLossesAvailable = rollingCapitalLossCarry + Math.max(0, Number(topup.bfLosses) || 0);
+
+    let remCurrLoss = lossesYear;
+    const postAfterCurr = Math.max(0, gainsPost - remCurrLoss);
+    remCurrLoss = Math.max(0, remCurrLoss - gainsPost);
+    const preAfterCurr = Math.max(0, gainsPre - remCurrLoss);
+    remCurrLoss = Math.max(0, remCurrLoss - gainsPre);
+
+    const gainAfterCurrLoss = postAfterCurr + preAfterCurr;
+    const maxBfToUse = Math.max(0, gainAfterCurrLoss - rules.cgtAEA);
+    const bfLossesUsed = Math.min(bfLossesAvailable, maxBfToUse);
+    let remBfUse = bfLossesUsed;
+    const postAfterBf = Math.max(0, postAfterCurr - remBfUse);
+    remBfUse = Math.max(0, remBfUse - postAfterCurr);
+    const preAfterBf = Math.max(0, preAfterCurr - remBfUse);
+
+    const netGainAfterLosses = postAfterBf + preAfterBf;
+    const aeaUsed = Math.min(netGainAfterLosses, rules.cgtAEA);
+    let remAea = aeaUsed;
+    const taxablePost = Math.max(0, postAfterBf - remAea);
+    remAea = Math.max(0, remAea - postAfterBf);
+    const taxablePre = Math.max(0, preAfterBf - remAea);
+    const taxableGain = taxablePre + taxablePost;
+
+    rollingCapitalLossCarry = remCurrLoss + (bfLossesAvailable - bfLossesUsed);
+
+    let remBasicCgt = Math.max(0, extBasic - it.totalTaxableAll);
+    const preBasic = Math.min(taxablePre, remBasicCgt); remBasicCgt -= preBasic;
+    const preHigher = taxablePre - preBasic;
+    const postBasic = Math.min(taxablePost, remBasicCgt); remBasicCgt -= postBasic;
+    const postHigher = taxablePost - postBasic;
+
+    const totalCgt = preBasic * rules.cgtBasicPre + preHigher * rules.cgtHigherPre + postBasic * rules.cgtBasicPost + postHigher * rules.cgtHigherPost;
+
+    const totalTaxLiability = netIncomeTax + empNic + erNicTransferred + studentLoanTotal + totalCgt;
+    const saBalanceDue = (netIncomeTax + studentLoanBalance + totalCgt) - payeAlreadyPaid;
+
+    return {
+      yearKey, rules, yearPayslips, p60, yearDivs,
+      psPayments, psBenefits, psRsuIncome, psPaye, psNi, psPension, psSl,
+      msRsuNetGbp, msRsuGrossGbp,
+      grossEmploymentPay, erNicTransferred, netEmploymentIncome,
+      foreignDivGbp, usTaxWithheldGbp, ftcrClaimed,
+      ukSavingsGbp, sippNet, sippGross,
+      adjustedNetIncome, paReduction, effectivePA,
+      it, netIncomeTax, empNic, studentLoanTotal, studentLoanBalance,
+      disposals, closingPools, unmatchedCount, unmatchedProceedsTotal,
+      cgtProceeds, cgtCost, totalGains, lossesYear,
+      bfLossesAvailable, bfLossesUsed, cfLossesEnd: rollingCapitalLossCarry,
+      aeaUsed, taxableGain, totalCgt,
+      payeAlreadyPaid, totalTaxLiability, saBalanceDue
+    };
+  });
+}
+
+// ============================================================================
+// 7. UI RENDERING
+// ============================================================================
+const fmt = v => (v < 0 ? '-' : '') + '£' + Math.abs(Number(v) || 0).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+}
+
+function selectYear(yr) {
+  state.activeYear = yr;
+  saveState();
+  renderAll();
+}
+
+function buildAuditBannersHtml(cur) {
+  const quarantined = state.msTxs.filter(t => t.quarantined && !t.include);
+  let html = '';
+  if (quarantined.length > 0) {
+    html += `<div class="notice warn" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div><strong>Quarantined Rows (${quarantined.length}):</strong> ${quarantined.length} auto-parsed Morgan Stanley row(s) failed mathematical <code>qty * price ≈ gross</code> or sanity checks and were automatically excluded to prevent phantom gains. Inspect them in Tab 4.</div>
+      <button class="sm" onclick="switchTab('msledger');document.getElementById('msFilterSelect').value='quarantined';renderMsLedger();">Inspect Quarantined</button>
+    </div>`;
+  }
+  if (cur.unmatchedCount > 0) {
+    html += `<div class="notice danger" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+      <div><strong>MISSING BASIS WARNING (${cur.yearKey}):</strong> ${cur.unmatchedCount} share disposal(s) (${fmt(cur.unmatchedProceedsTotal)} proceeds) exceeded your Section 104 pool and defaulted to £0 cost basis, overstating Capital Gains. Upload prior-year RSU/buy confirmations or add an Opening S104 Pool entry.</div>
+      <button class="sm primary" onclick="switchTab('msledger');addManualMsRow('S104_OPENING');">+ Add Opening S104 Pool</button>
+    </div>`;
+  }
+  return html;
+}
+
+function renderAll() {
+  const allYearsData = computeAllYearsSequential();
+  const activeData = allYearsData.find(d => d.yearKey === state.activeYear) || allYearsData[0];
+
+  const firstYr = state.taxYears[0]?.key || '2021/22';
+  const lastYr = state.taxYears[state.taxYears.length - 1]?.key || '2027/28';
+  const rangeEl = document.getElementById('rangeBadge');
+  if (rangeEl) rangeEl.textContent = `England & Wales • ${firstYr} – ${lastYr}+`;
+
+  const yearFilterEl = document.getElementById('msFilterYear');
+  if (yearFilterEl) {
+    const prevVal = yearFilterEl.value || 'all';
+    yearFilterEl.innerHTML = `<option value="all">Year: All</option>` + state.taxYears.map(y => `<option value="${y.key}">${y.key}</option>`).join('');
+    if ([...yearFilterEl.options].some(o => o.value === prevVal)) yearFilterEl.value = prevVal;
+  }
+
+  document.getElementById('docSummaryBadge').textContent = `${state.payslips.length} Payslips • ${Object.keys(state.p60s).length} P60s • ${state.msTxs.length} MS Rows`;
+  document.getElementById('docTabCount').textContent = state.docs.length;
+  document.getElementById('psTabCount').textContent = state.payslips.length;
+  document.getElementById('msTabCount').textContent = state.msTxs.length;
+
+  document.getElementById('yearPillsContainer').innerHTML = allYearsData.map(d => {
+    const hasData = d.yearPayslips.length > 0 || d.p60 || state.msTxs.some(t => t.taxYear === d.yearKey);
+    return `<button class="year-pill ${d.yearKey === state.activeYear ? 'active' : ''} ${hasData ? 'has-data' : ''}" onclick="selectYear('${d.yearKey}')">${d.yearKey}</button>`;
+  }).join('');
+
+  renderOverview(allYearsData, activeData);
+  renderDocsAndCrossCheck(allYearsData);
+  renderPayslipsAndP60(activeData);
+  renderMsLedger();
+  renderTopupsForm();
+  renderHmrcReport(activeData);
+}
+
+function renderOverview(allYears, cur) {
+  const netCapGain = cur.totalGains - cur.lossesYear;
+  document.getElementById('overviewKpis').innerHTML = `
+    <div class="card">
+      <div class="card-label">${cur.yearKey} Gross Income &amp; Net Gains</div>
+      <div class="card-val">${fmt(cur.grossEmploymentPay + cur.foreignDivGbp + cur.ukSavingsGbp + netCapGain)}</div>
+      <div class="card-sub">Emp: ${fmt(cur.grossEmploymentPay)} • Div: ${fmt(cur.foreignDivGbp)} • Net Gain: ${fmt(netCapGain)}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">${cur.yearKey} Total UK Tax &amp; NICs</div>
+      <div class="card-val" style="color:var(--red)">${fmt(cur.totalTaxLiability)}</div>
+      <div class="card-sub">IT: ${fmt(cur.netIncomeTax)} • NI: ${fmt(cur.empNic)} • CGT: ${fmt(cur.totalCgt)}</div>
+    </div>
+    <div class="card">
+      <div class="card-label">${cur.yearKey} PAYE Tax Paid</div>
+      <div class="card-val" style="color:var(--green)">${fmt(cur.payeAlreadyPaid)}</div>
+      <div class="card-sub">Effective PA: ${fmt(cur.effectivePA)} (ANI: ${fmt(cur.adjustedNetIncome)})</div>
+    </div>
+    <div class="card">
+      <div class="card-label">${cur.yearKey} Self Assessment Balance</div>
+      <div class="card-val" style="color:${cur.saBalanceDue > 0 ? 'var(--amber)' : 'var(--green)'}">${fmt(cur.saBalanceDue)}</div>
+      <div class="card-sub">${cur.saBalanceDue >= 0 ? 'Net Balancing Payment Due' : 'Net Repayment Due'}</div>
+    </div>
+  `;
+
+  const taperBox = document.getElementById('taperAlertBox');
+  if (cur.paReduction > 0) {
+    taperBox.classList.remove('hidden');
+    taperBox.innerHTML = `<strong>Personal Allowance Taper (${cur.yearKey}):</strong> Adjusted Net Income is ${fmt(cur.adjustedNetIncome)}, reducing Personal Allowance by ${fmt(cur.paReduction)} to ${fmt(cur.effectivePA)} (60% marginal Income Tax band between £100,000 and £125,140).`;
+  } else {
+    taperBox.classList.add('hidden');
+  }
+  document.getElementById('overviewAuditAlerts').innerHTML = buildAuditBannersHtml(cur);
+
+  document.getElementById('multiYearSummaryTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Tax Year</th>
+        <th class="num">Payslips</th>
+        <th class="num">Employment Pay</th>
+        <th class="num">Foreign Divs</th>
+        <th class="num">Net Cap Gains</th>
+        <th class="num">Income Tax</th>
+        <th class="num">Emp NICs</th>
+        <th class="num">CGT Due</th>
+        <th class="num">PAYE Paid</th>
+        <th class="num">SA Balance Due</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${allYears.map(d => `
+        <tr class="${d.yearKey === state.activeYear ? 'highlight-row' : ''}" style="cursor:pointer" onclick="selectYear('${d.yearKey}')">
+          <td class="mono"><strong>${d.yearKey}</strong> ${d.p60 ? '<span class="badge green">P60</span>' : ''}</td>
+          <td class="num">${d.yearPayslips.length}/12</td>
+          <td class="num">${fmt(d.grossEmploymentPay)}</td>
+          <td class="num">${fmt(d.foreignDivGbp)}</td>
+          <td class="num">${fmt(d.totalGains - d.lossesYear)}</td>
+          <td class="num">${fmt(d.netIncomeTax)}</td>
+          <td class="num">${fmt(d.empNic)}</td>
+          <td class="num">${fmt(d.totalCgt)}</td>
+          <td class="num">${fmt(d.payeAlreadyPaid)}</td>
+          <td class="num" style="color:${d.saBalanceDue > 0 ? 'var(--amber)' : 'var(--green)'}"><strong>${fmt(d.saBalanceDue)}</strong></td>
+        </tr>
+      `).join('')}
+    </tbody>
+  `;
+}
+
+function renderDocsAndCrossCheck(allYears) {
+  document.getElementById('rsuCrossCheckTable').innerHTML = `
+    <thead>
+      <tr>
+        <th>Tax Year</th>
+        <th class="num">Payslip RSU/ESPP/Opt Income</th>
+        <th class="num">Morgan Stanley Gross Taxable (GBP)</th>
+        <th class="num">Morgan Stanley Net Retained (GBP)</th>
+        <th class="num">Gross Variance</th>
+        <th>Audit Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${allYears.map(d => {
+        const diff = d.psRsuIncome - d.msRsuGrossGbp;
+        const status = (d.psRsuIncome === 0 && d.msRsuGrossGbp === 0)
+          ? '<span class="badge">No Equity Activity</span>'
+          : (Math.abs(diff) < 75 ? '<span class="badge green">Reconciled (Within FX)</span>' : '<span class="badge amber">Check Missing Release PDF</span>');
+        return `
+          <tr>
+            <td class="mono"><strong>${d.yearKey}</strong></td>
+            <td class="num">${fmt(d.psRsuIncome)}</td>
+            <td class="num">${fmt(d.msRsuGrossGbp)}</td>
+            <td class="num">${fmt(d.msRsuNetGbp)}</td>
+            <td class="num">${fmt(diff)}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      }).join('')}
+    </tbody>
+  `;
+
+  const tbody = document.getElementById('uploadedDocsBody');
+  if (!state.docs.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:18px;">No PDFs uploaded yet. Drag &amp; drop Payslips, P60s, or Morgan Stanley / E*TRADE PDFs above.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.docs.map(d => `
+    <tr>
+      <td class="mono" style="font-size:11.5px;">${esc(d.fileName)}</td>
+      <td><strong>${esc(d.subType)}</strong></td>
+      <td class="mono">${esc(d.period)}</td>
+      <td><span class="badge ${d.validity}">${d.validLabel}</span></td>
+      <td style="font-size:11.5px;color:var(--muted);">${esc(d.notes)}</td>
+      <td class="num">${d.rowCount}</td>
+      <td>
+        <button class="sm" onclick="inspectRawDoc('${d.id}')">Inspect</button>
+        <button class="sm danger" onclick="deleteDoc('${d.id}')">×</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function alignActiveYearToP60() {
+  const p60 = state.p60s[state.activeYear];
+  if (!p60) return showToast('No P60 certificate loaded for ' + state.activeYear);
+  const t = state.yearTopups[state.activeYear];
+  if (p60.totalPay > 0) t.manualPay = p60.totalPay;
+  if (p60.totalTax > 0) t.manualPaye = p60.totalTax;
+  saveState();
+  renderAll();
+  showToast(`Aligned ${state.activeYear} SA102 Pay & Tax to P60.`);
+}
+
+function renderPayslipsAndP60(cur) {
+  document.getElementById('psYearHeading').textContent = cur.yearKey;
+  document.getElementById('psMatrixYearHeading').textContent = cur.yearKey;
+  document.getElementById('alignP60Btn').style.display = cur.p60 ? 'inline-block' : 'none';
+
+  const p60 = cur.p60;
+  const loadedPeriods = new Set(cur.yearPayslips.map(p => p.taxPeriod));
+  const missing = TAX_PERIOD_MONTHS.filter(m => !loadedPeriods.has(m.p)).map(m => `P${m.p} (${m.name})`);
+
+  document.getElementById('p60ReconWrap').innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Metric</th>
+          <th class="num">Payslips Sum (${cur.yearPayslips.length}/12)</th>
+          <th class="num">P60 Certificate</th>
+          <th class="num">Variance</th>
+          <th>Period Coverage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Total Taxable Pay (Payments + Benefits)</td>
+          <td class="num">${fmt(addCents(cur.psPayments, cur.psBenefits))}</td>
+          <td class="num">${p60 ? fmt(p60.totalPay) : 'No P60'}</td>
+          <td class="num">${p60 ? fmt(addCents(cur.psPayments, cur.psBenefits) - p60.totalPay) : '—'}</td>
+          <td rowspan="3" style="font-size:11.5px;color:var(--muted);max-width:260px;">
+            ${missing.length ? `Missing: ${missing.join(', ')}` : 'All 12 tax periods loaded.'}
+          </td>
+        </tr>
+        <tr>
+          <td>Total PAYE Tax Deducted</td>
+          <td class="num">${fmt(cur.psPaye)}</td>
+          <td class="num">${p60 ? fmt(p60.totalTax) : 'No P60'}</td>
+          <td class="num">${p60 ? fmt(cur.psPaye - p60.totalTax) : '—'}</td>
+        </tr>
+        <tr>
+          <td>Employee Class 1 NICs</td>
+          <td class="num">${fmt(cur.psNi)}</td>
+          <td class="num">${p60 ? fmt(p60.employeeNIC) : 'No P60'}</td>
+          <td class="num">${p60 ? fmt(cur.psNi - p60.employeeNIC) : '—'}</td>
+        </tr>
+      </tbody>
+    </table>
+  `;
+
+  const tbl = document.getElementById('payslipMatrixTable');
+  if (!cur.yearPayslips.length) {
+    tbl.innerHTML = `<tbody><tr><td style="text-align:center;color:var(--muted);padding:18px;">No payslips uploaded for ${cur.yearKey}.</td></tr></tbody>`;
+    return;
+  }
+
+  const keyMap = new Map();
+  cur.yearPayslips.forEach(ps => ps.items.forEach(it => {
+    if (!keyMap.has(it.key)) keyMap.set(it.key, { key: it.key, section: it.section, name: it.name, type: it.type });
+  }));
+  const rows = [...keyMap.values()];
+
+  const perPsTaxable = cur.yearPayslips.map(ps => {
+    let pSum = 0, bSum = 0, dSum = 0;
+    ps.items.forEach(it => {
+      const v = getPayslipCellVal(ps, it) || 0;
+      if (it.section === 'Payments') pSum = addCents(pSum, v);
+      if (it.section === 'Benefits') bSum = addCents(bSum, v);
+      if (it.section === 'Deductions') dSum = addCents(dSum, v);
+    });
+    const payOk = typeof ps.targets?.Payments === 'number' ? Math.abs(addCents(pSum, -ps.targets.Payments)) <= 0.01 : null;
+    const dedOk = typeof ps.targets?.Deductions === 'number' ? Math.abs(addCents(dSum, -ps.targets.Deductions)) <= 0.01 : null;
+    return { pSum, bSum, dSum, taxable: addCents(pSum, bSum), payOk, dedOk };
+  });
+  const yearTaxableTotal = perPsTaxable.reduce((acc, x) => addCents(acc, x.taxable), 0);
+
+  tbl.innerHTML = `
+    <thead>
+      <tr>
+        <th>Section</th>
+        <th>Line Item</th>
+        <th>Type</th>
+        ${cur.yearPayslips.map((p, idx) => {
+          const rec = perPsTaxable[idx];
+          const ok = rec.payOk !== false && rec.dedOk !== false;
+          const badge = (rec.payOk !== null || rec.dedOk !== null)
+            ? `<span class="badge ${ok ? 'green' : 'amber'}" style="margin-left:4px;font-size:9.5px;" title="Payments ${rec.payOk ? 'matched' : 'mismatch'} / Deductions ${rec.dedOk ? 'matched' : 'mismatch'}">${ok ? '✓' : '⚠'}</span>`
+            : '';
+          return `<th class="num">${esc(p.label)}${badge}</th>`;
+        }).join('')}
+        <th class="num">Year Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rows.map(r => {
+        let sum = 0;
+        const cells = cur.yearPayslips.map(ps => {
+          const item = ps.items.find(i => i.key === r.key);
+          const v = item ? getPayslipCellVal(ps, item) : null;
+          if (v !== null) sum = addCents(sum, v);
+          return `<td class="num" style="cursor:pointer" onclick="editPsCell('${ps.id}','${esc(r.key)}')">${v === null ? '—' : fmt(v)}</td>`;
+        }).join('');
+        return `
+          <tr>
+            <td><span class="box-pill">${esc(r.section.slice(0, 3).toUpperCase())}</span></td>
+            <td>${esc(r.name)}</td>
+            <td><span class="badge ${(r.type === 'Equity' || r.type === 'RSU') ? 'purple' : ''}">${esc(r.type)}</span></td>
+            ${cells}
+            <td class="num"><strong>${fmt(sum)}</strong></td>
+          </tr>
+        `;
+      }).join('')}
+      <tr class="total-row">
+        <td><span class="box-pill">TOT</span></td>
+        <td colspan="2"><strong>Period Taxable Pay (Payments + Benefits)</strong></td>
+        ${perPsTaxable.map(x => `<td class="num"><strong>${fmt(x.taxable)}</strong></td>`).join('')}
+        <td class="num"><strong>${fmt(yearTaxableTotal)}</strong></td>
+      </tr>
+    </tbody>
+  `;
+}
+
+function editPsCell(psId, key) {
+  const ps = state.payslips.find(p => p.id === psId);
+  if (!ps) return;
+  const item = ps.items.find(i => i.key === key);
+  const cur = item ? getPayslipCellVal(ps, item) : 0;
+  const raw = prompt(`Override GBP amount for ${key} (${ps.label}):`, cur);
+  if (raw === null) return;
+  const n = parseFloat(raw);
+  if (!isNaN(n)) {
+    state.psOverrides[`${psId}::${key}`] = Math.round(n * 100) / 100;
+    saveState();
+    renderAll();
+  }
+}
+
+function renderMsLedger() {
+  const activeData = computeAllYearsSequential().find(d => d.yearKey === state.activeYear);
+  if (activeData) document.getElementById('ledgerAuditAlerts').innerHTML = buildAuditBannersHtml(activeData);
+
+  const filterYear = document.getElementById('msFilterYear')?.value || 'all';
+  const filterType = document.getElementById('msFilterType')?.value || 'all';
+  const filterMode = document.getElementById('msFilterSelect')?.value || 'all';
+  const filterTicker = (document.getElementById('msFilterTicker')?.value || '').trim().toUpperCase();
+
+  const tbody = document.getElementById('msLedgerBody');
+  let sorted = state.msTxs.slice().sort((a, b) => a.date.localeCompare(b.date));
+  if (filterYear !== 'all') sorted = sorted.filter(t => t.taxYear === filterYear);
+  if (filterType !== 'all') sorted = sorted.filter(t => t.type === filterType);
+  if (filterMode === 'active') sorted = sorted.filter(t => t.include);
+  else if (filterMode === 'quarantined') sorted = sorted.filter(t => t.quarantined);
+  if (filterTicker) sorted = sorted.filter(t => (t.ticker || '').toUpperCase().includes(filterTicker));
+
+  if (!sorted.length) {
+    tbody.innerHTML = `<tr><td colspan="15" style="text-align:center;color:var(--muted);padding:18px;">No Morgan Stanley / E*TRADE rows match this filter.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = sorted.map(t => {
+    const gbp = t.fxRate > 0 ? t.grossUsd / t.fxRate : 0;
+    const netUsd = typeof t.netUsd === 'number' && !isNaN(t.netUsd)
+      ? t.netUsd
+      : (t.type === 'SELL' ? +(t.grossUsd - (t.feesUsd || 0)).toFixed(2) : (t.type === 'BUY' ? +(t.grossUsd + (t.feesUsd || 0)).toFixed(2) : t.grossUsd));
+    const fxSrc = t.fxSource || (state.fxRates[t.date?.slice(0, 7)] ? 'hmrc' : 'fallback');
+    const fxLabel = fxSrc === 'hmrc' ? 'HMRC' : (fxSrc === 'manual' ? 'MAN' : 'EST');
+    const methodBadge = t.quarantined
+      ? `<span class="badge amber" title="${esc(t.quarantineReason)}">Quarantined</span>`
+      : `<span class="badge" style="font-size:10px;" title="${esc(t.sourceFile)}">${esc(t.extractionMethod || 'Parsed')}</span>`;
+    return `
+      <tr style="${t.include ? '' : 'opacity:0.5'}">
+        <td><input type="checkbox" ${t.include ? 'checked' : ''} onchange="updateMsTx('${t.id}','include',this.checked)" /></td>
+        <td><input type="date" value="${t.date}" onchange="updateMsTx('${t.id}','date',this.value)" /></td>
+        <td class="mono">${t.taxYear}</td>
+        <td>
+          <select onchange="updateMsTx('${t.id}','type',this.value)">
+            <option value="S104_OPENING" ${t.type === 'S104_OPENING' ? 'selected' : ''}>Opening S104 Pool</option>
+            <option value="RSU_VEST" ${t.type === 'RSU_VEST' ? 'selected' : ''}>RSU Vest (Acq)</option>
+            <option value="ESPP_BUY" ${t.type === 'ESPP_BUY' ? 'selected' : ''}>ESPP Buy (Acq)</option>
+            <option value="OPTION_EXERCISE" ${t.type === 'OPTION_EXERCISE' ? 'selected' : ''}>Option Exercise (Acq)</option>
+            <option value="BUY" ${t.type === 'BUY' ? 'selected' : ''}>Open-Market Buy</option>
+            <option value="SELL" ${t.type === 'SELL' ? 'selected' : ''}>Sell (Disposal)</option>
+            <option value="DIVIDEND" ${t.type === 'DIVIDEND' ? 'selected' : ''}>Dividend (SA106)</option>
+            <option value="WITHHOLDING_TAX" ${t.type === 'WITHHOLDING_TAX' ? 'selected' : ''}>US Tax Withheld</option>
+          </select>
+        </td>
+        <td><input type="text" value="${esc(t.ticker)}" style="width:60px" onchange="updateMsTx('${t.id}','ticker',this.value.toUpperCase())" /></td>
+        <td><input class="num-in" type="number" step="0.0001" value="${t.qty}" onchange="updateMsTx('${t.id}','qty',this.value)" /></td>
+        <td><input class="num-in" type="number" step="0.01" value="${t.fmvUsd || 0}" onchange="updateMsTx('${t.id}','fmvUsd',this.value)" /></td>
+        <td><input class="num-in" type="number" step="0.01" value="${t.purchasePriceUsd || 0}" onchange="updateMsTx('${t.id}','purchasePriceUsd',this.value)" /></td>
+        <td><input class="num-in" type="number" step="0.01" value="${t.grossUsd}" onchange="updateMsTx('${t.id}','grossUsd',this.value)" /></td>
+        <td><input class="num-in" type="number" step="0.01" value="${t.feesUsd}" onchange="updateMsTx('${t.id}','feesUsd',this.value)" /></td>
+        <td class="num">$${netUsd.toFixed(2)}</td>
+        <td>
+          <div class="fx-cell">
+            <input class="num-in" style="width:72px" type="number" step="0.0001" value="${t.fxRate}" onchange="updateMsTx('${t.id}','fxRate',this.value)" />
+            <span class="fx-tag ${fxSrc}">${fxLabel}</span>
+          </div>
+        </td>
+        <td class="num">${fmt(gbp)}</td>
+        <td style="white-space:nowrap;">
+          ${methodBadge}
+          ${t.matchedLine ? `<button class="sm" onclick="inspectTxLine('${t.id}')">Line</button>` : ''}
+        </td>
+        <td><button class="sm danger" onclick="deleteMsTx('${t.id}')">×</button></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function inspectTxLine(id) {
+  const tx = state.msTxs.find(t => t.id === id);
+  if (!tx) return;
+  document.getElementById('rawModalTitle').textContent = `Row Provenance — ${tx.sourceFile} (${tx.extractionMethod || 'Parsed'})`;
+  document.getElementById('rawModalBody').textContent = `${tx.quarantineReason ? tx.quarantineReason + '\n\n' : ''}Matched Source Line:\n${tx.matchedLine || '(Manual entry)'}`;
+  document.getElementById('rawModal').classList.add('open');
+}
+
+function updateMsTx(id, field, val) {
+  const tx = state.msTxs.find(t => t.id === id);
+  if (!tx) return;
+  if (field === 'include') {
+    tx.include = !!val;
+    if (tx.include) tx.quarantined = false;
+  } else if (['qty', 'fmvUsd', 'purchasePriceUsd', 'grossUsd', 'feesUsd', 'fxRate'].includes(field)) {
+    tx[field] = parseFloat(val) || 0;
+    if (field === 'fxRate') tx.fxSource = 'manual';
+    if ((field === 'qty' || field === 'fmvUsd') && tx.qty > 0 && tx.fmvUsd > 0) tx.grossUsd = +(tx.qty * tx.fmvUsd).toFixed(2);
+  } else {
+    tx[field] = val;
+    if (field === 'date') {
+      tx.taxYear = getUKTaxYearFromISO(val);
+      const fx = lookupFxInfo(val);
+      tx.fxRate = fx.rate;
+      tx.fxSource = fx.source;
+    }
+  }
+  saveState();
+  renderAll();
+}
+
+function addManualMsRow(type = 'SELL') {
+  const dt = type === 'S104_OPENING' ? '2021-04-05' : '2025-06-15';
+  const fx = lookupFxInfo(dt);
+  state.msTxs.push({
+    id: crypto.randomUUID(), docId: 'manual', include: true, date: dt, taxYear: getUKTaxYearFromISO(dt),
+    type, ticker: 'ADSK', qty: 10, vestedQty: 10, fmvUsd: 290, purchasePriceUsd: 0, grossUsd: 2900,
+    feesUsd: type === 'SELL' ? 5 : 0, netUsd: type === 'SELL' ? 2895 : 2900,
+    fxRate: fx.rate, fxSource: fx.source, sourceFile: 'Manual Entry',
+    extractionMethod: 'Manual', matchedLine: 'Manual Entry', quarantined: false, quarantineReason: ''
+  });
+  saveState();
+  renderAll();
+}
+
+function deleteMsTx(id) {
+  state.msTxs = state.msTxs.filter(t => t.id !== id);
+  saveState();
+  renderAll();
+}
+
+function reapplyHmrcFx() {
+  state.msTxs.forEach(t => {
+    const fx = lookupFxInfo(t.date);
+    t.fxRate = fx.rate;
+    t.fxSource = fx.source;
+  });
+  saveState();
+  renderAll();
+  showToast('Re-applied HMRC monthly FX rates.');
+}
+
+function renderTopupsForm() {
+  document.getElementById('tpName').value = state.profile.name || '';
+  document.getElementById('tpUtr').value = state.profile.utr || '';
+  document.getElementById('tpStudentLoan').value = state.profile.studentLoan || 'none';
+  document.getElementById('tpW8ben').value = String(state.profile.w8ben || 15);
+
+  document.getElementById('topupYearLabel').textContent = state.activeYear;
+  const t = state.yearTopups[state.activeYear] || {};
+  document.getElementById('yrSippNet').value = t.sippNet || 0;
+  document.getElementById('yrUkInterest').value = t.ukInterest || 0;
+  document.getElementById('yrBfLosses').value = t.bfLosses || 0;
+  document.getElementById('yrErNicTransfer').value = String(Boolean(t.erNicTransfer));
+  document.getElementById('yrManualPay').value = t.manualPay || 0;
+  document.getElementById('yrManualPaye').value = t.manualPaye || 0;
+
+  document.getElementById('fxCsvBox').value = Object.entries(state.fxRates).sort().map(([k, v]) => `${k},${v}`).join('\n');
+  document.getElementById('taxRulesJsonBox').value = JSON.stringify(state.taxYears, null, 2);
+}
+
+function saveProfileInput() {
+  state.profile.name = document.getElementById('tpName').value;
+  state.profile.utr = document.getElementById('tpUtr').value;
+  state.profile.studentLoan = document.getElementById('tpStudentLoan').value;
+  state.profile.w8ben = parseFloat(document.getElementById('tpW8ben').value) || 15;
+  saveState();
+  renderAll();
+}
+
+function saveYearTopup() {
+  const t = state.yearTopups[state.activeYear];
+  t.sippNet = parseFloat(document.getElementById('yrSippNet').value) || 0;
+  t.ukInterest = parseFloat(document.getElementById('yrUkInterest').value) || 0;
+  t.bfLosses = parseFloat(document.getElementById('yrBfLosses').value) || 0;
+  t.erNicTransfer = document.getElementById('yrErNicTransfer').value === 'true';
+  t.manualPay = parseFloat(document.getElementById('yrManualPay').value) || 0;
+  t.manualPaye = parseFloat(document.getElementById('yrManualPaye').value) || 0;
+  saveState();
+  renderAll();
+}
+
+function saveFxCsv() {
+  const next = {};
+  document.getElementById('fxCsvBox').value.split(/\r?\n/).forEach(l => {
+    const [ym, r] = l.split(',').map(x => x.trim());
+    if (/^\d{4}-\d{2}$/.test(ym) && !isNaN(parseFloat(r))) next[ym] = parseFloat(r);
+  });
+  if (Object.keys(next).length) {
+    state.fxRates = next;
+    reapplyHmrcFx();
+  }
+}
+
+function addNextTaxYear() {
+  const last = state.taxYears[state.taxYears.length - 1];
+  const startY = parseInt(last.key.slice(0, 4), 10) + 1;
+  const nextKey = `${startY}/${String(startY + 1).slice(2)}`;
+  if (state.taxYears.some(y => y.key === nextKey)) return showToast(`${nextKey} already exists.`);
+  const clone = JSON.parse(JSON.stringify(last));
+  clone.key = nextKey;
+  clone.label = nextKey;
+  clone.cgtSplit = `${startY}-04-06`;
+  state.taxYears.push(clone);
+  state.yearTopups[nextKey] = { sippNet: 0, ukInterest: 0, bfLosses: 0, erNicTransfer: false, manualPay: 0, manualPaye: 0 };
+  state.activeYear = nextKey;
+  saveState();
+  renderAll();
+  showToast(`Added tax year ${nextKey}.`);
+}
+
+function saveTaxRulesJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('taxRulesJsonBox').value);
+    if (Array.isArray(parsed) && parsed.length) {
+      state.taxYears = parsed;
+      parsed.forEach(y => {
+        if (!state.yearTopups[y.key]) state.yearTopups[y.key] = { sippNet: 0, ukInterest: 0, bfLosses: 0, erNicTransfer: false, manualPay: 0, manualPaye: 0 };
+      });
+      saveState();
+      renderAll();
+      showToast('Saved custom tax year rules.');
+    }
+  } catch (e) {
+    showToast('Invalid JSON in Tax Year Rules box.');
+  }
+}
+
+function renderHmrcReport(cur) {
+  document.getElementById('hmrcYearTitle').textContent = cur.yearKey;
+  const r = cur.rules;
+  const poolLines = Object.entries(cur.closingPools || {}).map(([tk, p]) => `${tk}: ${p.qty.toFixed(4)} shs (Pool Cost ${fmt(p.costGbp)})`).join('; ') || 'None';
+  const wsNotes = [
+    `TAX YEAR ${cur.yearKey} — HMRC SELF ASSESSMENT SUPPORTING SCHEDULE (ENGLAND & WALES)`,
+    `Taxpayer: ${state.profile.name || 'Not Specified'} | UTR: ${state.profile.utr || 'Not Specified'}`,
+    `1. Employment & Equity (SA102): Total pay ${fmt(cur.grossEmploymentPay)} (incl. ${fmt(cur.psRsuIncome || cur.msRsuGrossGbp)} RSU/ESPP/Option income taxed via PAYE). PAYE deducted: ${fmt(cur.payeAlreadyPaid)}.`,
+    `2. Foreign Dividends (SA106): Gross dividends ${fmt(cur.foreignDivGbp)} converted at HMRC official monthly USD/GBP rates; US tax withheld ${fmt(cur.usTaxWithheldGbp)}; FTCR claimed ${fmt(cur.ftcrClaimed)}.`,
+    `3. Capital Gains (SA108): ${cur.disposals.length} disposal(s) matched under TCGA 1992 Same-Day (s.105), 30-Day B&B (s.106A), and Section 104 GBP pooling. Proceeds: ${fmt(cur.cgtProceeds)}; Allowable cost: ${fmt(cur.cgtCost)}; Net gain: ${fmt(cur.totalGains - cur.lossesYear)}; BF losses used: ${fmt(cur.bfLossesUsed)}; AEA used: ${fmt(cur.aeaUsed)}; Taxable gain: ${fmt(cur.taxableGain)}; Losses c/f: ${fmt(cur.cfLossesEnd)}. Closing S104 Pools: ${poolLines}.`
+  ].join('\n');
+
+  document.getElementById('hmrcReportContainer').innerHTML = `
+    ${buildAuditBannersHtml(cur)}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>HMRC Return Box</th><th>Description</th><th class="num">Computed Amount</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="box-pill">SA102 Box 1</span></td><td>Pay from employment (Salary + Bonus + RSU/ESPP/Option Income + Taxable Benefits)</td><td class="num">${fmt(cur.grossEmploymentPay)}</td></tr>
+          <tr><td><span class="box-pill">SA102 Box 2</span></td><td>UK tax taken off Box 1 pay (PAYE already deducted)</td><td class="num">${fmt(cur.payeAlreadyPaid)}</td></tr>
+          <tr><td><span class="box-pill">SA102 Box 20</span></td><td>Transferred Employer Class 1 NICs paid by employee (ITEPA 2003 s.481)</td><td class="num">${fmt(cur.erNicTransferred)}</td></tr>
+          <tr><td><span class="box-pill">SA100 TR4 Box 1</span></td><td>Net Relief-at-Source SIPP Pension Contributions (Grossed up: ${fmt(cur.sippGross)})</td><td class="num">${fmt(cur.sippNet)}</td></tr>
+          <tr><td><span class="box-pill">SA106 F3 / F4</span></td><td>Foreign company dividends (Gross GBP at HMRC monthly FX)</td><td class="num">${fmt(cur.foreignDivGbp)}</td></tr>
+          <tr><td><span class="box-pill">SA106 Box 2</span></td><td>Foreign Tax Credit Relief (FTCR) claimed on US dividend withholding</td><td class="num">${fmt(cur.ftcrClaimed)}</td></tr>
+          <tr><td><span class="box-pill">SA108 Box 3 / 4</span></td><td>Share disposals (${cur.disposals.length}) — Total disposal proceeds</td><td class="num">${fmt(cur.cgtProceeds)}</td></tr>
+          <tr><td><span class="box-pill">SA108 Box 5</span></td><td>Allowable costs (TCGA 1992 Section 104 GBP pool / Same-Day / 30-Day + fees)</td><td class="num">${fmt(cur.cgtCost)}</td></tr>
+          <tr><td><span class="box-pill">SA108 Box 9 / 10</span></td><td>Taxable Capital Gains (after ${fmt(cur.bfLossesUsed)} BF losses &amp; ${fmt(cur.aeaUsed)} AEA of ${fmt(r.cgtAEA)} max)</td><td class="num">${fmt(cur.taxableGain)}</td></tr>
+          <tr><td><span class="box-pill">SA108 Box 47</span></td><td>Unused Capital Losses Carried Forward to Next Tax Year</td><td class="num">${fmt(cur.cfLossesEnd)}</td></tr>
+          <tr class="total-row"><td><span class="box-pill">SA100 Calc</span></td><td>Total Income Tax (${fmt(cur.netIncomeTax)}) + Student Loan Balance (${fmt(cur.studentLoanBalance)}) + CGT (${fmt(cur.totalCgt)})</td><td class="num">${fmt(cur.netIncomeTax + cur.studentLoanBalance + cur.totalCgt)}</td></tr>
+          <tr class="highlight-row"><td><span class="box-pill">SA100 Balance</span></td><td>Net Self Assessment Balancing Payment Due / (Repayment) after PAYE</td><td class="num">${fmt(cur.saBalanceDue)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-head"><h2>SA106 Foreign Dividends Schedule (${cur.yearKey})</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Pay Date</th><th>Ticker</th><th class="num">Gross (USD)</th><th class="num">US Tax (USD)</th><th class="num">HMRC FX</th><th class="num">Gross (GBP)</th><th class="num">US Tax (GBP)</th><th>Source</th></tr></thead>
+        <tbody>
+          ${cur.yearDivs.map(d => {
+            const fx = d.fxRate > 0 ? d.fxRate : 1.3;
+            return `<tr>
+              <td class="mono">${d.date}</td><td class="mono">${esc(d.ticker)}</td>
+              <td class="num">$${d.grossUsd.toFixed(2)}</td><td class="num">$${d.feesUsd.toFixed(2)}</td>
+              <td class="num">${fx.toFixed(4)}</td><td class="num">${fmt(d.grossUsd / fx)}</td>
+              <td class="num">${fmt(d.feesUsd / fx)}</td><td style="font-size:11px;color:var(--muted);">${esc(d.sourceFile)}</td>
+            </tr>`;
+          }).join('') || `<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:14px;">No foreign dividends in ${cur.yearKey}.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-head"><h2>SA108 Disposal Schedule (${cur.yearKey})</h2></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Date</th><th>Ticker</th><th class="num">Shares</th><th>TCGA 1992 Rule</th><th class="num">Proceeds</th><th class="num">Allowable Cost</th><th class="num">Gain / (Loss)</th></tr></thead>
+        <tbody>
+          ${cur.disposals.map(d => `
+            <tr>
+              <td class="mono">${d.date}</td><td class="mono">${esc(d.ticker)}</td><td class="num">${d.qty.toFixed(4)}</td>
+              <td><span class="badge ${d.unmatchedQty > 1e-6 ? 'red' : ''}">${esc(d.rule)}</span></td>
+              <td class="num">${fmt(d.procGbp)}</td><td class="num">${fmt(d.costGbp + d.feeGbp)}</td>
+              <td class="num" style="color:${d.gainGbp >= 0 ? 'var(--green)' : 'var(--red)'}">${fmt(d.gainGbp)}</td>
+            </tr>
+          `).join('') || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:14px;">No share disposals in ${cur.yearKey}.</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section-head"><h2>SA100 Box 19 / SA108 Box 54 — Additional Information ("White Space") Text</h2></div>
+    <div class="whitespace-box">${esc(wsNotes)}</div>
+  `;
+}
+
+// ============================================================================
+// 8. UTILITIES, EXPORTS & DEMO DATA
+// ============================================================================
+function inspectRawDoc(id) {
+  const d = state.docs.find(x => x.id === id);
+  if (!d) return;
+  document.getElementById('rawModalTitle').textContent = `${d.fileName} (${d.subType})`;
+  document.getElementById('rawModalBody').textContent = d.rawText || '(No text extracted)';
+  document.getElementById('rawModal').classList.add('open');
+}
+
+function deleteDoc(id) {
+  state.docs = state.docs.filter(d => d.id !== id);
+  state.payslips = state.payslips.filter(p => p.id !== id);
+  state.msTxs = state.msTxs.filter(t => t.docId !== id);
+  saveState();
+  renderAll();
+}
+
+function importPastedText() {
+  const fn = document.getElementById('pasteFileName').value.trim() || 'Pasted.pdf';
+  const txt = document.getElementById('pasteTextArea').value;
+  if (!txt.trim()) return;
+  const route = routeDocument(fn, txt);
+  const id = crypto.randomUUID();
+  state.docs.push({ id, hash: 'paste_' + Date.now(), fileName: fn, category: route.category, subType: route.subType, priority: route.priority, period: 'Pasted', validity: route.validity, validLabel: route.validLabel, notes: 'Imported from pasted text', rowCount: 0, rawText: txt, structuredPages: buildPseudoGrid(txt), route });
+  document.getElementById('pasteModal').classList.remove('open');
+  rebuildMsLedger();
+  saveState();
+  renderAll();
+  showToast('Parsed pasted text.');
+}
+
+function exportWorkspaceJSON() {
+  const compactDocs = state.docs.map(({ structuredPages, ...rest }) => rest);
+  const blob = new Blob([JSON.stringify({ ...state, docs: compactDocs }, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `UK-Tax-MorganStanley-Workspace-${state.activeYear.replace('/', '-')}.json`;
+  a.click();
+}
+
+function importWorkspaceJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      state = mergeDefaultState(JSON.parse(r.result));
+      saveState();
+      renderAll();
+      showToast('Imported workspace JSON.');
+    } catch (_) { showToast('Invalid JSON file.'); }
+  };
+  r.readAsText(file);
+}
+
+function downloadOfflineHtml() {
+  const clone = document.documentElement.cloneNode(true);
+  const emb = clone.querySelector('#embedded-workspace');
+  const compactDocs = state.docs.map(({ structuredPages, ...rest }) => rest);
+  if (emb) emb.textContent = JSON.stringify({ ...state, docs: compactDocs });
+  const blob = new Blob(['<!DOCTYPE html>\n' + clone.outerHTML], { type: 'text/html;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'UK-Tax-MorganStanley-Calculator.html';
+  a.click();
+  showToast('Downloaded portable offline HTML with embedded workspace.');
+}
+
+function exportHmrcCsv() {
+  const cur = computeAllYearsSequential().find(d => d.yearKey === state.activeYear);
+  const rows = [['Section', 'Date', 'Ticker', 'Qty', 'Rule', 'Proceeds_GBP', 'Cost_GBP', 'Gain_GBP']];
+  cur.disposals.forEach(d => rows.push(['SA108', d.date, d.ticker, d.qty.toFixed(4), d.rule, d.procGbp.toFixed(2), (d.costGbp + d.feeGbp).toFixed(2), d.gainGbp.toFixed(2)]));
+  const blob = new Blob([rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n')], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `HMRC-SA108-${cur.yearKey.replace('/', '-')}.csv`;
+  a.click();
+}
+
+function printHmrcReport() {
+  switchTab('hmrc');
+  setTimeout(() => window.print(), 80);
+}
+
+function openResetModal() {
+  document.getElementById('resetModal').classList.add('open');
+}
+
+function confirmResetWorkspace() {
+  state = createDefaultState();
+  saveState();
+  renderAll();
+  document.getElementById('resetModal').classList.remove('open');
+  showToast('Workspace reset.');
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function loadDemoWorkspace() {
+  state = createDefaultState();
+  state.activeYear = '2022/23';
+  state.profile = { name: 'Demo Taxpayer', utr: '12345 67890', studentLoan: 'none', w8ben: 15 };
+  state.yearTopups['2025/26'].sippNet = 8000;
+  state.payslips = [
+    {
+      id: 'demo_ps_22', fileName: 'Payslip_2022_09.pdf', periodKey: '2022-09', label: '2022-09', taxYear: '2022/23', taxPeriod: 6,
+      targets: { Payments: 105000, Deductions: 35900, Benefits: 1000 },
+      items: [
+        { key: 'Payments::basic salary', section: 'Payments', name: 'Basic Salary', type: 'Earnings', amount: 92000 },
+        { key: 'Payments::esop rsugain', section: 'Payments', name: 'ESOP RSUgain', type: 'RSU', amount: 13000 },
+        { key: 'Deductions::p a y e', section: 'Deductions', name: 'P.A.Y.E.', type: 'Tax', amount: 30400 },
+        { key: 'Deductions::n i', section: 'Deductions', name: 'N.I.', type: 'Tax', amount: 5500 },
+        { key: 'Benefits::bikhealthins', section: 'Benefits', name: 'BiKHealthIns', type: 'Benefits', amount: 1000 }
+      ]
+    },
+    {
+      id: 'demo_ps_1', fileName: 'Payslip_2025_05.pdf', periodKey: '2025-05', label: '2025-05', taxYear: '2025/26', taxPeriod: 2,
+      targets: { Payments: 132000, Deductions: 46800, Benefits: 1200 },
+      items: [
+        { key: 'Payments::basic salary', section: 'Payments', name: 'Basic Salary', type: 'Earnings', amount: 112000 },
+        { key: 'Payments::esop rsugain', section: 'Payments', name: 'ESOP RSUgain', type: 'RSU', amount: 20000 },
+        { key: 'Deductions::p a y e', section: 'Deductions', name: 'P.A.Y.E.', type: 'Tax', amount: 42100 },
+        { key: 'Deductions::n i', section: 'Deductions', name: 'N.I.', type: 'Tax', amount: 4700 },
+        { key: 'Benefits::bikhealthins', section: 'Benefits', name: 'BiKHealthIns', type: 'Benefits', amount: 1200 }
+      ]
+    }
+  ];
+  state.p60s['2022/23'] = { fileName: 'P60_2022_23.pdf', taxYear: '2022/23', totalPay: 106000, totalTax: 30400, employeeNIC: 5500, taxCode: '1257L' };
+  state.p60s['2025/26'] = { fileName: 'P60_2025_26.pdf', taxYear: '2025/26', totalPay: 133200, totalTax: 42100, employeeNIC: 4700, taxCode: '1257L' };
+
+  const sampleBatchConfirmText = [
+    '--- PAGE 1 ---',
+    'EXTRADE from Morgan Stanley | TRADE CONFIRMATION',
+    'TRADE | SETL | MKT/ | SYMBOL/ | BUY/ | QUANTITY | PRICE | ACCT',
+    'DATE | DATE | CPT | CUSIP | SELL | | | TYPE',
+    '12/12/22 | 12/14/22 | 61 | ADSK | SELL | 13 | $193.14 | Stock Plan PRINCIPAL | $2,510.82',
+    'AUTODESK INC | COMMISSION | $12.95 | FEE | $0.06 | NET AMOUNT | $2,497.81',
+    'DETACH HERE | 121220220001 900494286389',
+    '--- PAGE 2 ---',
+    'Terms and Conditions | Payment for Order Flow Disclosure',
+    '--- PAGE 3 ---',
+    'EXTRADE from Morgan Stanley | TRADE CONFIRMATION',
+    'SETL DATE | TRADE DATE | MKT/CPT | SYMBOL/CUSIP | BUY/SELL | QUANTITY | PRICE | ACCT TYPE',
+    '09/15/22 | 09/13/22 | 61 | ADSK | SELL | 13 | $204.28 | Stock Plan PRINCIPAL | $2,655.64',
+    'AUTODESK INC | COMMISSION FEE | $12.95 $0.07 | NET AMOUNT | $2,642.62',
+    '09/13/22 | 09/15/22 | 61 | ADSK | SELL | | $207.00 | Stock Plan PRINCIPAL FEE | $207.00 $0.01 | NET AMOUNT | $206.99',
+    'DETACH HERE | 091320220001 900494286389',
+    '--- PAGE 5 ---',
+    'EXTRADE from Morgan Stanley | TRADE CONFIRMATION (Duplicate Page)',
+    '09/15/22 | 09/13/22 | 61 | ADSK | SELL | 13 | $204.28 | Stock Plan PRINCIPAL | $2,655.64',
+    'AUTODESK INC | COMMISSION FEE | $12.95 $0.07 | NET AMOUNT | $2,642.62',
+    'DETACH HERE'
+  ].join('\n');
+
+  state.msTxs = [
+    { id: 'ms0', docId: 'manual', include: true, date: '2021-04-05', taxYear: '2020/21', type: 'S104_OPENING', ticker: 'ADSK', qty: 120, vestedQty: 120, fmvUsd: 210, purchasePriceUsd: 0, grossUsd: 25200, feesUsd: 0, netUsd: 25200, fxRate: 1.3812, fxSource: 'hmrc', sourceFile: 'Manual Opening S104 Pool', extractionMethod: 'Manual', matchedLine: 'Pre-2021/22 Opening Pool', quarantined: false, quarantineReason: '' }
+  ];
+  state.docs = [
+    { id: 'demo_ps_22', hash: 'd0', fileName: 'Payslip_2022_09.pdf', category: 'PAYSLIP', subType: 'UK Employment Payslip', period: '2022-09 (2022/23)', validity: 'green', validLabel: 'VALID — PAYSLIP', notes: 'Demo 2022/23 Payslip', rowCount: 5, rawText: 'Demo Payslip' },
+    { id: 'demo_ps_1', hash: 'd1', fileName: 'Payslip_2025_05.pdf', category: 'PAYSLIP', subType: 'UK Employment Payslip', period: '2025-05 (2025/26)', validity: 'green', validLabel: 'VALID — PAYSLIP', notes: 'Demo 2025/26 Payslip', rowCount: 5, rawText: 'Demo Payslip' },
+    { id: 'demo_p60', hash: 'd2', fileName: 'P60_2025_26.pdf', category: 'P60', subType: 'P60 End of Year Certificate', period: '2025/26', validity: 'green', validLabel: 'VALID — P60', notes: 'Demo P60', rowCount: 1, rawText: 'Demo P60' },
+    { id: 'demo_batch', hash: 'd3', fileName: 'Demo_Batch_TradeConfirmations.pdf', category: 'MS_TRADE', subType: 'Trade Confirmation', priority: 3, period: 'Brokerage', validity: 'green', validLabel: 'VALID — PRIMARY', notes: '', rowCount: 0, rawText: sampleBatchConfirmText, route: { category: 'MS_TRADE', include: true } }
+  ];
+  rebuildMsLedger();
+  saveState();
+  renderAll();
+  showToast('Loaded demo workspace with sample multi-page E*TRADE batch confirmation.');
+}
+
+renderAll();
+</script>
+</body>
+</html>
