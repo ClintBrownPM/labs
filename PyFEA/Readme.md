@@ -1,6 +1,6 @@
 # PyFEA 3D
 
-# [TRY IT HERE] (https://clintbrownpm.github.io/labs/PyFEA/PyFEA%203D-Minimal%20UI.html)
+# [TRY IT IN YOUR BROWSER HERE](https://clintbrownpm.github.io/labs/PyFEA/PyFEA%203D-Minimal%20UI.html)
 
 **Zero-build, single-file 3D Linear Static Finite Element Analysis (FEA) in your browser.**
 
