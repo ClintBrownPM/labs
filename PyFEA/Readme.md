@@ -1,5 +1,7 @@
 # PyFEA 3D
 
+# [TRY IT HERE] (https://clintbrownpm.github.io/labs/PyFEA/PyFEA%203D-Minimal%20UI.html)
+
 **Zero-build, single-file 3D Linear Static Finite Element Analysis (FEA) in your browser.**
 
 [![Single File](https://img.shields.io/badge/build-single%20HTML%20file-0071e3?style=flat-square)](./pyfea_3d.html) [![Three.js](https://img.shields.io/badge/Three.js-0.160.0-black?style=flat-square)](https://github.com/mrdoob/three.js) [![OCCT WASM](https://img.shields.io/badge/occt--import--js-0.0.22-34c759?style=flat-square)](https://github.com/kovacsv/occt-import-js) [![Pyodide](https://img.shields.io/badge/Pyodide-v0.26.4%20\(optional\)-5ac8fa?style=flat-square)](https://github.com/pyodide/pyodide) [![Spec](https://img.shields.io/badge/docs-SPEC.md-6e6e73?style=flat-square)](./SPEC.md)
