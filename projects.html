@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clint Brown — Applied AI &amp; Systems Prototypes</title>
-    <meta name="description" content="Independent applied AI and engineering prototypes by Clint Brown: multi-agent CAD build logs, freight telemetry diagnostics, stochastic routing, and client-side UK tax tooling.">
+    <meta name="description" content="Independent applied AI and engineering prototypes by Clint Brown: browser 3D FEA, multi-agent CAD build logs, freight telemetry diagnostics, stochastic routing, and client-side UK tax tooling.">
     <meta property="og:title" content="Clint Brown // Labs — Applied AI &amp; Systems Prototypes">
-    <meta property="og:description" content="Spec-driven browser prototypes testing multi-agent workflows, cargo telemetry diagnostics, Monte Carlo routing, and local PDF tax parsing with zero backend lock-in.">
+    <meta property="og:description" content="Spec-driven browser prototypes testing 3D linear static FEA, multi-agent workflows, cargo telemetry diagnostics, Monte Carlo routing, and local PDF tax parsing with zero backend lock-in.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://clintbrownpm.github.io/labs/projects.html">
     <style>
@@ -228,7 +228,7 @@
         .showcase-desc {
             font-size: clamp(1rem, 1.6vw, 1.1875rem);
             line-height: 1.47;
-            max-width: 720px;
+            max-width: 740px;
             margin: 0 auto 24px;
         }
 
@@ -246,6 +246,10 @@
             font-size: 13px;
             color: var(--text-light-secondary);
             margin: 0 0 24px;
+        }
+
+        .tile-light .note-caption {
+            color: var(--text-dark-secondary);
         }
 
         /* --- Apple Pill Buttons --- */
@@ -306,7 +310,7 @@
             color: #ffffff;
         }
 
-        /* --- Kerf Spec Grid (Apple Pro Hardware Grid Style) --- */
+        /* --- Featured Spec Grid (Apple Pro Hardware Grid Style) --- */
         .spec-grid {
             display: grid;
             grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -381,7 +385,7 @@
         .tile-desc {
             font-size: 16px;
             line-height: 1.47;
-            margin: 0 0 24px;
+            margin: 0 0 20px;
         }
 
         .tag-line {
@@ -509,10 +513,10 @@
 
     <header class="hero">
         <div class="hero-inner">
-            <p class="eyebrow">Applied AI &amp; Systems Prototypes · 04 Builds</p>
+            <p class="eyebrow">Applied AI &amp; Systems Prototypes · 05 Builds</p>
             <h1>Spec-driven builds, engineered with LLMs.</h1>
             <p class="hero-lead">
-                Independent engineering sandbox built with publicly available feeds and deterministic simulated datasets. Designed to test multi-agent workflows, telemetry diagnostics, probabilistic routing, and local PDF tax parsing directly in the browser with zero backend lock-in.
+                Independent engineering sandbox built with publicly available feeds and deterministic simulated datasets. Designed to test browser 3D finite element analysis, multi-agent workflows, telemetry diagnostics, probabilistic routing, and local PDF tax parsing with zero backend lock-in.
             </p>
             <div class="meta-line">
                 <span>Single-File HTML</span>
@@ -526,56 +530,78 @@
 
     <main>
 
-        <!-- 01: KERF 54N1 (Full-Bleed Dark Showcase) -->
+        <!-- 01: PYFEA 3D (Full-Bleed Dark Showcase) -->
         <section class="showcase showcase-dark" aria-labelledby="proj-01">
             <div class="showcase-inner">
-                <p class="kicker">01 · Featured · Multi-Agent CAD &amp; Build Log</p>
-                <h2 id="proj-01">Kerf 54N1</h2>
+                <p class="kicker">01 · Featured · 3D Linear Static FEA</p>
+                <h2 id="proj-01">PyFEA 3D</h2>
                 <p class="showcase-desc">
-                    Autonomous burr coffee grinder hardware concept featuring a straight bean path, a load cell to weigh each dose, and a stepper-driven adjustment ring. Twenty-five role-scoped AI agents and an orchestrator generated the initial parametric 3D CAD build overnight, then reworked it following human sponsor review. Every action, decision, and rule check was logged and compiled into a standalone interactive replay.
+                    Zero-build, single-file 3D Linear Static Finite Element Analysis in your browser. Pairs a minimal floating-glass studio UI with an out-of-main-thread Web Worker Hex8 voxel mesher and matrix-free Geometric Multigrid PCG solver—plus optional opt-in Pyodide parity (NumPy, SciPy, scikit-fem) for cross-checking and export.
                 </p>
-                <p class="note-caption">Desktop recommended · ~80 MB self-contained replay — allow a moment to load</p>
+                <p class="note-caption">100% Local Processing · No geometry leaves the browser · Instant JS Web Worker startup</p>
 
                 <div class="cta-row">
-                    <a href="https://clintbrownpm.github.io/labs/Coffee/KERF_GRINDER_STORY_STANDALONE.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Replay</a>
-                    <a href="https://github.com/ClintBrownPM/labs/tree/main/Coffee" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Repository</a>
+                    <a href="https://clintbrownpm.github.io/labs/PyFEA/PyFEA%203D-Minimal%20UI.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
+                    <a href="https://github.com/ClintBrownPM/labs/blob/main/PyFEA/Readme.md" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View README</a>
                 </div>
 
                 <div class="spec-grid">
                     <div class="spec-cell">
-                        <span class="spec-label">Hardware Concept</span>
-                        <span class="spec-value">Straight bean path, load cell dosing, stepper ring</span>
+                        <span class="spec-label">Hex8 Voxel Mesher</span>
+                        <span class="spec-value">8–256 resolution Web Worker voxelizer with surface shell fallback</span>
                     </div>
                     <div class="spec-cell">
-                        <span class="spec-label">Agent Topology</span>
-                        <span class="spec-value">25 role-scoped AI agents + 1 orchestrator</span>
+                        <span class="spec-label">Solver Engine</span>
+                        <span class="spec-value">Matrix-free 27-node Geometric Multigrid PCG &amp; Jacobi-PCG</span>
                     </div>
                     <div class="spec-cell">
-                        <span class="spec-label">CAD Target</span>
-                        <span class="spec-value">Parametric 3D CAD (overnight run + human revision)</span>
+                        <span class="spec-label">CAD &amp; Mesh Import</span>
+                        <span class="spec-value">Built-in STL/OBJ + lazy OpenCASCADE WASM (STEP, IGES, BREP)</span>
                     </div>
                     <div class="spec-cell">
-                        <span class="spec-label">Replay Contents</span>
-                        <span class="spec-value">Story, film, timeline, agent comms, rule checks, BOM &amp; 3D model</span>
+                        <span class="spec-label">Python &amp; Exports</span>
+                        <span class="spec-value">Opt-in Pyodide (NumPy, SciPy, scikit-fem), CSV &amp; ParaView .vtk</span>
                     </div>
                 </div>
             </div>
         </section>
 
         <!-- 02 & 03: Two-Column Promo Grid -->
-        <section class="promo-grid" aria-label="Telemetry and Routing Prototypes">
+        <section class="promo-grid" aria-label="CAD and Freight Telemetry Prototypes">
 
-            <!-- 02: DATUMTRACE -->
+            <!-- 02: KERF 54N1 -->
             <article class="tile tile-light">
                 <div class="tile-body">
-                    <p class="kicker">02 · Freight Telemetry</p>
+                    <p class="kicker">02 · Multi-Agent CAD &amp; Build Log</p>
+                    <h2>Kerf 54N1</h2>
+                    <p class="tile-desc">
+                        Autonomous burr coffee grinder hardware concept with a straight bean path, load cell dosing, and stepper-driven adjustment ring. Twenty-five role-scoped AI agents and an orchestrator generated the parametric 3D CAD build overnight and reworked it after human review into a standalone interactive replay.
+                    </p>
+                    <p class="note-caption">Desktop recommended · ~80 MB self-contained replay</p>
+                    <div class="cta-row">
+                        <a href="https://clintbrownpm.github.io/labs/Coffee/KERF_GRINDER_STORY_STANDALONE.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Replay</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Coffee" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Repository</a>
+                    </div>
+                </div>
+                <div class="tag-line">
+                    <span class="pill-tag">25 Agents + Orchestrator</span>
+                    <span class="pill-tag">Parametric 3D CAD</span>
+                    <span class="pill-tag">BOM &amp; Rule Checks</span>
+                    <span class="pill-tag">Single-File HTML</span>
+                </div>
+            </article>
+
+            <!-- 03: DATUMTRACE -->
+            <article class="tile tile-dark">
+                <div class="tile-body">
+                    <p class="kicker">03 · Freight Telemetry</p>
                     <h2>DatumTrace</h2>
                     <p class="tile-desc">
                         Pre-acceptance diagnostic cargo telemetry engine for aerospace and semiconductor freight. Simulates chain-of-custody verification across a deterministic 2,500-record dataset using keyless OpenStreetMap routing and Leaflet overlays for shock, tilt, vibration, and humidity.
                     </p>
                     <div class="cta-row">
                         <a href="https://clintbrownpm.github.io/labs/Logistics/DatumTrace%20%E2%80%94%20Pre-Acceptance%20Cargo%20Diagnostics.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Demo</a>
-                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Logistics" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Logistics" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Code</a>
                     </div>
                 </div>
                 <div class="tag-line">
@@ -586,10 +612,15 @@
                 </div>
             </article>
 
-            <!-- 03: PIZZA DELIVERY -->
+        </section>
+
+        <!-- 04 & 05: Two-Column Promo Grid -->
+        <section class="promo-grid" aria-label="Routing and Tax Tooling Prototypes">
+
+            <!-- 04: PIZZA DELIVERY -->
             <article class="tile tile-dark">
                 <div class="tile-body">
-                    <p class="kicker">03 · Stochastic ETA &amp; Fallbacks</p>
+                    <p class="kicker">04 · Stochastic ETA &amp; Fallbacks</p>
                     <h2>Pizza Delivery Speed Probability</h2>
                     <p class="tile-desc">
                         Keyless, standalone delivery-time simulator that ranks fastest delivery options by UK postcode. Combines Monte Carlo simulation, OSRM routing, a 24-hour shop demand curve, traffic multipliers, and live London TfL disruption and weather feeds with static fallback pipelines.
@@ -607,30 +638,28 @@
                 </div>
             </article>
 
-        </section>
-
-        <!-- 04: TAXTOOLS (Full-Bleed Light Showcase) -->
-        <section class="showcase showcase-light" aria-labelledby="proj-04">
-            <div class="showcase-inner">
-                <p class="kicker">04 · Client-Side PDF Parser &amp; Tax Engine</p>
-                <h2 id="proj-04">TaxTools — UK Self Assessment Calculator</h2>
-                <p class="showcase-desc">
-                    Client-side PDF parser and UK Self Assessment tax engine built for local processing. Parses BDO payslips, P60s, and Morgan Stanley / E*TRADE statements directly in the browser under TCGA 1992 rules.
-                </p>
-
-                <div class="cta-row">
-                    <a href="https://clintbrownpm.github.io/labs/TaxTools/TaxTools.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
-                    <a href="https://clintbrownpm.github.io/labs/TaxTools/UK%20Tax%20Calculator%20%E2%80%94%20Explainer%20Video.html" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">Explainer</a>
-                    <a href="https://github.com/ClintBrownPM/labs/tree/main/TaxTools" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
+            <!-- 05: TAXTOOLS -->
+            <article class="tile tile-light">
+                <div class="tile-body">
+                    <p class="kicker">05 · Client-Side PDF Parser &amp; Tax Engine</p>
+                    <h2>TaxTools — UK Self Assessment Calculator</h2>
+                    <p class="tile-desc">
+                        Client-side PDF parser and UK Self Assessment tax engine built for local processing. Parses BDO payslips, P60s, and Morgan Stanley / E*TRADE statements directly in the browser under TCGA 1992 rules.
+                    </p>
+                    <div class="cta-row">
+                        <a href="https://clintbrownpm.github.io/labs/TaxTools/TaxTools.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
+                        <a href="https://clintbrownpm.github.io/labs/TaxTools/UK%20Tax%20Calculator%20%E2%80%94%20Explainer%20Video.html" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">Explainer</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/TaxTools" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
+                    </div>
                 </div>
-
                 <div class="tag-line">
                     <span class="pill-tag">BDO Payslips &amp; P60s</span>
                     <span class="pill-tag">Morgan Stanley / E*TRADE</span>
                     <span class="pill-tag">Local Processing</span>
                     <span class="pill-tag">TCGA 1992</span>
                 </div>
-            </div>
+            </article>
+
         </section>
 
     </main>
