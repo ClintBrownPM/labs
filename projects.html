@@ -4,30 +4,31 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clint Brown — Applied AI &amp; Systems Prototypes</title>
-    <meta name="description" content="Independent applied AI and engineering prototypes by Clint Brown: multi-agent CAD build logs, freight telemetry diagnostics, and stochastic routing.">
+    <meta name="description" content="Independent applied AI and engineering prototypes by Clint Brown: multi-agent CAD build logs, freight telemetry diagnostics, stochastic routing, and client-side UK tax tooling.">
     <meta property="og:title" content="Clint Brown // Labs — Applied AI &amp; Systems Prototypes">
-    <meta property="og:description" content="Spec-driven browser prototypes testing multi-agent workflows, cargo telemetry diagnostics, and Monte Carlo routing with zero backend lock-in.">
+    <meta property="og:description" content="Spec-driven browser prototypes testing multi-agent workflows, cargo telemetry diagnostics, Monte Carlo routing, and local PDF tax parsing with zero backend lock-in.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://clintbrownpm.github.io/labs/projects.html">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg: #000000;
-            --surface: #0e0e10;
-            --surface-elevated: #141417;
-            --border: #242429;
-            --border-hover: #3e3e46;
-            --text-primary: #f5f5f7;
-            --text-secondary: #a1a1aa;
-            --text-muted: #71717a;
-            --accent: #fcd032;
-            --accent-hover: #fcec60;
-            --accent-dim: rgba(252, 208, 50, 0.12);
-            --accent-border: rgba(252, 208, 50, 0.35);
-            --font-sans: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+            --bg-light: #ffffff;
+            --surface-light: #f5f5f7;
+            --surface-light-card: #ffffff;
+            --bg-dark: #000000;
+            --surface-dark: #161617;
+            --surface-dark-card: #1d1d1f;
+            --text-dark: #1d1d1f;
+            --text-dark-secondary: #6e6e73;
+            --text-light: #f5f5f7;
+            --text-light-secondary: #a1a1a6;
+            --border-light: #d2d2d7;
+            --border-dark: rgba(255, 255, 255, 0.14);
+            --blue: #0071e3;
+            --blue-hover: #0077ed;
+            --blue-link-dark: #2997ff;
+            --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            --gutter: 12px;
         }
 
         *, *::before, *::after {
@@ -35,19 +36,21 @@
         }
 
         html {
-            background-color: var(--bg);
-            color: var(--text-primary);
+            background-color: var(--bg-light);
+            color: var(--text-dark);
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+            scroll-behavior: smooth;
         }
 
         body {
-            font-family: var(--font-sans);
+            font-family: var(--font-text);
             margin: 0;
             padding: 0;
-            background-color: var(--bg);
-            color: var(--text-primary);
-            line-height: 1.6;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.47059;
+            letter-spacing: -0.022em;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
@@ -55,461 +58,447 @@
 
         a:focus-visible,
         button:focus-visible {
-            outline: 2px solid var(--accent);
-            outline-offset: 2px;
+            outline: 2px solid var(--blue);
+            outline-offset: 3px;
         }
 
-        .container {
-            width: 100%;
-            max-width: 1120px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* --- Top Navigation --- */
-        .topbar {
-            border-bottom: 1px solid var(--border);
-            background: rgba(0, 0, 0, 0.9);
-            backdrop-filter: blur(10px);
+        /* --- Global Navigation (Apple 44px translucent bar) --- */
+        .globalnav {
             position: sticky;
             top: 0;
-            z-index: 10;
+            z-index: 100;
+            height: 44px;
+            background: rgba(251, 251, 253, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            -webkit-backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
         }
 
-        .topbar-inner {
+        .globalnav-inner {
+            max-width: 1024px;
+            height: 100%;
+            margin: 0 auto;
+            padding: 0 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 16px;
-            min-height: 64px;
-            padding: 10px 0;
-            flex-wrap: wrap;
         }
 
         .brand {
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
+            font-size: 14px;
             font-weight: 600;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            color: var(--text-primary);
+            letter-spacing: -0.01em;
+            color: var(--text-dark);
             text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-dot {
-            width: 8px;
-            height: 8px;
-            background-color: var(--accent);
-            border-radius: 50%;
-            display: inline-block;
+            white-space: nowrap;
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 22px;
-            flex-wrap: wrap;
+            gap: 28px;
         }
 
         .nav-links a {
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: -0.01em;
+            color: rgba(0, 0, 0, 0.8);
             text-decoration: none;
-            transition: color 0.15s ease;
+            transition: color 0.2s ease;
         }
 
         .nav-links a:hover {
-            color: var(--accent);
+            color: #000000;
         }
 
-        /* --- Hero --- */
-        header {
-            padding: 72px 0 56px;
-            border-bottom: 1px solid var(--border);
+        /* --- Hero Section --- */
+        .hero {
+            background: var(--bg-light);
+            text-align: center;
+            padding: 72px 24px 64px;
+        }
+
+        .hero-inner {
+            max-width: 780px;
+            margin: 0 auto;
         }
 
         .eyebrow {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            font-weight: 500;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--accent);
-            margin: 0 0 16px;
-        }
-
-        header h1 {
-            font-size: clamp(2.1rem, 4.5vw, 3.25rem);
-            font-weight: 700;
-            letter-spacing: -0.025em;
-            line-height: 1.12;
-            margin: 0 0 20px;
-            color: var(--text-primary);
-            max-width: 780px;
-        }
-
-        .lead {
-            font-size: 1.08rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            max-width: 700px;
-            margin: 0 0 28px;
-        }
-
-        .meta-strip {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .meta-pill {
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            color: var(--text-secondary);
-            background: var(--surface);
-            border: 1px solid var(--border);
-            padding: 6px 12px;
-            border-radius: 4px;
-        }
-
-        /* --- Main Projects Section --- */
-        main {
-            flex: 1;
-            padding: 56px 0 80px;
-        }
-
-        .section-header {
-            display: flex;
-            align-items: baseline;
-            justify-content: space-between;
-            margin-bottom: 28px;
-            gap: 16px;
-        }
-
-        .section-header h2 {
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
+            font-size: 14px;
             font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--text-secondary);
-            margin: 0;
+            letter-spacing: -0.01em;
+            color: var(--text-dark-secondary);
+            margin: 0 0 10px;
         }
 
-        .section-count {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--text-muted);
-        }
-
-        .project-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 24px;
-        }
-
-        .project-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 32px;
-            display: flex;
-            flex-direction: column;
-            transition: border-color 0.2s ease, background-color 0.2s ease;
-        }
-
-        .project-card:hover {
-            border-color: var(--border-hover);
-            background: var(--surface-elevated);
-        }
-
-        .project-card.featured {
-            grid-column: 1 / -1;
-            border-color: var(--accent-border);
-            background: linear-gradient(180deg, #121215 0%, #0c0c0e 100%);
-        }
-
-        .project-card.featured:hover {
-            border-color: var(--accent);
-        }
-
-        .featured-layout {
-            display: grid;
-            grid-template-columns: 1.45fr 1fr;
-            gap: 36px;
-            align-items: start;
-        }
-
-        .card-top {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 12px;
-            margin-bottom: 18px;
-        }
-
-        .project-index {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 5.2vw, 3.5rem);
             font-weight: 600;
-            color: var(--accent);
-            letter-spacing: 0.08em;
+            line-height: 1.07143;
+            letter-spacing: -0.03em;
+            color: var(--text-dark);
+            margin: 0 0 18px;
         }
 
-        .project-domain {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            padding: 4px 10px;
-            border-radius: 3px;
-        }
-
-        .project-card h3 {
-            font-size: 1.5rem;
-            font-weight: 700;
-            letter-spacing: -0.015em;
-            margin: 0 0 14px;
-            color: var(--text-primary);
-            line-height: 1.25;
-        }
-
-        .project-card.featured h3 {
-            font-size: 1.8rem;
-        }
-
-        .project-desc {
-            font-size: 0.96rem;
-            color: var(--text-secondary);
-            margin: 0 0 22px;
+        .hero-lead {
+            font-size: clamp(1.05rem, 1.8vw, 1.3125rem);
             font-weight: 400;
+            line-height: 1.381;
+            letter-spacing: 0.004em;
+            color: var(--text-dark-secondary);
+            margin: 0 auto 24px;
+            max-width: 680px;
         }
 
-        /* --- Specs Box --- */
-        .spec-panel {
-            background: rgba(0, 0, 0, 0.55);
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 20px;
+        .meta-line {
+            font-size: 13px;
+            color: var(--text-dark-secondary);
+            display: inline-flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px 18px;
         }
 
-        .spec-panel-title {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin: 0 0 14px;
-        }
-
-        .spec-list {
-            list-style: none;
-            margin: 0;
-            padding: 0;
-            display: grid;
-            gap: 10px;
-        }
-
-        .spec-list li {
-            display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            font-size: 0.86rem;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #1b1b20;
-        }
-
-        .spec-list li:last-child {
-            padding-bottom: 0;
-            border-bottom: none;
-        }
-
-        .spec-key {
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--text-muted);
+        .meta-line span {
             white-space: nowrap;
         }
 
-        .spec-val {
-            color: var(--text-primary);
-            text-align: right;
-            font-weight: 400;
+        /* --- Main Stack --- */
+        main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: var(--gutter);
+            padding-bottom: var(--gutter);
+            background: var(--bg-light);
         }
 
-        .tag-row {
+        /* --- Full-Bleed Showcase Sections --- */
+        .showcase {
+            width: 100%;
+            padding: 72px 24px;
+            text-align: center;
+        }
+
+        .showcase-dark {
+            background: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        .showcase-light {
+            background: var(--surface-light);
+            color: var(--text-dark);
+        }
+
+        .showcase-inner {
+            max-width: 980px;
+            margin: 0 auto;
+        }
+
+        .kicker {
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            margin: 0 0 10px;
+        }
+
+        .showcase-dark .kicker,
+        .tile-dark .kicker {
+            color: var(--text-light-secondary);
+        }
+
+        .showcase-light .kicker,
+        .tile-light .kicker {
+            color: var(--text-dark-secondary);
+        }
+
+        .showcase h2 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 4.4vw, 3.25rem);
+            font-weight: 600;
+            line-height: 1.08;
+            letter-spacing: -0.028em;
+            margin: 0 0 14px;
+        }
+
+        .showcase-desc {
+            font-size: clamp(1rem, 1.6vw, 1.1875rem);
+            line-height: 1.47;
+            max-width: 720px;
+            margin: 0 auto 24px;
+        }
+
+        .showcase-dark .showcase-desc,
+        .tile-dark .tile-desc {
+            color: var(--text-light-secondary);
+        }
+
+        .showcase-light .showcase-desc,
+        .tile-light .tile-desc {
+            color: var(--text-dark-secondary);
+        }
+
+        .note-caption {
+            font-size: 13px;
+            color: var(--text-light-secondary);
+            margin: 0 0 24px;
+        }
+
+        /* --- Apple Pill Buttons --- */
+        .cta-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
-            margin-top: auto;
-            margin-bottom: 24px;
-        }
-
-        .tag {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            color: var(--text-secondary);
-            background: #17171b;
-            border: 1px solid var(--border);
-            padding: 4px 9px;
-            border-radius: 3px;
-        }
-
-        .load-note {
-            display: inline-flex;
             align-items: center;
-            gap: 8px;
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            color: var(--accent);
-            background: var(--accent-dim);
-            border: 1px solid var(--accent-border);
-            padding: 6px 12px;
-            border-radius: 4px;
-            margin-bottom: 20px;
-        }
-
-        /* --- Actions --- */
-        .button-group {
-            display: flex;
-            flex-wrap: wrap;
+            justify-content: center;
             gap: 12px;
-            margin-top: 4px;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
+            padding: 11px 22px;
+            border-radius: 980px;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.17648;
+            letter-spacing: -0.016em;
             text-decoration: none;
-            padding: 10px 18px;
-            border-radius: 5px;
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
-            font-weight: 600;
-            letter-spacing: 0.02em;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
             cursor: pointer;
-        }
-
-        .btn svg {
-            width: 15px;
-            height: 15px;
-            flex-shrink: 0;
+            white-space: nowrap;
         }
 
         .btn-primary {
-            background-color: var(--accent);
-            color: #000000;
-            border: 1px solid var(--accent);
+            background: var(--blue);
+            color: #ffffff;
+            border: 1px solid var(--blue);
         }
 
         .btn-primary:hover {
-            background-color: var(--accent-hover);
-            border-color: var(--accent-hover);
-            transform: translateY(-1px);
+            background: var(--blue-hover);
+            border-color: var(--blue-hover);
         }
 
-        .btn-secondary {
-            background-color: transparent;
-            color: var(--text-primary);
-            border: 1px solid var(--border-hover);
+        .btn-outline-dark {
+            background: transparent;
+            color: var(--blue-link-dark);
+            border: 1px solid var(--blue-link-dark);
         }
 
-        .btn-secondary:hover {
-            border-color: var(--text-primary);
-            background-color: rgba(255, 255, 255, 0.05);
-            transform: translateY(-1px);
+        .btn-outline-dark:hover {
+            background: var(--blue-link-dark);
+            color: #ffffff;
         }
 
-        /* --- Footer --- */
+        .btn-outline-light {
+            background: transparent;
+            color: var(--blue);
+            border: 1px solid var(--blue);
+        }
+
+        .btn-outline-light:hover {
+            background: var(--blue);
+            color: #ffffff;
+        }
+
+        /* --- Kerf Spec Grid (Apple Pro Hardware Grid Style) --- */
+        .spec-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 44px;
+            text-align: left;
+        }
+
+        .spec-cell {
+            background: var(--surface-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: 18px;
+            padding: 20px 22px;
+        }
+
+        .spec-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-light-secondary);
+            margin-bottom: 6px;
+        }
+
+        .spec-value {
+            display: block;
+            font-size: 14px;
+            line-height: 1.42;
+            color: var(--text-light);
+        }
+
+        /* --- 2-Column Apple Promo Grid --- */
+        .promo-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: var(--gutter);
+            padding: 0 var(--gutter);
+        }
+
+        .tile {
+            padding: 58px 36px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 480px;
+        }
+
+        .tile-light {
+            background: var(--surface-light);
+            color: var(--text-dark);
+        }
+
+        .tile-dark {
+            background: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        .tile-body {
+            max-width: 500px;
+        }
+
+        .tile h2 {
+            font-family: var(--font-display);
+            font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+            font-weight: 600;
+            line-height: 1.1;
+            letter-spacing: -0.025em;
+            margin: 0 0 12px;
+        }
+
+        .tile-desc {
+            font-size: 16px;
+            line-height: 1.47;
+            margin: 0 0 24px;
+        }
+
+        .tag-line {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 28px;
+        }
+
+        .pill-tag {
+            font-size: 12px;
+            padding: 5px 12px;
+            border-radius: 980px;
+        }
+
+        .tile-light .pill-tag,
+        .showcase-light .pill-tag {
+            background: rgba(0, 0, 0, 0.05);
+            color: var(--text-dark-secondary);
+        }
+
+        .tile-dark .pill-tag {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-light-secondary);
+        }
+
+        /* --- Footer (Apple #f5f5f7 compact legal bar) --- */
         footer {
-            border-top: 1px solid var(--border);
-            padding: 32px 0;
-            background: var(--bg);
+            background: var(--surface-light);
+            color: var(--text-dark-secondary);
+            font-size: 12px;
+            line-height: 1.33337;
+            padding: 24px 22px 32px;
         }
 
         .footer-inner {
+            max-width: 1024px;
+            margin: 0 auto;
+        }
+
+        .footer-note {
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .footer-bottom {
             display: flex;
             align-items: center;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 16px;
-            font-family: var(--font-mono);
-            font-size: 0.78rem;
-            color: var(--text-muted);
+            gap: 12px 24px;
         }
 
         .footer-links {
             display: flex;
             flex-wrap: wrap;
-            gap: 20px;
+            gap: 8px 20px;
         }
 
         .footer-links a {
-            color: var(--text-secondary);
+            color: #424245;
             text-decoration: none;
-            transition: color 0.15s ease;
         }
 
         .footer-links a:hover {
-            color: var(--accent);
+            text-decoration: underline;
         }
 
         /* --- Responsive --- */
         @media (max-width: 900px) {
-            .featured-layout {
-                grid-template-columns: 1fr;
-                gap: 24px;
+            .spec-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
-            .project-grid {
+            .promo-grid {
                 grid-template-columns: 1fr;
+                padding: 0;
+            }
+            .tile {
+                min-height: auto;
+                padding: 52px 24px;
             }
         }
 
         @media (max-width: 600px) {
-            header {
-                padding: 48px 0 40px;
+            .globalnav-inner {
+                padding: 0 16px;
             }
             .nav-links {
-                gap: 14px;
+                gap: 16px;
             }
-            .project-card {
-                padding: 24px;
+            .hero {
+                padding: 52px 20px 44px;
             }
-            .button-group {
+            .showcase {
+                padding: 52px 20px;
+            }
+            .spec-grid {
+                grid-template-columns: 1fr;
+            }
+            .cta-row {
                 flex-direction: column;
+                width: 100%;
             }
             .btn {
                 width: 100%;
-            }
-            .spec-list li {
-                flex-direction: column;
-                gap: 4px;
-            }
-            .spec-val {
-                text-align: left;
+                max-width: 280px;
             }
         }
     </style>
 </head>
 <body>
 
-    <nav class="topbar" aria-label="Primary">
-        <div class="container topbar-inner">
-            <a href="./projects.html" class="brand">
-                <span class="brand-dot" aria-hidden="true"></span>
-                Clint Brown // Labs
-            </a>
+    <nav class="globalnav" aria-label="Primary">
+        <div class="globalnav-inner">
+            <a href="./projects.html" class="brand">Clint Brown // Labs</a>
             <div class="nav-links">
                 <a href="https://clintbrown.co.uk" target="_blank" rel="noopener noreferrer">clintbrown.co.uk</a>
                 <a href="https://github.com/ClintBrownPM" target="_blank" rel="noopener noreferrer">GitHub</a>
@@ -518,184 +507,147 @@
         </div>
     </nav>
 
-    <header>
-        <div class="container">
-            <p class="eyebrow">Applied AI &amp; Systems Prototypes</p>
+    <header class="hero">
+        <div class="hero-inner">
+            <p class="eyebrow">Applied AI &amp; Systems Prototypes · 04 Builds</p>
             <h1>Spec-driven builds, engineered with LLMs.</h1>
-            <p class="lead">
-                Independent engineering sandbox built with publicly available feeds and deterministic simulated datasets. Designed to test multi-agent workflows, telemetry diagnostics, and probabilistic routing directly in the browser with zero backend lock-in.
+            <p class="hero-lead">
+                Independent engineering sandbox built with publicly available feeds and deterministic simulated datasets. Designed to test multi-agent workflows, telemetry diagnostics, probabilistic routing, and local PDF tax parsing directly in the browser with zero backend lock-in.
             </p>
-            <div class="meta-strip">
-                <span class="meta-pill">Single-File HTML</span>
-                <span class="meta-pill">Client-Side Execution</span>
-                <span class="meta-pill">Keyless APIs &amp; Fallbacks</span>
+            <div class="meta-line">
+                <span>Single-File HTML</span>
+                <span>·</span>
+                <span>Client-Side Execution</span>
+                <span>·</span>
+                <span>Keyless APIs &amp; Fallbacks</span>
             </div>
         </div>
     </header>
 
     <main>
-        <div class="container">
-            <div class="section-header">
-                <h2>Selected Builds</h2>
-                <span class="section-count">03 Projects</span>
+
+        <!-- 01: KERF 54N1 (Full-Bleed Dark Showcase) -->
+        <section class="showcase showcase-dark" aria-labelledby="proj-01">
+            <div class="showcase-inner">
+                <p class="kicker">01 · Featured · Multi-Agent CAD &amp; Build Log</p>
+                <h2 id="proj-01">Kerf 54N1</h2>
+                <p class="showcase-desc">
+                    Autonomous burr coffee grinder hardware concept featuring a straight bean path, a load cell to weigh each dose, and a stepper-driven adjustment ring. Twenty-five role-scoped AI agents and an orchestrator generated the initial parametric 3D CAD build overnight, then reworked it following human sponsor review. Every action, decision, and rule check was logged and compiled into a standalone interactive replay.
+                </p>
+                <p class="note-caption">Desktop recommended · ~80 MB self-contained replay — allow a moment to load</p>
+
+                <div class="cta-row">
+                    <a href="https://clintbrownpm.github.io/labs/Coffee/KERF_GRINDER_STORY_STANDALONE.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Replay</a>
+                    <a href="https://github.com/ClintBrownPM/labs/tree/main/Coffee" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Repository</a>
+                </div>
+
+                <div class="spec-grid">
+                    <div class="spec-cell">
+                        <span class="spec-label">Hardware Concept</span>
+                        <span class="spec-value">Straight bean path, load cell dosing, stepper ring</span>
+                    </div>
+                    <div class="spec-cell">
+                        <span class="spec-label">Agent Topology</span>
+                        <span class="spec-value">25 role-scoped AI agents + 1 orchestrator</span>
+                    </div>
+                    <div class="spec-cell">
+                        <span class="spec-label">CAD Target</span>
+                        <span class="spec-value">Parametric 3D CAD (overnight run + human revision)</span>
+                    </div>
+                    <div class="spec-cell">
+                        <span class="spec-label">Replay Contents</span>
+                        <span class="spec-value">Story, film, timeline, agent comms, rule checks, BOM &amp; 3D model</span>
+                    </div>
+                </div>
             </div>
+        </section>
 
-            <div class="project-grid">
+        <!-- 02 & 03: Two-Column Promo Grid -->
+        <section class="promo-grid" aria-label="Telemetry and Routing Prototypes">
 
-                <!-- 01: KERF 54N1 -->
-                <article class="project-card featured">
-                    <div class="card-top">
-                        <span class="project-index">01 // FEATURED</span>
-                        <span class="project-domain">Multi-Agent CAD &amp; Build Log</span>
-                    </div>
-
-                    <div class="featured-layout">
-                        <div>
-                            <h3>Kerf 54N1 — Autonomous Burr Grinder Design</h3>
-                            <p class="project-desc">
-                                Hardware design concept for a burr coffee grinder featuring a straight bean path, a load cell to weigh each dose, and a stepper-driven adjustment ring. Twenty-five role-scoped AI agents and an orchestrator generated the initial parametric 3D CAD build overnight, then reworked it following human sponsor review. Every action, decision, and rule check was logged and compiled into a standalone interactive replay.
-                            </p>
-
-                            <div class="load-note" role="note">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true">
-                                    <circle cx="12" cy="12" r="10"></circle>
-                                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                                </svg>
-                                Desktop recommended · ~80 MB self-contained replay — allow a moment to load
-                            </div>
-
-                            <div class="button-group">
-                                <a href="https://clintbrownpm.github.io/labs/Coffee/KERF_GRINDER_STORY_STANDALONE.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                        <polyline points="15 3 21 3 21 9"></polyline>
-                                        <line x1="10" y1="14" x2="21" y2="3"></line>
-                                    </svg>
-                                    Launch Replay
-                                </a>
-                                <a href="https://github.com/ClintBrownPM/labs/tree/main/Coffee" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <polyline points="16 18 22 12 16 6"></polyline>
-                                        <polyline points="8 6 2 12 8 18"></polyline>
-                                    </svg>
-                                    View Repository
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="spec-panel">
-                            <p class="spec-panel-title">Logged Artifacts &amp; Architecture</p>
-                            <ul class="spec-list">
-                                <li>
-                                    <span class="spec-key">Hardware Concept</span>
-                                    <span class="spec-val">Straight bean path, load cell dosing, stepper ring</span>
-                                </li>
-                                <li>
-                                    <span class="spec-key">Agent Topology</span>
-                                    <span class="spec-val">25 role-scoped AI agents + 1 orchestrator</span>
-                                </li>
-                                <li>
-                                    <span class="spec-key">CAD Target</span>
-                                    <span class="spec-val">Parametric 3D CAD (overnight run + human revision)</span>
-                                </li>
-                                <li>
-                                    <span class="spec-key">Replay Contents</span>
-                                    <span class="spec-val">Story, film, timeline, agent comms, rule checks, BOM &amp; 3D model</span>
-                                </li>
-                            </ul>
-                        </div>
-                    </div>
-                </article>
-
-                <!-- 02: DATUMTRACE -->
-                <article class="project-card">
-                    <div class="card-top">
-                        <span class="project-index">02</span>
-                        <span class="project-domain">Freight Telemetry</span>
-                    </div>
-
-                    <h3>DatumTrace: Pre-Acceptance Cargo Diagnostics</h3>
-                    <p class="project-desc">
-                        Diagnostic cargo telemetry engine for aerospace and semiconductor freight. Simulates chain-of-custody verification across a deterministic 2,500-record dataset using keyless OpenStreetMap routing and Leaflet overlays for shock, tilt, vibration, and humidity to assess shipment integrity before acceptance.
+            <!-- 02: DATUMTRACE -->
+            <article class="tile tile-light">
+                <div class="tile-body">
+                    <p class="kicker">02 · Freight Telemetry</p>
+                    <h2>DatumTrace</h2>
+                    <p class="tile-desc">
+                        Pre-acceptance diagnostic cargo telemetry engine for aerospace and semiconductor freight. Simulates chain-of-custody verification across a deterministic 2,500-record dataset using keyless OpenStreetMap routing and Leaflet overlays for shock, tilt, vibration, and humidity.
                     </p>
-
-                    <div class="tag-row">
-                        <span class="tag">2,500-Record Dataset</span>
-                        <span class="tag">Leaflet / OSM</span>
-                        <span class="tag">Shock &amp; Tilt Telemetry</span>
-                        <span class="tag">Single-File HTML</span>
+                    <div class="cta-row">
+                        <a href="https://clintbrownpm.github.io/labs/Logistics/DatumTrace%20%E2%80%94%20Pre-Acceptance%20Cargo%20Diagnostics.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Demo</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Logistics" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
                     </div>
+                </div>
+                <div class="tag-line">
+                    <span class="pill-tag">2,500-Record Dataset</span>
+                    <span class="pill-tag">Leaflet / OSM</span>
+                    <span class="pill-tag">Shock &amp; Tilt Telemetry</span>
+                    <span class="pill-tag">Single-File HTML</span>
+                </div>
+            </article>
 
-                    <div class="button-group">
-                        <a href="https://clintbrownpm.github.io/labs/Logistics/DatumTrace%20%E2%80%94%20Pre-Acceptance%20Cargo%20Diagnostics.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                <polyline points="15 3 21 3 21 9"></polyline>
-                                <line x1="10" y1="14" x2="21" y2="3"></line>
-                            </svg>
-                            Launch Demo
-                        </a>
-                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Logistics" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <polyline points="16 18 22 12 16 6"></polyline>
-                                <polyline points="8 6 2 12 8 18"></polyline>
-                            </svg>
-                            View Code
-                        </a>
-                    </div>
-                </article>
-
-                <!-- 03: PIZZA DELIVERY -->
-                <article class="project-card">
-                    <div class="card-top">
-                        <span class="project-index">03</span>
-                        <span class="project-domain">Stochastic ETA &amp; Fallbacks</span>
-                    </div>
-
-                    <h3>Pizza Delivery Speed Probability</h3>
-                    <p class="project-desc">
+            <!-- 03: PIZZA DELIVERY -->
+            <article class="tile tile-dark">
+                <div class="tile-body">
+                    <p class="kicker">03 · Stochastic ETA &amp; Fallbacks</p>
+                    <h2>Pizza Delivery Speed Probability</h2>
+                    <p class="tile-desc">
                         Keyless, standalone delivery-time simulator that ranks fastest delivery options by UK postcode. Combines Monte Carlo simulation, OSRM routing, a 24-hour shop demand curve, traffic multipliers, and live London TfL disruption and weather feeds with static fallback pipelines.
                     </p>
-
-                    <div class="tag-row">
-                        <span class="tag">Monte Carlo</span>
-                        <span class="tag">OSRM + Leaflet</span>
-                        <span class="tag">Live TfL &amp; Weather</span>
-                        <span class="tag">Static Fallbacks</span>
+                    <div class="cta-row">
+                        <a href="https://clintbrownpm.github.io/labs/pizza-delivery/" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Demo</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/pizza-delivery" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Code</a>
                     </div>
+                </div>
+                <div class="tag-line">
+                    <span class="pill-tag">Monte Carlo</span>
+                    <span class="pill-tag">OSRM + Leaflet</span>
+                    <span class="pill-tag">Live TfL &amp; Weather</span>
+                    <span class="pill-tag">Static Fallbacks</span>
+                </div>
+            </article>
 
-                    <div class="button-group">
-                        <a href="https://clintbrownpm.github.io/labs/pizza-delivery/" class="btn btn-primary" target="_blank" rel="noopener noreferrer">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-                                <polyline points="15 3 21 3 21 9"></polyline>
-                                <line x1="10" y1="14" x2="21" y2="3"></line>
-                            </svg>
-                            Launch Demo
-                        </a>
-                        <a href="https://github.com/ClintBrownPM/labs/tree/main/pizza-delivery" class="btn btn-secondary" target="_blank" rel="noopener noreferrer">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <polyline points="16 18 22 12 16 6"></polyline>
-                                <polyline points="8 6 2 12 8 18"></polyline>
-                            </svg>
-                            View Code
-                        </a>
-                    </div>
-                </article>
+        </section>
 
+        <!-- 04: TAXTOOLS (Full-Bleed Light Showcase) -->
+        <section class="showcase showcase-light" aria-labelledby="proj-04">
+            <div class="showcase-inner">
+                <p class="kicker">04 · Client-Side PDF Parser &amp; Tax Engine</p>
+                <h2 id="proj-04">TaxTools — UK Self Assessment Calculator</h2>
+                <p class="showcase-desc">
+                    Client-side PDF parser and UK Self Assessment tax engine built for local processing. Parses BDO payslips, P60s, and Morgan Stanley / E*TRADE statements directly in the browser under TCGA 1992 rules.
+                </p>
+
+                <div class="cta-row">
+                    <a href="https://clintbrownpm.github.io/labs/TaxTools/TaxTools.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
+                    <a href="https://clintbrownpm.github.io/labs/TaxTools/UK%20Tax%20Calculator%20%E2%80%94%20Explainer%20Video.html" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">Explainer</a>
+                    <a href="https://github.com/ClintBrownPM/labs/tree/main/TaxTools" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
+                </div>
+
+                <div class="tag-line">
+                    <span class="pill-tag">BDO Payslips &amp; P60s</span>
+                    <span class="pill-tag">Morgan Stanley / E*TRADE</span>
+                    <span class="pill-tag">Local Processing</span>
+                    <span class="pill-tag">TCGA 1992</span>
+                </div>
             </div>
-        </div>
+        </section>
+
     </main>
 
     <footer>
-        <div class="container footer-inner">
-            <span>Clint Brown · Static GitHub Pages Build</span>
-            <div class="footer-links">
-                <a href="https://clintbrown.co.uk" target="_blank" rel="noopener noreferrer">Website</a>
-                <a href="https://github.com/ClintBrownPM" target="_blank" rel="noopener noreferrer">GitHub</a>
-                <a href="https://github.com/ClintBrownPM/labs" target="_blank" rel="noopener noreferrer">Labs Repo</a>
-                <a href="https://www.linkedin.com/in/clintbrown3d" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <div class="footer-inner">
+            <div class="footer-note">
+                Independent applied AI and engineering prototypes built on personal hardware using public feeds and deterministic simulated datasets.
+            </div>
+            <div class="footer-bottom">
+                <span>Clint Brown · Static GitHub Pages Build</span>
+                <div class="footer-links">
+                    <a href="https://clintbrown.co.uk" target="_blank" rel="noopener noreferrer">Website</a>
+                    <a href="https://github.com/ClintBrownPM" target="_blank" rel="noopener noreferrer">GitHub</a>
+                    <a href="https://github.com/ClintBrownPM/labs" target="_blank" rel="noopener noreferrer">Labs Repo</a>
+                    <a href="https://www.linkedin.com/in/clintbrown3d" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                </div>
             </div>
         </div>
     </footer>
