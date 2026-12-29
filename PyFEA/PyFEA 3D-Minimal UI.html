@@ -212,6 +212,63 @@
       opacity: 1 !important;
       pointer-events: auto !important;
     }
+
+    /* Interactive 3D ViewCube */
+    .viewcube-scene {
+      width: 68px;
+      height: 68px;
+      perspective: 320px;
+      touch-action: none;
+    }
+    .viewcube {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+    .viewcube-face {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      background: var(--glass-solid);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      border-radius: 7px;
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      user-select: none;
+      backface-visibility: visible;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .viewcube-face span.axis-tag {
+      font-family: 'SF Mono', 'JetBrains Mono', ui-monospace, monospace;
+      font-size: 8px;
+      font-weight: 500;
+      opacity: 0.55;
+      letter-spacing: 0;
+    }
+    .viewcube-face:hover {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .viewcube-face:hover span.axis-tag {
+      opacity: 0.9;
+    }
+    .vc-front  { transform: translateZ(34px); }
+    .vc-back   { transform: rotateY(180deg) translateZ(34px); }
+    .vc-right  { transform: rotateY(90deg) translateZ(34px); }
+    .vc-left   { transform: rotateY(-90deg) translateZ(34px); }
+    .vc-top    { transform: rotateX(90deg) translateZ(34px); }
+    .vc-bottom { transform: rotateX(-90deg) translateZ(34px); }
   </style>
 </head>
 <body class="relative h-screen w-screen overflow-hidden select-none">
@@ -287,8 +344,9 @@
       </button>
 
       <!-- Export / Share Popover Trigger -->
-      <button id="btnExportMenu" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Export & Code">
+      <button id="btnExportMenu" type="button" class="h-7 px-2.5 rounded-full flex items-center gap-1.5 text-[12px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Export Results & Code">
         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+        <span class="hidden sm:inline">Export</span>
       </button>
 
       <!-- Primary Apple Blue Solve Pill -->
@@ -297,14 +355,27 @@
       </button>
 
       <!-- Export Popover Menu -->
-      <div id="exportMenu" class="hidden absolute top-12 right-0 w-52 glass-menu rounded-2xl p-1.5 text-[12px] z-40">
+      <div id="exportMenu" class="hidden absolute top-12 right-0 w-56 glass-menu rounded-2xl p-1.5 text-[12px] z-40">
+        <button id="btnExportHTML" type="button" disabled class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between font-medium text-[var(--accent)] hover:bg-[var(--accent)]/10 disabled:opacity-40 disabled:cursor-not-allowed transition">
+          <span id="lblExportHTML">Export Interactive HTML</span>
+          <span class="text-[10px] font-mono opacity-80">.html</span>
+        </button>
+        <div class="ui-divider my-1 mx-2"></div>
         <button id="btnExportCSV" type="button" disabled class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-[var(--text-primary)] hover:bg-[var(--well-bg)] disabled:opacity-40 disabled:cursor-not-allowed transition">
-          <span>Export CSV</span>
+          <span>Export Results CSV</span>
           <span class="text-[10px] font-mono text-[var(--text-tertiary)]">.csv</span>
         </button>
         <button id="btnExportVTK" type="button" disabled class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-[var(--text-primary)] hover:bg-[var(--well-bg)] disabled:opacity-40 disabled:cursor-not-allowed transition">
-          <span>Export ParaView VTK</span>
+          <span id="lblExportVTK">Export ParaView VTK</span>
           <span class="text-[10px] font-mono text-[var(--text-tertiary)]">.vtk</span>
+        </button>
+        <button id="btnExportJSON" type="button" disabled class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-[var(--text-primary)] hover:bg-[var(--well-bg)] disabled:opacity-40 disabled:cursor-not-allowed transition">
+          <span>Export Summary JSON</span>
+          <span class="text-[10px] font-mono text-[var(--text-tertiary)]">.json</span>
+        </button>
+        <button id="btnExportPNG" type="button" class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition">
+          <span>Save Snapshot PNG</span>
+          <span class="text-[10px] font-mono text-[var(--text-tertiary)]">.png</span>
         </button>
         <div class="ui-divider my-1 mx-2"></div>
         <button id="btnViewPython" type="button" class="w-full px-3 py-2 rounded-xl text-left flex items-center justify-between text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition">
@@ -461,6 +532,24 @@
           </div>
         </div>
         <input id="deformSlider" type="range" min="0" max="60" step="1" value="20" class="w-full" />
+
+        <!-- One-Click Export Results Row (Shown Post-Solve) -->
+        <div class="pt-2 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-medium text-[var(--text-secondary)]">Export Results</span>
+            <span id="exportScopeHint" class="text-[9.5px] font-mono text-[var(--text-tertiary)]">Full</span>
+          </div>
+          <button id="btnQuickExpHTML" type="button" class="w-full h-8 px-3 rounded-xl bg-[var(--accent)]/12 hover:bg-[var(--accent)] text-[var(--accent)] hover:text-white text-[11px] font-semibold flex items-center justify-between transition" title="Export a standalone, offline-ready single-page HTML 3D results viewer">
+            <span id="lblQuickExpHTML">Interactive HTML Report</span>
+            <span class="text-[10px] font-mono opacity-80">.html</span>
+          </button>
+          <div class="grid grid-cols-4 gap-1">
+            <button id="btnQuickExpCSV" type="button" class="h-7 rounded-lg ui-well text-[10px] font-mono font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition" title="Export all nodal displacements and stresses as CSV">CSV</button>
+            <button id="btnQuickExpVTK" type="button" class="h-7 rounded-lg ui-well text-[10px] font-mono font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition" title="Export ParaView VTK mesh with results">VTK</button>
+            <button id="btnQuickExpJSON" type="button" class="h-7 rounded-lg ui-well text-[10px] font-mono font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition" title="Export simulation KPIs and setup summary as JSON">JSON</button>
+            <button id="btnQuickExpPNG" type="button" class="h-7 rounded-lg ui-well text-[10px] font-mono font-medium text-[var(--text-primary)] hover:bg-[var(--accent)] hover:text-white transition" title="Save current 3D viewport snapshot with legend as PNG">PNG</button>
+          </div>
+        </div>
       </div>
 
       <!-- PROGRESSIVE DISCLOSURE LINK -->
@@ -678,6 +767,26 @@
     </div>
   </div>
 
+  <!-- ==================== FLOATING 3D VIEWCUBE (TOP-RIGHT) ==================== -->
+  <div id="viewCubeContainer" class="fixed top-16 right-3.5 z-20 flex flex-col items-center gap-1.5 transition-[right] duration-300">
+    <div class="glass-pill rounded-2xl p-3 flex items-center justify-center">
+      <div id="viewCubeScene" class="viewcube-scene" title="Click a face to snap view · Drag to orbit">
+        <div id="viewCube" class="viewcube">
+          <button type="button" data-view="front"  class="viewcube-face vc-front">FRONT<span class="axis-tag">+Z</span></button>
+          <button type="button" data-view="back"   class="viewcube-face vc-back">BACK<span class="axis-tag">-Z</span></button>
+          <button type="button" data-view="right"  class="viewcube-face vc-right">RIGHT<span class="axis-tag">+X</span></button>
+          <button type="button" data-view="left"   class="viewcube-face vc-left">LEFT<span class="axis-tag">-X</span></button>
+          <button type="button" data-view="top"    class="viewcube-face vc-top">TOP<span class="axis-tag">+Y</span></button>
+          <button type="button" data-view="bottom" class="viewcube-face vc-bottom">BOT<span class="axis-tag">-Y</span></button>
+        </div>
+      </div>
+    </div>
+    <button id="btnIsoView" type="button" class="glass-pill rounded-full px-2.5 h-6 text-[10px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center gap-1 transition" title="Isometric Home View">
+      <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 7.5l-9-5.25L3 7.5m18 0l-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9"/></svg>
+      <span>Iso</span>
+    </button>
+  </div>
+
   <!-- ==================== BOTTOM-CENTER FLOATING KPI TELEMETRY DOCK ==================== -->
   <div id="hudPanel" class="hidden fixed bottom-3.5 left-1/2 -translate-x-1/2 z-20 glass-pill rounded-full px-5 py-2 flex items-center gap-5 pointer-events-none max-w-[92vw]">
     <div class="flex flex-col items-center leading-tight">
@@ -709,6 +818,34 @@
     <span id="hudEngine" class="hidden">—</span>
   </div>
 
+  <!-- ==================== FLOATING SOLID SECTION CUT BAR ==================== -->
+  <div id="sectionPanel" class="hidden fixed bottom-[4.75rem] left-1/2 -translate-x-1/2 z-20 glass-menu rounded-2xl sm:rounded-full px-3 py-2 flex flex-wrap sm:flex-nowrap items-center justify-center gap-2.5 max-w-[calc(100vw-1.75rem)]">
+    <div class="flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M8 5l-3 3m11-3l3 3M8 19l-3-3m11 3l3-3"/></svg>
+      <div class="flex items-center gap-0.5 p-0.5 rounded-full ui-well">
+        <button type="button" data-sec-axis="off" class="sec-axis-btn seg-active px-2.5 h-6 rounded-full text-[10.5px] font-medium transition">Off</button>
+        <button type="button" data-sec-axis="x" class="sec-axis-btn px-2.5 h-6 rounded-full text-[10.5px] font-mono font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">X</button>
+        <button type="button" data-sec-axis="y" class="sec-axis-btn px-2.5 h-6 rounded-full text-[10.5px] font-mono font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">Y</button>
+        <button type="button" data-sec-axis="z" class="sec-axis-btn px-2.5 h-6 rounded-full text-[10.5px] font-mono font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition">Z</button>
+      </div>
+    </div>
+
+    <div class="hidden sm:block w-px h-4 bg-[var(--divider)]"></div>
+
+    <div class="flex items-center gap-2">
+      <input id="sectionSlider" type="range" min="1" max="99" step="1" value="50" disabled class="w-28 sm:w-36 disabled:opacity-40 disabled:cursor-not-allowed" />
+      <span id="sectionPosVal" class="text-[10.5px] font-mono tabular-nums text-[var(--text-secondary)] min-w-[56px] text-right">50%</span>
+    </div>
+
+    <div class="flex items-center gap-1">
+      <button id="btnSectionFlip" type="button" disabled class="h-6 px-2.5 rounded-full ui-well text-[10.5px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:opacity-35 disabled:pointer-events-none transition" title="Flip kept side of section plane">Flip</button>
+      <button id="btnSectionPlane" type="button" class="h-6 px-2.5 rounded-full ui-well text-[10.5px] font-medium text-[var(--text-primary)] transition" title="Show or hide cut-plane frame">Plane</button>
+      <button id="btnCloseSection" type="button" class="w-6 h-6 rounded-full flex items-center justify-center text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Close section bar">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== BOTTOM-RIGHT QUIET VIEW CONTROLS ==================== -->
   <div class="fixed bottom-3.5 right-3.5 z-20 glass-pill rounded-full h-9 px-1.5 flex items-center gap-0.5 text-[11px] font-medium">
     <label class="h-7 px-2 rounded-full flex items-center gap-1 cursor-pointer text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Toggle Mesh Edges">
@@ -724,6 +861,14 @@
       <span id="lblBCs">BCs</span>
     </label>
     <div class="w-px h-3.5 bg-[var(--divider)] mx-0.5"></div>
+    <button id="btnSectionToggle" type="button" class="h-7 px-2 rounded-full flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Solid Cross-Section Cut Tool">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12h18M8 5l-3 3m11-3l3 3M8 19l-3-3m11 3l3-3"/></svg>
+      <span>Section</span>
+    </button>
+    <button id="btnPanMode" type="button" class="h-7 px-2 rounded-full flex items-center gap-1 text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Toggle Left-Drag Pan Mode (Right-Drag / Middle-Drag / Shift+Drag always pan)">
+      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12h18M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l2.5-2.5"/></svg>
+      <span>Pan</span>
+    </button>
     <button id="btnResetCam" type="button" class="w-7 h-7 rounded-full flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--well-bg)] transition" title="Reset Camera">
       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/></svg>
     </button>
@@ -991,11 +1136,28 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       fixedNodes: new Set(),
       loadNodes: new Set(),
       pickMode: null,
+      panMode: false,
       autoDeformScale: 1,
       worker: null,
       workerBusy: false,
       workerHasMesh: false,
       workerMeshId: -1,
+      sectionBusy: false,
+      sectionPending: false,
+      section: {
+        panelOpen: false,
+        axis: 'off',
+        frac: 0.5,
+        flip: false,
+        showPlane: true,
+        cutIdx: 0,
+        axisN: 0,
+        cutCoord: 0,
+        capQuads: 0,
+        nQuads: 0,
+        quads: null,
+      },
+      lastFieldRange: null,
       pyodide: null,
       pyState: 'idle',
       pyCancelToken: 0,
@@ -1023,6 +1185,77 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
     const controls = new OrbitControls(camera, glCanvas);
     controls.enableDamping = true;
     controls.dampingFactor = 0.08;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+    controls.panSpeed = 1.0;
+    controls.mouseButtons = {
+      LEFT: THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.PAN,
+      RIGHT: THREE.MOUSE.PAN,
+    };
+
+    const viewCubeEl = document.getElementById('viewCube');
+    const viewCubeSceneEl = document.getElementById('viewCubeScene');
+    let camAnim = null;
+
+    // Keep the CSS 3D ViewCube locked to the WebGL camera rotation
+    function syncViewCube() {
+      if (!viewCubeEl) return;
+      camera.updateMatrixWorld();
+      const e = camera.matrixWorldInverse.elements;
+      // Conjugate Three.js view rotation by diag(1, -1, 1) to match CSS 3D (+Y down)
+      const m = [
+         e[0], -e[1],  e[2], 0,
+        -e[4],  e[5], -e[6], 0,
+         e[8], -e[9],  e[10], 0,
+         0,     0,     0,    1
+      ];
+      viewCubeEl.style.transform = `matrix3d(${m.map((v) => v.toFixed(6)).join(',')})`;
+    }
+
+    // Smoothly snap camera to a standard orthographic face or isometric angle
+    function setStandardView(viewKey) {
+      const target = controls.target.clone();
+      const dist = Math.max(1e-3, camera.position.distanceTo(target));
+      const dirs = {
+        front:  new THREE.Vector3(0, 0, 1),
+        back:   new THREE.Vector3(0, 0, -1),
+        right:  new THREE.Vector3(1, 0, 0),
+        left:   new THREE.Vector3(-1, 0, 0),
+        top:    new THREE.Vector3(0, 1, 0.001).normalize(),
+        bottom: new THREE.Vector3(0, -1, 0.001).normalize(),
+        iso:    new THREE.Vector3(0.72, 0.52, 0.85).normalize(),
+      };
+      const dir = dirs[viewKey];
+      if (!dir) return;
+      camAnim = {
+        startTime: performance.now(),
+        duration: 280,
+        fromPos: camera.position.clone(),
+        toPos: target.clone().addScaledVector(dir, dist),
+        target,
+      };
+    }
+
+    // Toggle left-drag / single-finger screen-space panning
+    function setPanMode(enabled) {
+      state.panMode = enabled;
+      if (enabled && state.pickMode) setPickMode(null);
+      controls.mouseButtons.LEFT = enabled ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
+      controls.touches.ONE = enabled ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE;
+      const btn = document.getElementById('btnPanMode');
+      if (btn) {
+        btn.classList.toggle('bg-[var(--accent)]', enabled);
+        btn.classList.toggle('text-white', enabled);
+        btn.classList.toggle('hover:text-[var(--text-primary)]', !enabled);
+        btn.classList.toggle('hover:bg-[var(--well-bg)]', !enabled);
+      }
+      if (!state.pickMode) glCanvas.style.cursor = enabled ? 'move' : 'grab';
+    }
+
+    // Cancel any active snap animation the moment the user interacts
+    controls.addEventListener('start', () => { camAnim = null; });
+    glCanvas.style.cursor = 'grab';
 
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.05);
     hemiLight.position.set(0, 200, 0);
@@ -1045,9 +1278,11 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
     const meshGroup = new THREE.Group();
     const ghostGroup = new THREE.Group();
     const bcGroup = new THREE.Group();
+    const sectionPlaneGroup = new THREE.Group();
     scene.add(meshGroup);
     scene.add(ghostGroup);
     scene.add(bcGroup);
+    scene.add(sectionPlaneGroup);
 
     let surfaceMeshObj = null;
     let surfaceEdgesObj = null;
@@ -1101,6 +1336,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
           colAttr.needsUpdate = true;
         }
       }
+      updateSectionPlaneVisual();
     }
 
     function clearGroup(group) {
@@ -1123,14 +1359,16 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       const cz = (bbox.min[2] + bbox.max[2]) * 0.5;
       const maxDim = Math.max(bbox.size[0], bbox.size[1], bbox.size[2], 1e-3);
       const dist = maxDim * 1.9;
+      // Compute grid scale relative to the base 240-unit GridHelper so it frames the model cleanly
+      const gridScale = Math.max(0.5, maxDim / 100);
       camera.near = Math.max(0.01, maxDim * 0.002);
       camera.far = maxDim * 80;
       camera.updateProjectionMatrix();
+      camAnim = null;
       camera.position.set(cx + dist * 0.72, cy + dist * 0.52, cz + dist * 0.85);
       controls.target.set(cx, cy, cz);
       controls.update();
-
-      const gridScale = Math.max(0.25, (maxDim * 2.5) / 240);
+      syncViewCube();
       gridHelper.scale.set(gridScale, 1, gridScale);
       gridHelper.position.set(cx, bbox.min[1] - maxDim * 0.005, cz);
       axesHelper.position.set(bbox.min[0], bbox.min[1], bbox.min[2]);
@@ -1148,9 +1386,17 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
     window.addEventListener('resize', resizeViewport);
     resizeViewport();
 
-    function animate() {
+    function animate(now = performance.now()) {
       requestAnimationFrame(animate);
+      if (camAnim) {
+        const t = Math.min(1, (now - camAnim.startTime) / camAnim.duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        camera.position.lerpVectors(camAnim.fromPos, camAnim.toPos, ease);
+        camera.lookAt(camAnim.target);
+        if (t >= 1) camAnim = null;
+      }
       controls.update();
+      syncViewCube();
       renderer.render(scene, camera);
     }
     animate();
@@ -1247,7 +1493,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       // ASCII STL fallback
       const text = new TextDecoder('utf-8').decode(buffer);
       const verts = [];
-      const re = /vertex\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/g;
+      const re = /vertex\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s+([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)/gi;
       let m;
       while ((m = re.exec(text)) !== null) {
         verts.push(parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3]));
@@ -1437,14 +1683,25 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       state.bbox = { min: [0, 0, 0], max: [dx, dy, dz], size: [dx, dy, dz] };
       state.mesh = null;
       state.solution = null;
+      state.lastFieldRange = null;
       state.workerHasMesh = false;
       state.workerMeshId = -1;
+      state.sectionBusy = false;
+      state.sectionPending = false;
+      state.section.axis = 'off';
+      state.section.quads = null;
+      state.section.nQuads = 0;
+      state.section.capQuads = 0;
+      state.section.cutIdx = 0;
+      state.section.axisN = 0;
+      state.section.cutCoord = 0;
       state.fixedNodes.clear();
       state.loadNodes.clear();
 
       clearGroup(meshGroup);
       clearGroup(ghostGroup);
       clearGroup(bcGroup);
+      clearGroup(sectionPlaneGroup);
       surfaceMeshObj = null;
       surfaceEdgesObj = null;
 
@@ -1467,8 +1724,12 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       document.getElementById('geomBadge').textContent = labels[name] || name.slice(0, 18);
       document.getElementById('statDims').textContent = `${dx.toFixed(1)}×${dy.toFixed(1)}×${dz.toFixed(1)}`;
       document.getElementById('statTris').textContent = Math.floor(scaled.length / 9).toLocaleString();
+      document.getElementById('btnExportHTML').disabled = true;
       document.getElementById('btnExportCSV').disabled = true;
       document.getElementById('btnExportVTK').disabled = true;
+      document.getElementById('btnExportJSON').disabled = true;
+      syncSectionUI();
+      syncExportUI();
       document.getElementById('legendPanel').classList.add('hidden');
       document.getElementById('hudPanel').classList.add('hidden');
       document.getElementById('deformSection').classList.add('hidden');
@@ -1974,6 +2235,123 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
         self.postMessage({ type: 'cells', cells }, [cells.buffer]);
       }
 
+      // Extract exterior boundary faces + solid interior cut-cap quads for a plane-aligned slice
+      function extractSection(msg) {
+        const { meshId, axis, frac, flip } = msg;
+        if (wState.meshId !== meshId || !wState.occ) {
+          self.postMessage({ type: 'sectionError', message: 'Mesh cache unavailable. Re-mesh the model to enable solid sectioning.' });
+          return;
+        }
+        const { nx, ny, nz, ox, oy, oz, h, occ, nodeGrid } = wState;
+        const axisN = axis === 'x' ? nx : axis === 'y' ? ny : nz;
+        const axisO = axis === 'x' ? ox : axis === 'y' ? oy : oz;
+
+        if (axisN <= 1) {
+          self.postMessage({
+            type: 'sectioned',
+            meshId, axis, cutIdx: axisN, axisN, cutCoord: axisO + axisN * h,
+            nQuads: 0, capQuads: 0, quads: new Int32Array(0), unchanged: true,
+          });
+          return;
+        }
+
+        const cutIdx = Math.max(1, Math.min(axisN - 1, Math.round(frac * axisN)));
+        const cutCoord = axisO + cutIdx * h;
+        const xyStride = nx * ny;
+        const nnx = nx + 1, nny = ny + 1;
+        const nxy = nnx * nny;
+
+        const iMin = axis === 'x' ? (flip ? cutIdx : 0) : 0;
+        const iMax = axis === 'x' ? (flip ? nx : cutIdx) : nx;
+        const jMin = axis === 'y' ? (flip ? cutIdx : 0) : 0;
+        const jMax = axis === 'y' ? (flip ? ny : cutIdx) : ny;
+        const kMin = axis === 'z' ? (flip ? cutIdx : 0) : 0;
+        const kMax = axis === 'z' ? (flip ? nz : cutIdx) : nz;
+
+        let nQuads = 0;
+        let capQuads = 0;
+        for (let k = kMin; k < kMax; k++) {
+          const cz = k * xyStride;
+          for (let j = jMin; j < jMax; j++) {
+            const cRow = cz + j * nx;
+            for (let i = iMin; i < iMax; i++) {
+              const idx = cRow + i;
+              if (!occ[idx]) continue;
+              if (i === iMin || !occ[idx - 1]) {
+                nQuads++;
+                if (axis === 'x' && flip && i === cutIdx && i > 0 && occ[idx - 1]) capQuads++;
+              }
+              if (i + 1 === iMax || !occ[idx + 1]) {
+                nQuads++;
+                if (axis === 'x' && !flip && i === cutIdx - 1 && i + 1 < nx && occ[idx + 1]) capQuads++;
+              }
+              if (j === jMin || !occ[idx - nx]) {
+                nQuads++;
+                if (axis === 'y' && flip && j === cutIdx && j > 0 && occ[idx - nx]) capQuads++;
+              }
+              if (j + 1 === jMax || !occ[idx + nx]) {
+                nQuads++;
+                if (axis === 'y' && !flip && j === cutIdx - 1 && j + 1 < ny && occ[idx + nx]) capQuads++;
+              }
+              if (k === kMin || !occ[idx - xyStride]) {
+                nQuads++;
+                if (axis === 'z' && flip && k === cutIdx && k > 0 && occ[idx - xyStride]) capQuads++;
+              }
+              if (k + 1 === kMax || !occ[idx + xyStride]) {
+                nQuads++;
+                if (axis === 'z' && !flip && k === cutIdx - 1 && k + 1 < nz && occ[idx + xyStride]) capQuads++;
+              }
+            }
+          }
+        }
+
+        const quads = new Int32Array(nQuads * 4);
+        let qp = 0;
+        for (let k = kMin; k < kMax; k++) {
+          const cz = k * xyStride;
+          for (let j = jMin; j < jMax; j++) {
+            const cRow = cz + j * nx;
+            for (let i = iMin; i < iMax; i++) {
+              const idx = cRow + i;
+              if (!occ[idx]) continue;
+              const n0 = nodeGrid[(k)   * nxy + (j)   * nnx + (i)];
+              const n1 = nodeGrid[(k)   * nxy + (j)   * nnx + (i+1)];
+              const n2 = nodeGrid[(k)   * nxy + (j+1) * nnx + (i+1)];
+              const n3 = nodeGrid[(k)   * nxy + (j+1) * nnx + (i)];
+              const n4 = nodeGrid[(k+1) * nxy + (j)   * nnx + (i)];
+              const n5 = nodeGrid[(k+1) * nxy + (j)   * nnx + (i+1)];
+              const n6 = nodeGrid[(k+1) * nxy + (j+1) * nnx + (i+1)];
+              const n7 = nodeGrid[(k+1) * nxy + (j+1) * nnx + (i)];
+
+              if (i === iMin || !occ[idx - 1]) {
+                quads[qp++] = n0; quads[qp++] = n4; quads[qp++] = n7; quads[qp++] = n3;
+              }
+              if (i + 1 === iMax || !occ[idx + 1]) {
+                quads[qp++] = n1; quads[qp++] = n2; quads[qp++] = n6; quads[qp++] = n5;
+              }
+              if (j === jMin || !occ[idx - nx]) {
+                quads[qp++] = n0; quads[qp++] = n1; quads[qp++] = n5; quads[qp++] = n4;
+              }
+              if (j + 1 === jMax || !occ[idx + nx]) {
+                quads[qp++] = n3; quads[qp++] = n7; quads[qp++] = n6; quads[qp++] = n2;
+              }
+              if (k === kMin || !occ[idx - xyStride]) {
+                quads[qp++] = n0; quads[qp++] = n3; quads[qp++] = n2; quads[qp++] = n1;
+              }
+              if (k + 1 === kMax || !occ[idx + xyStride]) {
+                quads[qp++] = n4; quads[qp++] = n5; quads[qp++] = n6; quads[qp++] = n7;
+              }
+            }
+          }
+        }
+
+        self.postMessage({
+          type: 'sectioned',
+          meshId, axis, cutIdx, axisN, cutCoord,
+          nQuads, capQuads, quads,
+        }, [quads.buffer]);
+      }
+
       // Build multigrid level hierarchy with exact 27-node stencil operator
       function buildLevel(nx, ny, nz, occ, isFine, fixedArr, Ke) {
         const nnx = nx + 1, nny = ny + 1, nnz = nz + 1;
@@ -2014,7 +2392,6 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
         for (let sx = -1; sx <= 0; sx++) {
           for (let sy = -1; sy <= 0; sy++) {
             for (let sz = -1; sz <= 0; sz++) {
-              const a = (sx === -1 ? 1 : 0) + (sy === -1 ? 2 : 0) + (sz === -1 ? 4 : 0);
               // Map voxel corner numbering: 0:(0,0,0) 1:(1,0,0) 2:(1,1,0) 3:(0,1,0) 4:(0,0,1) 5:(1,0,1) 6:(1,1,1) 7:(0,1,1)
               const aIdx = (sx === -1 && sy === -1) ? (sz === -1 ? 6 : 2)
                          : (sx === 0  && sy === -1) ? (sz === -1 ? 7 : 3)
@@ -2082,7 +2459,6 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
         const invDiag = new Float64Array(nDof);
         for (let i = 0; i < nDof; i++) invDiag[i] = 1.0 / diag[i];
 
-        // Node coordinates (ijk) for interior stencil gather on fine level
         const lvl = {
           nx, ny, nz, nnx, nny, nnz, nxy,
           occ, nodeGrid, nNodes, nDof, isFine,
@@ -2090,11 +2466,9 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
           elemData: isFine ? null : new Float64Array(elemList),
           Ke,
           omega: 0.55,
-          // Preallocated V-cycle buffers
           r: new Float64Array(nDof),
           z: new Float64Array(nDof),
           tmp: new Float64Array(nDof),
-          // Node coordinates (flat for trilinear transfer)
           nodeGridId: null,
         };
         if (isFine) {
@@ -2113,7 +2487,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
         out.fill(0);
         const { Ke, isFixed, nNodes } = lvl;
         if (lvl.isFine) {
-          // Element-independent node-centered gather with branchless interior fast path!
+          // Element-independent node-centered gather with branchless interior fast path
           const { nx, ny, nz, nnx, nny, nxy, occ, nodeGrid, mask, S, giMap } = lvl;
           const xyStride = nx * ny;
           for (let ni = 0; ni < nNodes; ni++) {
@@ -2191,7 +2565,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
             out[base + 1] = y1;
             out[base + 2] = y2;
           }
-          // Zero out contributions from fixed DOFs so operator stays exact SPD on free DOFs
+          // Preserve exact SPD identity on fixed DOFs
           for (let ni = 0; ni < nNodes; ni++) {
             if (isFixed[ni]) {
               out[ni*3] = x[ni*3];
@@ -2456,7 +2830,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
           if (levels.length < 2) useMG = false;
         }
 
-        // Dimensionless RHS: f_dim = F / (E * h) so u comes out directly in mm!
+        // Dimensionless RHS: f_dim = F / (E * h) so u comes out directly in mm
         const invEh = 1.0 / (E * h);
         const b = new Float64Array(nDof);
         if (loadNodes.length > 0) {
@@ -2671,6 +3045,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
           if (msg.type === 'mesh') voxelizeMesh(msg);
           else if (msg.type === 'solve') solveWorker(msg);
           else if (msg.type === 'getCells') extractCells();
+          else if (msg.type === 'section') extractSection(msg);
         } catch (err) {
           self.postMessage({ type: 'error', message: err.message || String(err) });
         }
@@ -2694,6 +3069,16 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       state.workerBusy = false;
       state.workerHasMesh = false;
       state.workerMeshId = -1;
+      state.sectionBusy = false;
+      state.sectionPending = false;
+      if (state.section.axis !== 'off') {
+        state.section.axis = 'off';
+        state.section.quads = null;
+        state.section.nQuads = 0;
+        clearGroup(sectionPlaneGroup);
+        syncSectionUI();
+        syncExportUI();
+      }
       document.getElementById('btnGenerateMesh').disabled = false;
       document.getElementById('btnGenerateMesh').textContent = 'Generate Hex8 Mesh';
       document.getElementById('btnCancelMesh').classList.add('hidden');
@@ -2723,6 +3108,16 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
 
       const worker = ensureWorker();
       return new Promise((resolve) => {
+        worker.onerror = (err) => {
+          state.workerBusy = false;
+          document.getElementById('btnGenerateMesh').disabled = false;
+          document.getElementById('btnGenerateMesh').textContent = 'Generate Hex8 Mesh';
+          document.getElementById('btnCancelMesh').classList.add('hidden');
+          document.getElementById('meshStatusBadge').textContent = 'Error';
+          log(`Worker error: ${err.message || 'Unknown worker failure'}`, 'error');
+          resolve();
+        };
+
         worker.onmessage = (ev) => {
           const d = ev.data;
           if (d.type === 'meshed') {
@@ -2756,8 +3151,14 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
             if (d.nElem > 250000 || nDof > 1000000) warnBadge.classList.remove('hidden');
             else warnBadge.classList.add('hidden');
 
+            document.getElementById('btnExportHTML').disabled = true;
             document.getElementById('btnExportCSV').disabled = true;
             document.getElementById('btnExportVTK').disabled = true;
+            document.getElementById('btnExportJSON').disabled = true;
+            state.lastFieldRange = null;
+            state.section.quads = null;
+            state.section.nQuads = 0;
+            state.section.capQuads = 0;
             document.getElementById('legendPanel').classList.add('hidden');
             document.getElementById('hudPanel').classList.add('hidden');
             document.getElementById('deformSection').classList.add('hidden');
@@ -2770,15 +3171,24 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
             }
             buildMeshVisuals();
             applyDefaultBCsForBenchmark();
+            syncExportUI();
+            if (state.section.axis !== 'off') {
+              requestSectionUpdate();
+            }
             log(`Meshed (${d.nx}×${d.ny}×${d.nz}): ${d.nElem.toLocaleString()} hex elements.`, 'info');
             resolve();
           } else if (d.type === 'error') {
-            cancelWorkerOp(`Mesher error: ${d.message}`);
+            state.workerBusy = false;
+            document.getElementById('btnGenerateMesh').disabled = false;
+            document.getElementById('btnGenerateMesh').textContent = 'Generate Hex8 Mesh';
+            document.getElementById('btnCancelMesh').classList.add('hidden');
+            document.getElementById('meshStatusBadge').textContent = 'Error';
+            log(`Meshing error: ${d.message}`, 'error');
             resolve();
           }
         };
 
-        // Transfer copy so state.scaledTriangles stays available for re-meshing
+        // Transfer a copy so state.scaledTriangles remains intact for re-meshing or unit changes
         const trisCopy = state.scaledTriangles.slice();
         worker.postMessage({
           type: 'mesh',
@@ -2792,6 +3202,225 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       });
     }
 
+    function getActiveSurface() {
+      if (state.section.axis !== 'off' && state.section.quads && state.section.nQuads > 0) {
+        return { quads: state.section.quads, nQuads: state.section.nQuads };
+      }
+      if (!state.mesh) return { quads: null, nQuads: 0 };
+      return { quads: state.mesh.surfaceQuads, nQuads: state.mesh.nQuads };
+    }
+
+    function updateSectionPlaneVisual() {
+      clearGroup(sectionPlaneGroup);
+      if (state.section.axis === 'off' || !state.section.showPlane || !state.bbox) return;
+      const { min, max, size } = state.bbox;
+      const pad = Math.max(size[0], size[1], size[2], 1) * 0.04;
+      const axis = state.section.axis;
+      const c = state.section.cutCoord;
+      if (!isFinite(c)) return;
+
+      let corners;
+      if (axis === 'x') {
+        corners = [
+          [c, min[1] - pad, min[2] - pad],
+          [c, max[1] + pad, min[2] - pad],
+          [c, max[1] + pad, max[2] + pad],
+          [c, min[1] - pad, max[2] + pad],
+        ];
+      } else if (axis === 'y') {
+        corners = [
+          [min[0] - pad, c, min[2] - pad],
+          [max[0] + pad, c, min[2] - pad],
+          [max[0] + pad, c, max[2] + pad],
+          [min[0] - pad, c, max[2] + pad],
+        ];
+      } else {
+        corners = [
+          [min[0] - pad, min[1] - pad, c],
+          [max[0] + pad, min[1] - pad, c],
+          [max[0] + pad, max[1] + pad, c],
+          [min[0] - pad, max[1] + pad, c],
+        ];
+      }
+
+      const accentHex = state.isDark ? 0x0a84ff : 0x0071e3;
+      const triVerts = new Float32Array([
+        ...corners[0], ...corners[1], ...corners[2],
+        ...corners[0], ...corners[2], ...corners[3],
+      ]);
+      const planeGeo = new THREE.BufferGeometry();
+      planeGeo.setAttribute('position', new THREE.BufferAttribute(triVerts, 3));
+      sectionPlaneGroup.add(new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({
+        color: accentHex,
+        transparent: true,
+        opacity: state.isDark ? 0.065 : 0.045,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      })));
+
+      const lineVerts = new Float32Array([
+        ...corners[0], ...corners[1], ...corners[2], ...corners[3],
+      ]);
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(lineVerts, 3));
+      sectionPlaneGroup.add(new THREE.LineLoop(lineGeo, new THREE.LineBasicMaterial({
+        color: accentHex,
+        transparent: true,
+        opacity: 0.65,
+      })));
+    }
+
+    function syncSectionUI() {
+      const panel = document.getElementById('sectionPanel');
+      const toggleBtn = document.getElementById('btnSectionToggle');
+      const slider = document.getElementById('sectionSlider');
+      const posVal = document.getElementById('sectionPosVal');
+      const flipBtn = document.getElementById('btnSectionFlip');
+      const planeBtn = document.getElementById('btnSectionPlane');
+      const active = state.section.axis !== 'off';
+
+      panel.classList.toggle('hidden', !state.section.panelOpen);
+      toggleBtn.classList.toggle('bg-[var(--accent)]', active);
+      toggleBtn.classList.toggle('text-white', active);
+      toggleBtn.classList.toggle('text-[var(--text-secondary)]', !active);
+      toggleBtn.classList.toggle('hover:text-[var(--text-primary)]', !active);
+      toggleBtn.classList.toggle('hover:bg-[var(--well-bg)]', !active);
+
+      document.querySelectorAll('.sec-axis-btn').forEach((btn) => {
+        const match = btn.dataset.secAxis === state.section.axis;
+        btn.classList.toggle('seg-active', match);
+        btn.classList.toggle('text-[var(--text-secondary)]', !match);
+      });
+
+      slider.disabled = !active;
+      flipBtn.disabled = !active;
+      flipBtn.classList.toggle('bg-[var(--accent)]', active && state.section.flip);
+      flipBtn.classList.toggle('text-white', active && state.section.flip);
+      flipBtn.classList.toggle('text-[var(--text-secondary)]', !(active && state.section.flip));
+
+      planeBtn.classList.toggle('opacity-50', !state.section.showPlane);
+      planeBtn.classList.toggle('text-[var(--text-primary)]', state.section.showPlane);
+      planeBtn.classList.toggle('text-[var(--text-tertiary)]', !state.section.showPlane);
+
+      if (!active) {
+        posVal.textContent = '—';
+      } else if (state.section.nQuads > 0 || state.section.axisN > 0) {
+        posVal.textContent = `${state.section.cutCoord.toFixed(1)} mm`;
+      } else if (state.bbox) {
+        const idx = state.section.axis === 'x' ? 0 : state.section.axis === 'y' ? 1 : 2;
+        posVal.textContent = `${(state.section.frac * state.bbox.size[idx]).toFixed(1)} mm`;
+      } else {
+        posVal.textContent = `${Math.round(state.section.frac * 100)}%`;
+      }
+    }
+
+    function setSectionAxis(axis) {
+      if (axis === 'off') {
+        state.section.axis = 'off';
+        state.section.quads = null;
+        state.section.nQuads = 0;
+        state.section.capQuads = 0;
+        state.sectionPending = false;
+        updateSectionPlaneVisual();
+        syncSectionUI();
+        syncExportUI();
+        if (state.mesh) {
+          buildMeshVisuals();
+          if (state.solution) updatePostProcessing();
+        }
+        return;
+      }
+
+      if (!state.mesh || !state.worker || !state.workerHasMesh || state.workerMeshId !== state.mesh.meshId) {
+        showToast('Re-mesh model to enable solid cross-section', 'warn');
+        log('Solid cross-section requires an active voxel mesh cache in the worker. Re-mesh the model first.', 'warn');
+        return;
+      }
+
+      state.section.axis = axis;
+      if (state.bbox) {
+        const idx = axis === 'x' ? 0 : axis === 'y' ? 1 : 2;
+        state.section.cutCoord = state.bbox.min[idx] + state.section.frac * state.bbox.size[idx];
+      }
+      syncSectionUI();
+      syncExportUI();
+      requestSectionUpdate();
+    }
+
+    function requestSectionUpdate() {
+      if (state.section.axis === 'off') return;
+      if (!state.mesh || !state.worker || !state.workerHasMesh || state.workerMeshId !== state.mesh.meshId) return;
+      if (state.workerBusy || state.sectionBusy) {
+        state.sectionPending = true;
+        return;
+      }
+
+      const worker = ensureWorker();
+      state.sectionBusy = true;
+      state.sectionPending = false;
+      const reqAxis = state.section.axis;
+      const reqFrac = state.section.frac;
+      const reqFlip = state.section.flip;
+      const reqMeshId = state.mesh.meshId;
+      const prevHandler = worker.onmessage;
+
+      worker.onmessage = (ev) => {
+        const d = ev.data;
+        if (d.type === 'sectioned') {
+          worker.onmessage = prevHandler;
+          state.sectionBusy = false;
+
+          if (state.section.axis === 'off' || !state.mesh || d.meshId !== state.mesh.meshId) {
+            if (state.sectionPending) requestSectionUpdate();
+            return;
+          }
+
+          state.section.cutIdx = d.cutIdx;
+          state.section.axisN = d.axisN;
+          state.section.cutCoord = d.cutCoord;
+          state.section.capQuads = d.capQuads;
+
+          if (d.unchanged) {
+            state.section.quads = null;
+            state.section.nQuads = 0;
+            showToast(`Model is 1 voxel thick along ${d.axis.toUpperCase()}`, 'warn');
+          } else {
+            state.section.quads = d.quads;
+            state.section.nQuads = d.nQuads;
+          }
+
+          syncSectionUI();
+          syncExportUI();
+          updateSectionPlaneVisual();
+          buildMeshVisuals();
+          if (state.solution) updatePostProcessing();
+
+          if (state.sectionPending) requestSectionUpdate();
+        } else if (d.type === 'sectionError') {
+          worker.onmessage = prevHandler;
+          state.sectionBusy = false;
+          state.sectionPending = false;
+          state.section.axis = 'off';
+          state.section.quads = null;
+          state.section.nQuads = 0;
+          syncSectionUI();
+          syncExportUI();
+          updateSectionPlaneVisual();
+          log(d.message, 'warn');
+        } else if (prevHandler) {
+          prevHandler(ev);
+        }
+      };
+
+      worker.postMessage({
+        type: 'section',
+        meshId: reqMeshId,
+        axis: reqAxis,
+        frac: reqFrac,
+        flip: reqFlip,
+      });
+    }
+
     function buildMeshVisuals() {
       clearGroup(meshGroup);
       clearGroup(ghostGroup);
@@ -2799,7 +3428,9 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       surfaceEdgesObj = null;
       if (!state.mesh) return;
 
-      const { nodes, surfaceQuads, nQuads } = state.mesh;
+      const { nodes } = state.mesh;
+      const { quads: surfaceQuads, nQuads } = getActiveSurface();
+      if (!surfaceQuads || nQuads === 0) return;
       const showEdges = nQuads <= 120000;
       const pos = new Float32Array(nQuads * 6 * 3);
       const col = new Float32Array(nQuads * 6 * 3);
@@ -3062,6 +3693,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
 
     function setPickMode(mode) {
       state.pickMode = mode;
+      if (mode && state.panMode) setPanMode(false);
       const banner = document.getElementById('pickBanner');
       const dot = document.getElementById('pickBannerDot');
       const txt = document.getElementById('pickBannerText');
@@ -3073,7 +3705,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
 
       if (!mode) {
         banner.classList.add('hidden');
-        glCanvas.style.cursor = 'grab';
+        glCanvas.style.cursor = state.panMode ? 'move' : 'grab';
       } else if (mode === 'fixed') {
         banner.classList.remove('hidden');
         dot.style.backgroundColor = '#0071e3';
@@ -3258,6 +3890,11 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
       state.workerBusy = true;
 
       return new Promise((resolve, reject) => {
+        worker.onerror = (err) => {
+          state.workerBusy = false;
+          reject(new Error(err.message || 'Worker solver failure'));
+        };
+
         worker.onmessage = (ev) => {
           const d = ev.data;
           if (d.type === 'progress') {
@@ -3324,7 +3961,7 @@ def solve_hex8(nodes, cells, fixed_ids, load_ids, force, E_mpa, nu, h, use_skfem
 
       try {
         let res;
-        if ((engineChoice === 'skfem' || engineChoice === 'scipy')) {
+        if (engineChoice === 'skfem' || engineChoice === 'scipy') {
           if (nDof > 150000) {
             log(`Model has ${nDof.toLocaleString()} DOFs (>150k Python cap). Routing automatically to JS Worker Multigrid PCG.`, 'warn');
             engineChoice = 'js_mgcg';
@@ -3416,8 +4053,11 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
           theoryRow.classList.add('hidden');
         }
 
+        document.getElementById('btnExportHTML').disabled = false;
         document.getElementById('btnExportCSV').disabled = false;
         document.getElementById('btnExportVTK').disabled = false;
+        document.getElementById('btnExportJSON').disabled = false;
+        syncExportUI();
         updatePostProcessing(state.autoDeformScale);
         log(`Solved (${res.engine}) in ${res.time.toFixed(2)}s — ${res.maxVM.toFixed(1)} MPa · ${res.maxDisp.toFixed(4)} mm`, 'success');
       } catch (err) {
@@ -3430,21 +4070,27 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
         btnTop.textContent = 'Solve';
         btnCancel.classList.add('hidden');
         progBox.classList.add('hidden');
+        if (state.sectionPending && state.section.axis !== 'off') {
+          requestSectionUpdate();
+        }
       }
     }
 
     // =========================================================================
     // 9. POST-PROCESSING, COLORMAPS & LEGEND
     // =========================================================================
-    function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+    function clamp01(t) {
+      return t < 0 ? 0 : t > 1 ? 1 : t;
+    }
 
-    function sampleColormap(t, name) {
+    function sampleColormap(t, name = 'turbo') {
       t = clamp01(t);
       if (name === 'jet') {
-        const r = clamp01(1.5 - Math.abs(4 * t - 3));
-        const g = clamp01(1.5 - Math.abs(4 * t - 2));
-        const b = clamp01(1.5 - Math.abs(4 * t - 1));
-        return [r, g, b];
+        return [
+          clamp01(1.5 - Math.abs(4 * t - 3)),
+          clamp01(1.5 - Math.abs(4 * t - 2)),
+          clamp01(1.5 - Math.abs(4 * t - 1)),
+        ];
       }
       if (name === 'viridis') {
         const stops = [
@@ -3454,117 +4100,182 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
           [0.369, 0.789, 0.383],
           [0.993, 0.906, 0.144],
         ];
-        const s = t * (stops.length - 1);
-        const i = Math.min(stops.length - 2, Math.floor(s));
+        const s = t * 4;
+        const i = Math.min(3, Math.floor(s));
         const f = s - i;
         return [
-          stops[i][0] + f * (stops[i+1][0] - stops[i][0]),
-          stops[i][1] + f * (stops[i+1][1] - stops[i][1]),
-          stops[i][2] + f * (stops[i+1][2] - stops[i][2]),
+          stops[i][0] + f * (stops[i + 1][0] - stops[i][0]),
+          stops[i][1] + f * (stops[i + 1][1] - stops[i][1]),
+          stops[i][2] + f * (stops[i + 1][2] - stops[i][2]),
         ];
       }
-      // Turbo (Google polynomial approximation)
-      const r = clamp01(0.13572138 + t * (4.61539260 + t * (-42.66032258 + t * (132.13108234 + t * (-152.94239396 + t * 59.28637943)))));
-      const g = clamp01(0.09140261 + t * (2.19418839 + t * (4.84296658 + t * (-14.18503333 + t * (4.27729857 + t * 2.82956604)))));
-      const b = clamp01(0.10667330 + t * (12.64194608 + t * (-60.58204836 + t * (110.36276771 + t * (-89.90310912 + t * 27.34824973)))));
-      return [r, g, b];
+      // Google Turbo colormap polynomial approximation
+      return [
+        clamp01(0.13572138 + t * (4.61539260 + t * (-42.66032258 + t * (132.13108234 + t * (-152.94239396 + t * 59.28637943))))),
+        clamp01(0.09140261 + t * (2.19418839 + t * (4.84296658 + t * (-14.18503333 + t * (4.27729857 + t * 2.82956604))))),
+        clamp01(0.10667330 + t * (12.64194608 + t * (-60.58204836 + t * (110.36276771 + t * (-89.90310912 + t * 27.34824973))))),
+      ];
     }
 
-    function updatePostProcessing(customScale = null) {
-      if (!state.mesh || !state.solution || !surfaceMeshObj) return;
-      const field = document.getElementById('fieldSelect').value;
-      const palette = document.getElementById('paletteSelect').value;
-      const scale = customScale !== null
-        ? customScale
-        : (parseFloat(document.getElementById('deformSlider').value) / 20.0) * state.autoDeformScale;
-
-      const { nodes, surfaceQuads, nQuads, nNodes } = state.mesh;
-      const { u, nodeVM } = state.solution;
-
-      const vals = new Float32Array(nNodes);
-      let vMin = Infinity, vMax = -Infinity;
-      for (let i = 0; i < nNodes; i++) {
-        let v = 0;
-        if (field === 'vm') v = nodeVM[i];
-        else if (field === 'umag') v = Math.hypot(u[i*3], u[i*3+1], u[i*3+2]);
-        else if (field === 'ux') v = u[i*3];
-        else if (field === 'uy') v = u[i*3+1];
-        else if (field === 'uz') v = u[i*3+2];
-        vals[i] = v;
-        if (v < vMin) vMin = v;
-        if (v > vMax) vMax = v;
-      }
+    function updateLegend(vMin, vMax, unit, palette) {
+      const panel = document.getElementById('legendPanel');
+      panel.classList.remove('hidden');
       const span = Math.max(vMax - vMin, 1e-12);
+      const fmt = (v) => (Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(4));
 
-      const posAttr = surfaceMeshObj.geometry.attributes.position;
-      const colAttr = surfaceMeshObj.geometry.attributes.color;
-      const posArr = posAttr.array;
-      const colArr = colAttr.array;
-      const edgeArr = surfaceEdgesObj ? surfaceEdgesObj.geometry.attributes.position.array : null;
-
-      let pPtr = 0, ePtr = 0;
-      for (let i = 0; i < nQuads; i++) {
-        const qb = i * 4;
-        const a = surfaceQuads[qb], b = surfaceQuads[qb+1], c = surfaceQuads[qb+2], d = surfaceQuads[qb+3];
-        const triNodes = [a, b, c, a, c, d];
-        for (let k = 0; k < 6; k++) {
-          const ni = triNodes[k];
-          const nb = ni * 3;
-          posArr[pPtr]   = nodes[nb]     + scale * u[nb];
-          posArr[pPtr+1] = nodes[nb + 1] + scale * u[nb + 1];
-          posArr[pPtr+2] = nodes[nb + 2] + scale * u[nb + 2];
-          const rgb = sampleColormap((vals[ni] - vMin) / span, palette);
-          colArr[pPtr]   = rgb[0];
-          colArr[pPtr+1] = rgb[1];
-          colArr[pPtr+2] = rgb[2];
-          pPtr += 3;
-        }
-        if (edgeArr) {
-          const pairs = [a, b, b, c, c, d, d, a];
-          for (let k = 0; k < 8; k++) {
-            const nb = pairs[k] * 3;
-            edgeArr[ePtr++] = nodes[nb]     + scale * u[nb];
-            edgeArr[ePtr++] = nodes[nb + 1] + scale * u[nb + 1];
-            edgeArr[ePtr++] = nodes[nb + 2] + scale * u[nb + 2];
-          }
-        }
-      }
-      posAttr.needsUpdate = true;
-      colAttr.needsUpdate = true;
-      surfaceMeshObj.geometry.computeVertexNormals();
-      if (surfaceEdgesObj) surfaceEdgesObj.geometry.attributes.position.needsUpdate = true;
-      ghostGroup.visible = document.getElementById('chkGhost').checked && scale > 1e-6;
-
-      // Update Legend Bar
-      const legendPanel = document.getElementById('legendPanel');
-      legendPanel.classList.remove('hidden');
-      const titles = { vm: 'MPa', umag: 'mm', ux: 'Ux mm', uy: 'Uy mm', uz: 'Uz mm' };
-      document.getElementById('legendTitle').textContent = titles[field];
-      document.querySelectorAll('.field-seg-btn').forEach((btn) => {
-        const active = btn.dataset.field === field;
-        btn.classList.toggle('seg-active', active);
-        btn.classList.toggle('text-[var(--text-secondary)]', !active);
-      });
-      const fmt = (v) => Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(4);
+      document.getElementById('legendTitle').textContent = unit;
       document.getElementById('legMax').textContent = fmt(vMax);
       document.getElementById('leg75').textContent = fmt(vMin + 0.75 * span);
       document.getElementById('leg50').textContent = fmt(vMin + 0.50 * span);
       document.getElementById('leg25').textContent = fmt(vMin + 0.25 * span);
       document.getElementById('legMin').textContent = fmt(vMin);
 
-      const lc = document.getElementById('legendCanvas');
-      const ctx = lc.getContext('2d');
-      for (let y = 0; y < lc.height; y++) {
-        const t = 1 - y / (lc.height - 1);
-        const rgb = sampleColormap(t, palette);
-        ctx.fillStyle = `rgb(${Math.round(rgb[0]*255)},${Math.round(rgb[1]*255)},${Math.round(rgb[2]*255)})`;
-        ctx.fillRect(0, y, lc.width, 1);
+      const canvas = document.getElementById('legendCanvas');
+      const ctx = canvas.getContext('2d');
+      for (let y = 0; y < canvas.height; y++) {
+        const rgb = sampleColormap(1 - y / (canvas.height - 1), palette);
+        ctx.fillStyle = `rgb(${Math.round(rgb[0] * 255)},${Math.round(rgb[1] * 255)},${Math.round(rgb[2] * 255)})`;
+        ctx.fillRect(0, y, canvas.width, 1);
       }
     }
 
+    function updatePostProcessing(explicitScale) {
+      if (!state.mesh || !state.solution) return;
+      const { quads: surfaceQuads, nQuads } = getActiveSurface();
+      if (!surfaceQuads || nQuads === 0) return;
+
+      if (!surfaceMeshObj || surfaceMeshObj.geometry.attributes.position.array.length !== nQuads * 18) {
+        buildMeshVisuals();
+      }
+      if (!surfaceMeshObj) return;
+
+      const { nodes, nNodes } = state.mesh;
+      const { u, nodeVM } = state.solution;
+      const field = document.getElementById('fieldSelect').value || 'vm';
+      const palette = document.getElementById('paletteSelect').value || 'turbo';
+
+      const scale = typeof explicitScale === 'number'
+        ? explicitScale
+        : ((parseFloat(document.getElementById('deformSlider').value) || 0) / 20.0) * state.autoDeformScale;
+
+      // Sync top-center field pill
+      document.querySelectorAll('.field-seg-btn').forEach((btn) => {
+        const active = btn.dataset.field === field;
+        btn.classList.toggle('seg-active', active);
+        btn.classList.toggle('text-[var(--text-secondary)]', !active);
+      });
+
+      // Extract scalar nodal field & compute global min/max
+      const vals = new Float32Array(nNodes);
+      let vMin = Infinity;
+      let vMax = -Infinity;
+      for (let i = 0; i < nNodes; i++) {
+        let v = 0;
+        if (field === 'vm') v = nodeVM[i];
+        else if (field === 'umag') v = Math.hypot(u[i * 3], u[i * 3 + 1], u[i * 3 + 2]);
+        else if (field === 'ux') v = u[i * 3];
+        else if (field === 'uy') v = u[i * 3 + 1];
+        else v = u[i * 3 + 2];
+        vals[i] = v;
+        if (v < vMin) vMin = v;
+        if (v > vMax) vMax = v;
+      }
+
+      const span = Math.max(vMax - vMin, 1e-12);
+      const nodeRGB = new Float32Array(nNodes * 3);
+      for (let i = 0; i < nNodes; i++) {
+        const rgb = sampleColormap((vals[i] - vMin) / span, palette);
+        nodeRGB[i * 3] = rgb[0];
+        nodeRGB[i * 3 + 1] = rgb[1];
+        nodeRGB[i * 3 + 2] = rgb[2];
+      }
+
+      // Update deformed surface positions & vertex colors
+      const posAttr = surfaceMeshObj.geometry.attributes.position;
+      const colAttr = surfaceMeshObj.geometry.attributes.color;
+      const posArr = posAttr.array;
+      const colArr = colAttr.array;
+      const edgeAttr = surfaceEdgesObj ? surfaceEdgesObj.geometry.attributes.position : null;
+      const edgeArr = edgeAttr ? edgeAttr.array : null;
+
+      let pPtr = 0;
+      let ePtr = 0;
+      for (let i = 0; i < nQuads; i++) {
+        const qb = i * 4;
+        const a = surfaceQuads[qb];
+        const b = surfaceQuads[qb + 1];
+        const c = surfaceQuads[qb + 2];
+        const d = surfaceQuads[qb + 3];
+        const triNodes = [a, b, c, a, c, d];
+        for (let k = 0; k < 6; k++) {
+          const ni = triNodes[k] * 3;
+          posArr[pPtr]     = nodes[ni]     + scale * u[ni];
+          posArr[pPtr + 1] = nodes[ni + 1] + scale * u[ni + 1];
+          posArr[pPtr + 2] = nodes[ni + 2] + scale * u[ni + 2];
+          colArr[pPtr]     = nodeRGB[ni];
+          colArr[pPtr + 1] = nodeRGB[ni + 1];
+          colArr[pPtr + 2] = nodeRGB[ni + 2];
+          pPtr += 3;
+        }
+        if (edgeArr) {
+          const pairs = [a, b, b, c, c, d, d, a];
+          for (let k = 0; k < 8; k++) {
+            const ni = pairs[k] * 3;
+            edgeArr[ePtr++] = nodes[ni]     + scale * u[ni];
+            edgeArr[ePtr++] = nodes[ni + 1] + scale * u[ni + 1];
+            edgeArr[ePtr++] = nodes[ni + 2] + scale * u[ni + 2];
+          }
+        }
+      }
+
+      posAttr.needsUpdate = true;
+      colAttr.needsUpdate = true;
+      surfaceMeshObj.geometry.computeVertexNormals();
+      surfaceMeshObj.geometry.computeBoundingSphere();
+
+      if (edgeAttr) {
+        edgeAttr.needsUpdate = true;
+        surfaceEdgesObj.geometry.computeBoundingSphere();
+      }
+
+      ghostGroup.visible = document.getElementById('chkGhost').checked && scale > 1e-6;
+
+      const unitMap = { vm: 'MPa', umag: 'mm', ux: 'Ux mm', uy: 'Uy mm', uz: 'Uz mm' };
+      const unit = unitMap[field] || '';
+      state.lastFieldRange = { field, min: vMin, max: vMax, unit, palette };
+      updateLegend(vMin, vMax, unit, palette);
+    }
+
     // =========================================================================
-    // 10. EXPORTERS (CSV & PARAVIEW LEGACY VTK)
+    // 10. EXPORTERS (INTERACTIVE HTML, CSV, PARAVIEW VTK, SUMMARY JSON & PNG)
     // =========================================================================
+    function syncExportUI() {
+      const isSectioned = state.section.axis !== 'off' && state.section.nQuads > 0;
+      const htmlLbl = document.getElementById('lblExportHTML');
+      const quickHtmlLbl = document.getElementById('lblQuickExpHTML');
+      const vtkLbl = document.getElementById('lblExportVTK');
+      const scopeHint = document.getElementById('exportScopeHint');
+      if (htmlLbl) htmlLbl.textContent = isSectioned ? 'Export Section HTML' : 'Export Interactive HTML';
+      if (quickHtmlLbl) quickHtmlLbl.textContent = isSectioned ? 'Section HTML Report' : 'Interactive HTML Report';
+      if (vtkLbl) vtkLbl.textContent = isSectioned ? 'Export Section VTK' : 'Export ParaView VTK';
+      if (scopeHint) scopeHint.textContent = isSectioned ? `Cut ${state.section.axis.toUpperCase()}` : 'Full';
+    }
+
+    function bytesToBase64(u8) {
+      let bin = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < u8.length; i += chunk) {
+        bin += String.fromCharCode.apply(null, u8.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[ch]);
+    }
+
     function downloadBlob(content, filename, mime) {
       const blob = new Blob([content], { type: mime });
       const url = URL.createObjectURL(blob);
@@ -3575,6 +4286,1065 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
+    }
+
+    // Build a standalone, offline-ready single-page HTML report with an embedded WebGL 3D results viewer
+    function exportHTML() {
+      if (!state.mesh || !state.solution) return;
+      const { nodes, nNodes } = state.mesh;
+      const { quads: surfaceQuads, nQuads } = getActiveSurface();
+      if (!surfaceQuads || nQuads === 0) {
+        log('No surface quads available to export.', 'warn');
+        return;
+      }
+
+      const { u, nodeVM } = state.solution;
+      const isSectioned = state.section.axis !== 'off' && state.section.nQuads > 0;
+
+      // Compact to only the unique vertices referenced by the active exterior/section surface
+      const remap = new Int32Array(nNodes);
+      remap.fill(-1);
+      let nCompact = 0;
+      for (let i = 0; i < nQuads * 4; i++) {
+        const nid = surfaceQuads[i];
+        if (remap[nid] === -1) remap[nid] = nCompact++;
+      }
+
+      const cPos = new Float32Array(nCompact * 3);
+      const cDisp = new Float32Array(nCompact * 3);
+      const cVM = new Float32Array(nCompact);
+      for (let nid = 0; nid < nNodes; nid++) {
+        const cid = remap[nid];
+        if (cid < 0) continue;
+        cPos[cid * 3]     = nodes[nid * 3];
+        cPos[cid * 3 + 1] = nodes[nid * 3 + 1];
+        cPos[cid * 3 + 2] = nodes[nid * 3 + 2];
+        cDisp[cid * 3]     = u[nid * 3];
+        cDisp[cid * 3 + 1] = u[nid * 3 + 1];
+        cDisp[cid * 3 + 2] = u[nid * 3 + 2];
+        cVM[cid] = nodeVM[nid];
+      }
+
+      const useU16 = nCompact <= 65535;
+      const cQuads = useU16 ? new Uint16Array(nQuads * 4) : new Uint32Array(nQuads * 4);
+      for (let i = 0; i < nQuads * 4; i++) {
+        cQuads[i] = remap[surfaceQuads[i]];
+      }
+
+      const E_GPa = parseFloat(document.getElementById('matE').value) || 210;
+      const E_MPa = E_GPa * 1000;
+      const nu = Math.min(0.49, Math.max(0.01, parseFloat(document.getElementById('matNu').value) || 0.30));
+      const yieldMPa = parseFloat(document.getElementById('matYield').value) || 250;
+      const matPresetKey = document.getElementById('materialPreset').value;
+      const matName = (MATERIALS[matPresetKey] && MATERIALS[matPresetKey].name) ? MATERIALS[matPresetKey].name : matPresetKey;
+      const fx = parseFloat(document.getElementById('loadFx').value) || 0;
+      const fy = parseFloat(document.getElementById('loadFy').value) || 0;
+      const fz = parseFloat(document.getElementById('loadFz').value) || 0;
+      const sf = state.solution.maxVM > 1e-9 ? yieldMPa / state.solution.maxVM : null;
+
+      let cantileverTheory = null;
+      if (state.modelName === 'cantilever' && state.bbox) {
+        const L = state.bbox.size[0], b = state.bbox.size[2], hh = state.bbox.size[1];
+        const I = (b * hh * hh * hh) / 12;
+        const P = Math.hypot(fx, fy, fz);
+        cantileverTheory = (P * L * L * L) / (3 * E_MPa * I);
+      }
+
+      const payload = {
+        app: 'PyFEA 3D',
+        exportedAt: new Date().toISOString(),
+        modelName: state.modelName,
+        bbox: state.bbox,
+        mesh: {
+          grid: [state.mesh.nx, state.mesh.ny, state.mesh.nz],
+          h: state.mesh.h,
+          nElem: state.mesh.nElem,
+          nNodes: state.mesh.nNodes,
+          nDofs: state.mesh.nNodes * 3,
+          nSurfaceNodes: nCompact,
+          nQuads,
+          quadIndexBytes: useU16 ? 2 : 4,
+        },
+        material: { name: matName, E_GPa, nu, yieldMPa },
+        bc: {
+          fixedCount: state.fixedNodes.size,
+          loadCount: state.loadNodes.size,
+          force: [fx, fy, fz],
+        },
+        solver: {
+          engine: state.solution.engine,
+          time: state.solution.time,
+          iters: state.solution.iters ?? null,
+          residual: state.solution.residual ?? null,
+        },
+        results: {
+          maxVM: state.solution.maxVM,
+          maxDisp: state.solution.maxDisp,
+          safetyFactor: sf,
+          cantileverTheory,
+        },
+        section: {
+          active: isSectioned,
+          axis: state.section.axis,
+          flip: state.section.flip,
+          cutCoord: state.section.cutCoord,
+          capQuads: state.section.capQuads,
+        },
+        view: {
+          isDark: state.isDark,
+          field: document.getElementById('fieldSelect').value,
+          palette: document.getElementById('paletteSelect').value,
+          autoDeformScale: state.autoDeformScale,
+          deformSlider: parseFloat(document.getElementById('deformSlider').value) || 20,
+          showEdges: document.getElementById('chkEdges').checked,
+          showGhost: document.getElementById('chkGhost').checked,
+          camPos: [camera.position.x, camera.position.y, camera.position.z],
+          camTarget: [controls.target.x, controls.target.y, controls.target.z],
+        },
+        data: {
+          pos: bytesToBase64(new Uint8Array(cPos.buffer)),
+          disp: bytesToBase64(new Uint8Array(cDisp.buffer)),
+          vm: bytesToBase64(new Uint8Array(cVM.buffer)),
+          quads: bytesToBase64(new Uint8Array(cQuads.buffer)),
+        },
+      };
+
+      const safeJson = JSON.stringify(payload)
+        .replace(/</g, '\\u003c')
+        .replace(/>/g, '\\u003e')
+        .replace(/&/g, '\\u0026');
+
+      const safeTitle = escapeHtml(state.modelName);
+      const secBadge = isSectioned
+        ? `Section ${state.section.axis.toUpperCase()} = ${state.section.cutCoord.toFixed(1)} mm${state.section.flip ? ' (flip)' : ''}`
+        : '';
+      const closeScript = '</scr' + 'ipt>';
+
+      const htmlDoc = `<!DOCTYPE html>
+<html lang="en" class="${state.isDark ? 'dark' : 'light'}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PyFEA 3D Results — ${safeTitle}</title>
+<style>
+  :root {
+    --bg: #f2f2f5;
+    --glass: rgba(255, 255, 255, 0.78);
+    --glass-solid: rgba(255, 255, 255, 0.94);
+    --border: rgba(0, 0, 0, 0.08);
+    --shadow: 0 12px 36px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.04);
+    --text: #1d1d1f;
+    --sub: #6e6e73;
+    --muted: #86868b;
+    --well: rgba(0, 0, 0, 0.055);
+    --well-hover: rgba(0, 0, 0, 0.095);
+    --thumb: #ffffff;
+    --divider: rgba(0, 0, 0, 0.08);
+    --accent: #0071e3;
+  }
+  html.dark {
+    --bg: #0c0d10;
+    --glass: rgba(28, 29, 34, 0.78);
+    --glass-solid: rgba(32, 33, 38, 0.94);
+    --border: rgba(255, 255, 255, 0.11);
+    --shadow: 0 16px 44px rgba(0, 0, 0, 0.45), 0 1px 2px rgba(0, 0, 0, 0.35);
+    --text: #f5f5f7;
+    --sub: #a1a1a6;
+    --muted: #7c7c82;
+    --well: rgba(255, 255, 255, 0.08);
+    --well-hover: rgba(255, 255, 255, 0.14);
+    --thumb: #3a3a3c;
+    --divider: rgba(255, 255, 255, 0.09);
+    --accent: #0a84ff;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #glCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #glCanvas:active { cursor: grabbing; }
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .mono { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+  .topbar {
+    position: fixed; top: 14px; left: 14px; right: 14px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; pointer-events: none;
+  }
+  .pill {
+    pointer-events: auto; display: flex; align-items: center; gap: 4px;
+    height: 38px; padding: 0 6px; border-radius: 9999px;
+  }
+  .brand {
+    width: 22px; height: 22px; border-radius: 6px;
+    background: linear-gradient(135deg, #0071e3, #4da3ff);
+    color: #fff; font-size: 9px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .title-text { font-size: 13px; font-weight: 600; letter-spacing: -0.01em; max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .badge {
+    font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 9999px;
+    background: rgba(0, 113, 227, 0.14); color: var(--accent);
+  }
+  .sep { width: 1px; height: 16px; background: var(--divider); margin: 0 2px; }
+  button, select {
+    font: inherit; color: inherit; border: none; background: transparent; cursor: pointer; outline: none;
+  }
+  .btn {
+    height: 28px; padding: 0 10px; border-radius: 9999px; font-size: 12px; font-weight: 500;
+    color: var(--sub); display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .btn:hover { background: var(--well); color: var(--text); }
+  .btn.active { background: var(--thumb); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.14); }
+  .btn.accent-on { background: var(--accent); color: #fff; }
+  .panel {
+    position: fixed; top: 64px; left: 14px; z-index: 15;
+    width: 274px; max-height: calc(100vh - 82px); overflow-y: auto;
+    border-radius: 18px; padding: 14px;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+  .panel.hidden-panel { transform: translateX(-120%); opacity: 0; pointer-events: none; }
+  .section-lbl { font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .kv-grid { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-size: 11.5px; }
+  .kv-grid .k { color: var(--sub); }
+  .kv-grid .v { font-weight: 500; text-align: right; }
+  .divider { height: 1px; background: var(--divider); margin: 12px 0; }
+  .well-box { background: var(--well); border-radius: 12px; padding: 10px; }
+  input[type="range"] {
+    -webkit-appearance: none; appearance: none; width: 100%; height: 3px;
+    border-radius: 9999px; background: var(--well-hover); outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; width: 15px; height: 15px; border-radius: 50%;
+    background: #fff; border: 0.5px solid rgba(0,0,0,0.18); box-shadow: 0 2px 6px rgba(0,0,0,0.22); cursor: pointer;
+  }
+  .view-bar {
+    position: fixed; top: 64px; right: 14px; z-index: 15;
+    display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 16px;
+  }
+  .view-bar .vbtn {
+    width: 44px; height: 24px; border-radius: 8px; font-size: 10px; font-weight: 600;
+    color: var(--sub); background: var(--well); transition: background 0.14s, color 0.14s;
+  }
+  .view-bar .vbtn:hover { background: var(--accent); color: #fff; }
+  .legend {
+    position: fixed; top: 50%; right: 14px; transform: translateY(-50%); z-index: 14;
+    border-radius: 16px; padding: 10px; display: flex; flex-direction: column; align-items: center; gap: 8px;
+    pointer-events: none;
+  }
+  .legend-body { display: flex; align-items: stretch; gap: 8px; }
+  .legend-ticks {
+    display: flex; flex-direction: column; justify-content: space-between;
+    height: 160px; font-size: 10px; color: var(--sub); text-align: right;
+  }
+  .kpi-dock {
+    position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); z-index: 15;
+    border-radius: 9999px; padding: 8px 20px; display: flex; align-items: center; gap: 18px;
+    max-width: 92vw; pointer-events: none;
+  }
+  .kpi { display: flex; flex-direction: column; align-items: center; line-height: 1.2; }
+  .kpi .lbl { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+  .kpi .val { font-size: 13px; font-weight: 600; }
+  .bottom-right {
+    position: fixed; bottom: 14px; right: 14px; z-index: 15;
+    height: 36px; padding: 0 6px; border-radius: 9999px; display: flex; align-items: center; gap: 2px;
+  }
+  .fallback-msg {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    font-size: 14px; color: var(--sub); padding: 24px; text-align: center;
+  }
+  @media (max-width: 780px) {
+    .hide-sm { display: none !important; }
+    .kpi-dock { gap: 12px; padding: 7px 14px; }
+  }
+  @media print {
+    .view-bar, .bottom-right { display: none !important; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="glCanvas"></canvas>
+  <div id="webglFallback" class="fallback-msg">WebGL is unavailable in this browser. Engineering summary metrics are shown in the side panel and KPI dock.</div>
+
+  <header class="topbar">
+    <div class="glass pill">
+      <button id="btnToggleDetails" class="btn" title="Toggle Report Details">Details</button>
+      <span class="sep"></span>
+      <span class="brand">FE</span>
+      <span id="hdrModel" class="title-text">${safeTitle}</span>
+      ${secBadge ? `<span class="badge mono">${escapeHtml(secBadge)}</span>` : ''}
+    </div>
+
+    <div class="glass pill hide-sm" id="fieldSwitcher">
+      <button data-field="vm" class="btn">Stress</button>
+      <button data-field="umag" class="btn">Disp Mag</button>
+      <button data-field="ux" class="btn">Ux</button>
+      <button data-field="uy" class="btn">Uy</button>
+      <button data-field="uz" class="btn">Uz</button>
+    </div>
+
+    <div class="glass pill">
+      <select id="selPalette" class="btn" style="padding:0 8px;" title="Colormap Palette">
+        <option value="turbo">Turbo</option>
+        <option value="jet">Jet</option>
+        <option value="viridis">Viridis</option>
+      </select>
+      <span class="sep"></span>
+      <button id="btnTheme" class="btn" title="Toggle Light / Dark Appearance">Theme</button>
+      <button id="btnSnap" class="btn" title="Save Snapshot PNG">PNG</button>
+    </div>
+  </header>
+
+  <aside id="detailsPanel" class="glass panel">
+    <div class="section-lbl">Deformation</div>
+    <div class="well-box" style="margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="deformLabel" class="mono" style="font-size:11px; color:var(--sub);">1.0×</span>
+        <div style="display:flex; gap:4px;">
+          <button id="btnAnimate" class="btn" style="height:22px; padding:0 8px; font-size:10.5px;">Play</button>
+          <button id="btnAutoScale" class="btn" style="height:22px; padding:0 8px; font-size:10.5px;">Auto</button>
+        </div>
+      </div>
+      <input id="deformSlider" type="range" min="0" max="60" step="1" value="20" />
+    </div>
+
+    <div class="section-lbl">Display Field</div>
+    <div class="well-box" style="padding:6px 10px;">
+      <select id="selField" style="width:100%; font-size:12px; font-weight:500;">
+        <option value="vm">Von Mises Stress (MPa)</option>
+        <option value="umag">Displacement Magnitude (mm)</option>
+        <option value="ux">Displacement Ux (mm)</option>
+        <option value="uy">Displacement Uy (mm)</option>
+        <option value="uz">Displacement Uz (mm)</option>
+      </select>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-lbl">Simulation Summary</div>
+    <div id="summaryGrid" class="kv-grid"></div>
+
+    <div class="divider"></div>
+    <div class="section-lbl">Material &amp; Loads</div>
+    <div id="matGrid" class="kv-grid"></div>
+
+    <div class="divider"></div>
+    <div style="font-size:10px; color:var(--muted); display:flex; justify-content:space-between;">
+      <span>PyFEA 3D Interactive Report</span>
+      <span id="exportDate" class="mono"></span>
+    </div>
+  </aside>
+
+  <div class="glass view-bar" title="Snap Camera View">
+    <button class="vbtn" data-view="iso">Iso</button>
+    <button class="vbtn" data-view="front">Front</button>
+    <button class="vbtn" data-view="back">Back</button>
+    <button class="vbtn" data-view="right">Right</button>
+    <button class="vbtn" data-view="left">Left</button>
+    <button class="vbtn" data-view="top">Top</button>
+  </div>
+
+  <div class="glass legend">
+    <div id="legTitle" style="font-size:9.5px; font-weight:600; color:var(--sub); text-transform:uppercase;">MPa</div>
+    <div class="legend-body">
+      <canvas id="legCanvas" width="9" height="160" style="border-radius:9999px;"></canvas>
+      <div class="legend-ticks mono">
+        <span id="legMax">0</span>
+        <span id="leg75" style="opacity:0.65;">0</span>
+        <span id="leg50">0</span>
+        <span id="leg25" style="opacity:0.65;">0</span>
+        <span id="legMin">0</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass kpi-dock">
+    <div class="kpi"><span class="lbl">Max Stress</span><span id="kpiVM" class="val mono">—</span></div>
+    <span class="sep" style="height:22px;"></span>
+    <div class="kpi"><span class="lbl">Deflection</span><span id="kpiDisp" class="val mono">—</span></div>
+    <span class="sep" style="height:22px;"></span>
+    <div class="kpi"><span class="lbl">Safety</span><span id="kpiSF" class="val mono">—</span></div>
+    <span class="sep hide-sm" style="height:22px;"></span>
+    <div class="kpi hide-sm"><span class="lbl">Solve Time</span><span id="kpiTime" class="val mono" style="color:var(--sub);">—</span></div>
+    <div id="kpiTheoryWrap" class="hide-sm" style="display:none; align-items:center; gap:18px;">
+      <span class="sep" style="height:22px;"></span>
+      <div class="kpi"><span class="lbl">Theory Ref</span><span id="kpiTheory" class="val mono" style="color:#ff9f0a;">—</span></div>
+    </div>
+  </div>
+
+  <div class="glass bottom-right">
+    <button id="btnEdges" class="btn">Edges</button>
+    <button id="btnGhost" class="btn">Ghost</button>
+    <span class="sep"></span>
+    <button id="btnPan" class="btn" title="Left-drag Pan (Right/Middle/Shift-drag always pan)">Pan</button>
+    <button id="btnReset" class="btn" title="Reset Camera">Reset</button>
+  </div>
+
+  <script id="pyfea-report-data" type="application/json">${safeJson}${closeScript}
+  <script>
+  (function() {
+    const REPORT = JSON.parse(document.getElementById('pyfea-report-data').textContent);
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const u8 = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    }
+
+    const posArr = new Float32Array(b64ToBytes(REPORT.data.pos).buffer);
+    const dispArr = new Float32Array(b64ToBytes(REPORT.data.disp).buffer);
+    const vmArr = new Float32Array(b64ToBytes(REPORT.data.vm).buffer);
+    const quadBytes = b64ToBytes(REPORT.data.quads);
+    const quadsArr = REPORT.mesh.quadIndexBytes === 2
+      ? new Uint16Array(quadBytes.buffer)
+      : new Uint32Array(quadBytes.buffer);
+    const nNodes = REPORT.mesh.nSurfaceNodes;
+    const nQuads = REPORT.mesh.nQuads;
+    const showEdgesCap = nQuads <= 120000;
+
+    // App view state
+    const ui = {
+      isDark: !!REPORT.view.isDark,
+      field: REPORT.view.field || 'vm',
+      palette: REPORT.view.palette || 'turbo',
+      autoScale: REPORT.view.autoDeformScale || 1,
+      sliderVal: REPORT.view.deformSlider ?? 20,
+      showEdges: !!REPORT.view.showEdges && showEdgesCap,
+      showGhost: !!REPORT.view.showGhost && showEdgesCap,
+      panMode: false,
+      animating: false,
+      animPhase: 0,
+      detailsOpen: window.innerWidth >= 780,
+      lastRange: { min: 0, max: 1, unit: 'MPa' },
+    };
+
+    // Populate metadata & KPIs
+    function fmtNum(v) {
+      return Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(4);
+    }
+    function setRows(el, rows) {
+      el.innerHTML = '';
+      rows.forEach(function(r) {
+        const k = document.createElement('div'); k.className = 'k'; k.textContent = r[0];
+        const v = document.createElement('div'); v.className = 'v mono'; v.textContent = r[1];
+        el.appendChild(k); el.appendChild(v);
+      });
+    }
+
+    const sz = REPORT.bbox.size;
+    const sumRows = [
+      ['Dimensions', sz[0].toFixed(1) + '×' + sz[1].toFixed(1) + '×' + sz[2].toFixed(1) + ' mm'],
+      ['Grid', REPORT.mesh.grid.join('×')],
+      ['Hex8 Elements', REPORT.mesh.nElem.toLocaleString()],
+      ['Nodes / DOFs', REPORT.mesh.nNodes.toLocaleString() + ' / ' + REPORT.mesh.nDofs.toLocaleString()],
+      ['Solver', REPORT.solver.engine],
+    ];
+    if (REPORT.solver.iters != null) sumRows.push(['Iterations', String(REPORT.solver.iters)]);
+    if (REPORT.section && REPORT.section.active) {
+      sumRows.push(['Section Cut', REPORT.section.axis.toUpperCase() + ' = ' + REPORT.section.cutCoord.toFixed(1) + ' mm']);
+    }
+    setRows(document.getElementById('summaryGrid'), sumRows);
+
+    const fVec = REPORT.bc.force;
+    setRows(document.getElementById('matGrid'), [
+      ['Material', REPORT.material.name],
+      ['E / ν', REPORT.material.E_GPa + ' GPa / ' + REPORT.material.nu],
+      ['Yield σy', REPORT.material.yieldMPa + ' MPa'],
+      ['Fixed Nodes', REPORT.bc.fixedCount.toLocaleString()],
+      ['Load Nodes', REPORT.bc.loadCount.toLocaleString()],
+      ['Force (N)', '[' + fVec[0] + ', ' + fVec[1] + ', ' + fVec[2] + ']'],
+    ]);
+
+    document.getElementById('exportDate').textContent = (REPORT.exportedAt || '').slice(0, 10);
+    document.getElementById('kpiVM').textContent = REPORT.results.maxVM.toFixed(2) + ' MPa';
+    document.getElementById('kpiDisp').textContent = REPORT.results.maxDisp.toFixed(4) + ' mm';
+    const sf = REPORT.results.safetyFactor;
+    const sfEl = document.getElementById('kpiSF');
+    sfEl.textContent = sf != null && isFinite(sf) ? sf.toFixed(2) + '×' : '∞';
+    sfEl.style.color = sf == null ? '#34c759' : (sf < 1 ? '#ff3b30' : sf < 2 ? '#ff9f0a' : '#34c759');
+    document.getElementById('kpiTime').textContent = REPORT.solver.time.toFixed(3) + 's';
+    if (REPORT.results.cantileverTheory != null) {
+      document.getElementById('kpiTheory').textContent = REPORT.results.cantileverTheory.toFixed(4) + ' mm';
+      document.getElementById('kpiTheoryWrap').style.display = 'flex';
+    }
+
+    // Colormaps
+    function clamp01(t) { return t < 0 ? 0 : t > 1 ? 1 : t; }
+    function sampleColormap(t, name) {
+      t = clamp01(t);
+      if (name === 'jet') {
+        return [clamp01(1.5 - Math.abs(4*t - 3)), clamp01(1.5 - Math.abs(4*t - 2)), clamp01(1.5 - Math.abs(4*t - 1))];
+      }
+      if (name === 'viridis') {
+        const stops = [[0.267,0.004,0.329],[0.230,0.322,0.545],[0.128,0.567,0.551],[0.369,0.789,0.383],[0.993,0.906,0.144]];
+        const s = t * 4, i = Math.min(3, Math.floor(s)), f = s - i;
+        return [
+          stops[i][0] + f * (stops[i+1][0] - stops[i][0]),
+          stops[i][1] + f * (stops[i+1][1] - stops[i][1]),
+          stops[i][2] + f * (stops[i+1][2] - stops[i][2]),
+        ];
+      }
+      return [
+        clamp01(0.13572138 + t * (4.61539260 + t * (-42.66032258 + t * (132.13108234 + t * (-152.94239396 + t * 59.28637943))))),
+        clamp01(0.09140261 + t * (2.19418839 + t * (4.84296658 + t * (-14.18503333 + t * (4.27729857 + t * 2.82956604))))),
+        clamp01(0.10667330 + t * (12.64194608 + t * (-60.58204836 + t * (110.36276771 + t * (-89.90310912 + t * 27.34824973))))),
+      ];
+    }
+
+    // Minimal Matrix Math (Column-Major)
+    function mat4Perspective(fovy, aspect, near, far) {
+      const f = 1.0 / Math.tan(fovy * 0.5);
+      const nf = 1.0 / (near - far);
+      return new Float32Array([f/aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far+near)*nf, -1, 0, 0, (2*far*near)*nf, 0]);
+    }
+    function mat4LookAt(eye, target, up) {
+      let zx = eye[0]-target[0], zy = eye[1]-target[1], zz = eye[2]-target[2];
+      let zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+      let xx = up[1]*zz - up[2]*zy, xy = up[2]*zx - up[0]*zz, xz = up[0]*zy - up[1]*zx;
+      let xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+      const yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+      return new Float32Array([
+        xx, yx, zx, 0,
+        xy, yy, zy, 0,
+        xz, yz, zz, 0,
+        -(xx*eye[0] + xy*eye[1] + xz*eye[2]),
+        -(yx*eye[0] + yy*eye[1] + yz*eye[2]),
+        -(zx*eye[0] + zy*eye[1] + zz*eye[2]),
+        1
+      ]);
+    }
+    function mat4Mul(a, b) {
+      const out = new Float32Array(16);
+      for (let c = 0; c < 4; c++) {
+        for (let r = 0; r < 4; r++) {
+          out[c*4 + r] = a[r]*b[c*4] + a[4+r]*b[c*4+1] + a[8+r]*b[c*4+2] + a[12+r]*b[c*4+3];
+        }
+      }
+      return out;
+    }
+
+    // Pure WebGL1 Renderer
+    const canvas = document.getElementById('glCanvas');
+    const gl = canvas.getContext('webgl', { antialias: true, preserveDrawingBuffer: true })
+            || canvas.getContext('experimental-webgl', { antialias: true, preserveDrawingBuffer: true });
+    if (!gl) {
+      document.getElementById('webglFallback').style.display = 'flex';
+      return;
+    }
+
+    function compileShader(type, src) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src);
+      gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    }
+    function createProgram(vs, fs) {
+      const p = gl.createProgram();
+      gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+      gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(p);
+      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+      return p;
+    }
+
+    const meshProg = createProgram(
+      'attribute vec3 aPos; attribute vec3 aNorm; attribute vec3 aCol; uniform mat4 uMVP; varying vec3 vN; varying vec3 vC;' +
+      'void main() { vN = aNorm; vC = aCol; gl_Position = uMVP * vec4(aPos, 1.0); }',
+      'precision mediump float; varying vec3 vN; varying vec3 vC; uniform vec3 uViewDir; uniform float uDark;' +
+      'void main() {' +
+      '  vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;' +
+      '  vec3 l1 = normalize(vec3(0.45, 0.72, 0.52));' +
+      '  vec3 l2 = normalize(vec3(-0.55, -0.25, -0.45));' +
+      '  float d1 = max(dot(n, l1), 0.0);' +
+      '  float d2 = max(dot(n, l2), 0.0);' +
+      '  float hemi = 0.5 + 0.5 * n.y;' +
+      '  float amb = mix(0.48, 0.38, uDark) * (0.78 + 0.22 * hemi);' +
+      '  vec3 h1 = normalize(l1 + normalize(uViewDir));' +
+      '  float spec = pow(max(dot(n, h1), 0.0), 28.0) * 0.14;' +
+      '  vec3 col = vC * (amb + 0.62 * d1 + 0.22 * d2) + vec3(spec);' +
+      '  gl_FragColor = vec4(min(col, vec3(1.0)), 1.0);' +
+      '}'
+    );
+
+    const lineProg = createProgram(
+      'attribute vec3 aPos; uniform mat4 uMVP; void main() { gl_Position = uMVP * vec4(aPos, 1.0); }',
+      'precision mediump float; uniform vec4 uColor; void main() { gl_FragColor = uColor; }'
+    );
+
+    // Pre-allocate GPU buffers
+    const triVertCount = nQuads * 6;
+    const triPosArr = new Float32Array(triVertCount * 3);
+    const triNormArr = new Float32Array(triVertCount * 3);
+    const triColArr = new Float32Array(triVertCount * 3);
+    const edgeVertCount = showEdgesCap ? nQuads * 8 : 0;
+    const edgePosArr = showEdgesCap ? new Float32Array(edgeVertCount * 3) : null;
+    const ghostPosArr = showEdgesCap ? new Float32Array(edgeVertCount * 3) : null;
+
+    if (showEdgesCap) {
+      let gp = 0;
+      for (let i = 0; i < nQuads; i++) {
+        const qb = i * 4;
+        const a = quadsArr[qb], b = quadsArr[qb+1], c = quadsArr[qb+2], d = quadsArr[qb+3];
+        const pairs = [a, b, b, c, c, d, d, a];
+        for (let k = 0; k < 8; k++) {
+          const nb = pairs[k] * 3;
+          ghostPosArr[gp++] = posArr[nb];
+          ghostPosArr[gp++] = posArr[nb + 1];
+          ghostPosArr[gp++] = posArr[nb + 2];
+        }
+      }
+    }
+
+    // Build studio ground grid
+    const bMin = REPORT.bbox.min, bMax = REPORT.bbox.max;
+    const cx = (bMin[0] + bMax[0]) * 0.5;
+    const cy = (bMin[1] + bMax[1]) * 0.5;
+    const cz = (bMin[2] + bMax[2]) * 0.5;
+    const maxDim = Math.max(sz[0], sz[1], sz[2], 1e-3);
+    const gridHalf = maxDim * 1.25;
+    const gridDiv = 20;
+    const gridY = bMin[1] - maxDim * 0.005;
+    const gridVerts = new Float32Array((gridDiv + 1) * 4 * 3);
+    let gPtr = 0;
+    for (let i = 0; i <= gridDiv; i++) {
+      const t = -gridHalf + (2 * gridHalf * i) / gridDiv;
+      gridVerts[gPtr++] = cx + t; gridVerts[gPtr++] = gridY; gridVerts[gPtr++] = cz - gridHalf;
+      gridVerts[gPtr++] = cx + t; gridVerts[gPtr++] = gridY; gridVerts[gPtr++] = cz + gridHalf;
+      gridVerts[gPtr++] = cx - gridHalf; gridVerts[gPtr++] = gridY; gridVerts[gPtr++] = cz + t;
+      gridVerts[gPtr++] = cx + gridHalf; gridVerts[gPtr++] = gridY; gridVerts[gPtr++] = cz + t;
+    }
+
+    const posBuf = gl.createBuffer();
+    const normBuf = gl.createBuffer();
+    const colBuf = gl.createBuffer();
+    const edgeBuf = showEdgesCap ? gl.createBuffer() : null;
+    const ghostBuf = showEdgesCap ? gl.createBuffer() : null;
+    const gridBuf = gl.createBuffer();
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, gridVerts, gl.STATIC_DRAW);
+    if (showEdgesCap) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, ghostBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, ghostPosArr, gl.STATIC_DRAW);
+    }
+
+    let initializedDyn = false;
+    function updateDeformedGeometry(scale) {
+      let pPtr = 0, ePtr = 0;
+      for (let i = 0; i < nQuads; i++) {
+        const qb = i * 4;
+        const a = quadsArr[qb], b = quadsArr[qb+1], c = quadsArr[qb+2], d = quadsArr[qb+3];
+        const a3 = a*3, b3 = b*3, c3 = c*3, d3 = d*3;
+        const ax = posArr[a3] + scale*dispArr[a3], ay = posArr[a3+1] + scale*dispArr[a3+1], az = posArr[a3+2] + scale*dispArr[a3+2];
+        const bx = posArr[b3] + scale*dispArr[b3], by = posArr[b3+1] + scale*dispArr[b3+1], bz = posArr[b3+2] + scale*dispArr[b3+2];
+        const cxp = posArr[c3] + scale*dispArr[c3], cyp = posArr[c3+1] + scale*dispArr[c3+1], czp = posArr[c3+2] + scale*dispArr[c3+2];
+        const dx = posArr[d3] + scale*dispArr[d3], dy = posArr[d3+1] + scale*dispArr[d3+1], dz = posArr[d3+2] + scale*dispArr[d3+2];
+
+        // Tri 1 (a, b, c)
+        let e1x = bx-ax, e1y = by-ay, e1z = bz-az;
+        let e2x = cxp-ax, e2y = cyp-ay, e2z = czp-az;
+        let nx = e1y*e2z - e1z*e2y, ny = e1z*e2x - e1x*e2z, nz = e1x*e2y - e1y*e2x;
+        let nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        triPosArr[pPtr] = ax; triPosArr[pPtr+1] = ay; triPosArr[pPtr+2] = az;
+        triNormArr[pPtr] = nx; triNormArr[pPtr+1] = ny; triNormArr[pPtr+2] = nz; pPtr += 3;
+        triPosArr[pPtr] = bx; triPosArr[pPtr+1] = by; triPosArr[pPtr+2] = bz;
+        triNormArr[pPtr] = nx; triNormArr[pPtr+1] = ny; triNormArr[pPtr+2] = nz; pPtr += 3;
+        triPosArr[pPtr] = cxp; triPosArr[pPtr+1] = cyp; triPosArr[pPtr+2] = czp;
+        triNormArr[pPtr] = nx; triNormArr[pPtr+1] = ny; triNormArr[pPtr+2] = nz; pPtr += 3;
+
+        // Tri 2 (a, c, d)
+        e1x = cxp-ax; e1y = cyp-ay; e1z = czp-az;
+        e2x = dx-ax;  e2y = dy-ay;  e2z = dz-az;
+        nx = e1y*e2z - e1z*e2y; ny = e1z*e2x - e1x*e2z; nz = e1x*e2y - e1y*e2x;
+        nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl;
+        triPosArr[pPtr] = ax; triPosArr[pPtr+1] = ay; triPosArr[pPtr+2] = az;
+        triNormArr[pPtr] = nx; triNormArr[pPtr+1] = ny; triNormArr[pPtr+2] = nz; pPtr += 3;
+        triPosArr[pPtr] = cxp; triPosArr[pPtr+1] = cyp; triPosArr[pPtr+2] = czp;
+        triNormArr[pPtr] = nx; triNormArr[pPtr+1] = ny; triNormArr[pPtr+2] = nz; pPtr += 3;
+        triPosArr[pPtr] = dx; triPosArr[pPtr+1] = dy; triPosArr[pPtr+2] = dz;
+        triNormArr[pPtr] = nx; triNormArr[pPtr+1] = ny; triNormArr[pPtr+2] = nz; pPtr += 3;
+
+        if (showEdgesCap) {
+          edgePosArr[ePtr++] = ax;  edgePosArr[ePtr++] = ay;  edgePosArr[ePtr++] = az;
+          edgePosArr[ePtr++] = bx;  edgePosArr[ePtr++] = by;  edgePosArr[ePtr++] = bz;
+          edgePosArr[ePtr++] = bx;  edgePosArr[ePtr++] = by;  edgePosArr[ePtr++] = bz;
+          edgePosArr[ePtr++] = cxp; edgePosArr[ePtr++] = cyp; edgePosArr[ePtr++] = czp;
+          edgePosArr[ePtr++] = cxp; edgePosArr[ePtr++] = cyp; edgePosArr[ePtr++] = czp;
+          edgePosArr[ePtr++] = dx;  edgePosArr[ePtr++] = dy;  edgePosArr[ePtr++] = dz;
+          edgePosArr[ePtr++] = dx;  edgePosArr[ePtr++] = dy;  edgePosArr[ePtr++] = dz;
+          edgePosArr[ePtr++] = ax;  edgePosArr[ePtr++] = ay;  edgePosArr[ePtr++] = az;
+        }
+      }
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      if (!initializedDyn) gl.bufferData(gl.ARRAY_BUFFER, triPosArr, gl.DYNAMIC_DRAW);
+      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, triPosArr);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      if (!initializedDyn) gl.bufferData(gl.ARRAY_BUFFER, triNormArr, gl.DYNAMIC_DRAW);
+      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, triNormArr);
+
+      if (showEdgesCap) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, edgeBuf);
+        if (!initializedDyn) gl.bufferData(gl.ARRAY_BUFFER, edgePosArr, gl.DYNAMIC_DRAW);
+        else gl.bufferSubData(gl.ARRAY_BUFFER, 0, edgePosArr);
+      }
+      initializedDyn = true;
+    }
+
+    let initializedCol = false;
+    function updateColors() {
+      const vals = new Float32Array(nNodes);
+      let vMin = Infinity, vMax = -Infinity;
+      for (let i = 0; i < nNodes; i++) {
+        let v = 0;
+        if (ui.field === 'vm') v = vmArr[i];
+        else if (ui.field === 'umag') v = Math.hypot(dispArr[i*3], dispArr[i*3+1], dispArr[i*3+2]);
+        else if (ui.field === 'ux') v = dispArr[i*3];
+        else if (ui.field === 'uy') v = dispArr[i*3+1];
+        else v = dispArr[i*3+2];
+        vals[i] = v;
+        if (v < vMin) vMin = v;
+        if (v > vMax) vMax = v;
+      }
+      const span = Math.max(vMax - vMin, 1e-12);
+      const nodeRGB = new Float32Array(nNodes * 3);
+      for (let i = 0; i < nNodes; i++) {
+        const rgb = sampleColormap((vals[i] - vMin) / span, ui.palette);
+        nodeRGB[i*3] = rgb[0]; nodeRGB[i*3+1] = rgb[1]; nodeRGB[i*3+2] = rgb[2];
+      }
+
+      let ptr = 0;
+      for (let i = 0; i < nQuads; i++) {
+        const qb = i * 4;
+        const a = quadsArr[qb], b = quadsArr[qb+1], c = quadsArr[qb+2], d = quadsArr[qb+3];
+        const idx6 = [a, b, c, a, c, d];
+        for (let k = 0; k < 6; k++) {
+          const nb = idx6[k] * 3;
+          triColArr[ptr++] = nodeRGB[nb];
+          triColArr[ptr++] = nodeRGB[nb+1];
+          triColArr[ptr++] = nodeRGB[nb+2];
+        }
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+      if (!initializedCol) gl.bufferData(gl.ARRAY_BUFFER, triColArr, gl.DYNAMIC_DRAW);
+      else gl.bufferSubData(gl.ARRAY_BUFFER, 0, triColArr);
+      initializedCol = true;
+
+      const units = { vm: 'MPa', umag: 'mm', ux: 'Ux mm', uy: 'Uy mm', uz: 'Uz mm' };
+      ui.lastRange = { min: vMin, max: vMax, unit: units[ui.field] || '' };
+      document.getElementById('legTitle').textContent = ui.lastRange.unit;
+      document.getElementById('legMax').textContent = fmtNum(vMax);
+      document.getElementById('leg75').textContent = fmtNum(vMin + 0.75 * span);
+      document.getElementById('leg50').textContent = fmtNum(vMin + 0.50 * span);
+      document.getElementById('leg25').textContent = fmtNum(vMin + 0.25 * span);
+      document.getElementById('legMin').textContent = fmtNum(vMin);
+
+      const lc = document.getElementById('legCanvas');
+      const lctx = lc.getContext('2d');
+      for (let y = 0; y < lc.height; y++) {
+        const rgb = sampleColormap(1 - y / (lc.height - 1), ui.palette);
+        lctx.fillStyle = 'rgb(' + Math.round(rgb[0]*255) + ',' + Math.round(rgb[1]*255) + ',' + Math.round(rgb[2]*255) + ')';
+        lctx.fillRect(0, y, lc.width, 1);
+      }
+
+      document.getElementById('selField').value = ui.field;
+      document.querySelectorAll('#fieldSwitcher button').forEach(function(btn) {
+        btn.classList.toggle('active', btn.dataset.field === ui.field);
+      });
+    }
+
+    // Camera orbit / pan / zoom state (initialized from PyFEA live camera)
+    const cam = {
+      target: REPORT.view.camTarget ? REPORT.view.camTarget.slice() : [cx, cy, cz],
+      theta: 0.7,
+      phi: 1.05,
+      dist: maxDim * 1.9,
+      fov: 40 * Math.PI / 180,
+      anim: null,
+    };
+    function syncSphericalFromPos(pos) {
+      const dx = pos[0] - cam.target[0], dy = pos[1] - cam.target[1], dz = pos[2] - cam.target[2];
+      cam.dist = Math.max(maxDim * 0.05, Math.hypot(dx, dy, dz));
+      cam.phi = Math.acos(Math.max(-0.999, Math.min(0.999, dy / cam.dist)));
+      cam.theta = Math.atan2(dx, dz);
+    }
+    if (REPORT.view.camPos) syncSphericalFromPos(REPORT.view.camPos);
+
+    function getEye() {
+      const sp = Math.sin(cam.phi);
+      return [
+        cam.target[0] + cam.dist * sp * Math.sin(cam.theta),
+        cam.target[1] + cam.dist * Math.cos(cam.phi),
+        cam.target[2] + cam.dist * sp * Math.cos(cam.theta),
+      ];
+    }
+
+    function snapView(key) {
+      const dirs = {
+        front: [0, 0, 1], back: [0, 0, -1], right: [1, 0, 0], left: [-1, 0, 0],
+        top: [0, 1, 0.002], iso: [0.72, 0.52, 0.85],
+      };
+      const d = dirs[key] || dirs.iso;
+      const dl = Math.hypot(d[0], d[1], d[2]);
+      const toDist = key === 'reset' ? maxDim * 1.9 : cam.dist;
+      const toTarget = key === 'reset' ? [cx, cy, cz] : cam.target.slice();
+      const fromEye = getEye();
+      const toEye = [toTarget[0] + (d[0]/dl)*toDist, toTarget[1] + (d[1]/dl)*toDist, toTarget[2] + (d[2]/dl)*toDist];
+      cam.anim = { t0: performance.now(), dur: 260, fromEye: fromEye, toEye: toEye, fromT: cam.target.slice(), toT: toTarget };
+    }
+
+    // Pointer & touch controls
+    let dragMode = null, lastX = 0, lastY = 0, pinchDist = 0;
+    canvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+    canvas.addEventListener('pointerdown', function(e) {
+      cam.anim = null;
+      lastX = e.clientX; lastY = e.clientY;
+      dragMode = (e.button === 2 || e.button === 1 || e.shiftKey || ui.panMode) ? 'pan' : 'orbit';
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', function(e) {
+      if (!dragMode) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (dragMode === 'orbit') {
+        cam.theta -= dx * 0.0075;
+        cam.phi = Math.max(0.03, Math.min(Math.PI - 0.03, cam.phi - dy * 0.0075));
+      } else {
+        const eye = getEye();
+        let zx = eye[0]-cam.target[0], zy = eye[1]-cam.target[1], zz = eye[2]-cam.target[2];
+        const zl = Math.hypot(zx, zy, zz) || 1; zx /= zl; zy /= zl; zz /= zl;
+        let rx = zz, ry = 0, rz = -zx;
+        const rl = Math.hypot(rx, ry, rz) || 1; rx /= rl; rz /= rl;
+        const ux = zy*rz - zz*ry, uy = zz*rx - zx*rz, uz = zx*ry - zy*rx;
+        const scale = (2 * cam.dist * Math.tan(cam.fov * 0.5)) / Math.max(1, canvas.clientHeight);
+        cam.target[0] += (-dx * rx + dy * ux) * scale;
+        cam.target[1] += (-dx * ry + dy * uy) * scale;
+        cam.target[2] += (-dx * rz + dy * uz) * scale;
+      }
+    });
+    function endDrag() { dragMode = null; }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('wheel', function(e) {
+      e.preventDefault();
+      cam.anim = null;
+      cam.dist = Math.max(maxDim * 0.08, Math.min(maxDim * 30, cam.dist * Math.exp(e.deltaY * 0.0012)));
+    }, { passive: false });
+    canvas.addEventListener('touchstart', function(e) {
+      if (e.touches.length === 2) {
+        dragMode = null;
+        pinchDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', function(e) {
+      if (e.touches.length === 2) {
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (pinchDist > 0 && d > 0) cam.dist = Math.max(maxDim * 0.08, Math.min(maxDim * 30, cam.dist * (pinchDist / d)));
+        pinchDist = d;
+      }
+    }, { passive: true });
+
+    // Resize & Render Loop
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+      const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w; canvas.height = h;
+      }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const aMeshPos = gl.getAttribLocation(meshProg, 'aPos');
+    const aMeshNorm = gl.getAttribLocation(meshProg, 'aNorm');
+    const aMeshCol = gl.getAttribLocation(meshProg, 'aCol');
+    const uMeshMVP = gl.getUniformLocation(meshProg, 'uMVP');
+    const uMeshView = gl.getUniformLocation(meshProg, 'uViewDir');
+    const uMeshDark = gl.getUniformLocation(meshProg, 'uDark');
+    const aLinePos = gl.getAttribLocation(lineProg, 'aPos');
+    const uLineMVP = gl.getUniformLocation(lineProg, 'uMVP');
+    const uLineCol = gl.getUniformLocation(lineProg, 'uColor');
+
+    function currentScale() {
+      return (ui.sliderVal / 20.0) * ui.autoScale;
+    }
+
+    function renderFrame(now) {
+      if (cam.anim) {
+        const t = Math.min(1, (now - cam.anim.t0) / cam.anim.dur);
+        const e = 1 - Math.pow(1 - t, 3);
+        cam.target = [
+          cam.anim.fromT[0] + (cam.anim.toT[0] - cam.anim.fromT[0]) * e,
+          cam.anim.fromT[1] + (cam.anim.toT[1] - cam.anim.fromT[1]) * e,
+          cam.anim.fromT[2] + (cam.anim.toT[2] - cam.anim.fromT[2]) * e,
+        ];
+        const eye = [
+          cam.anim.fromEye[0] + (cam.anim.toEye[0] - cam.anim.fromEye[0]) * e,
+          cam.anim.fromEye[1] + (cam.anim.toEye[1] - cam.anim.fromEye[1]) * e,
+          cam.anim.fromEye[2] + (cam.anim.toEye[2] - cam.anim.fromEye[2]) * e,
+        ];
+        syncSphericalFromPos(eye);
+        if (t >= 1) cam.anim = null;
+      }
+
+      if (ui.animating) {
+        ui.animPhase += 0.045;
+        const factor = 0.5 * (1 - Math.cos(ui.animPhase));
+        updateDeformedGeometry(currentScale() * factor);
+      }
+
+      const bg = ui.isDark ? [0.047, 0.051, 0.063, 1.0] : [0.949, 0.949, 0.961, 1.0];
+      gl.clearColor(bg[0], bg[1], bg[2], bg[3]);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.enable(gl.DEPTH_TEST);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+      const eye = getEye();
+      const proj = mat4Perspective(cam.fov, canvas.width / Math.max(1, canvas.height), Math.max(0.01, maxDim * 0.002), maxDim * 80);
+      const view = mat4LookAt(eye, cam.target, [0, 1, 0]);
+      const mvp = mat4Mul(proj, view);
+
+      // Draw studio floor grid
+      gl.useProgram(lineProg);
+      gl.uniformMatrix4fv(uLineMVP, false, mvp);
+      gl.uniform4fv(uLineCol, ui.isDark ? [0.45, 0.50, 0.58, 0.22] : [0.55, 0.58, 0.64, 0.24]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gridBuf);
+      gl.enableVertexAttribArray(aLinePos);
+      gl.vertexAttribPointer(aLinePos, 3, gl.FLOAT, false, 0, 0);
+      gl.drawArrays(gl.LINES, 0, gridVerts.length / 3);
+
+      // Draw deformed shaded surface mesh
+      gl.useProgram(meshProg);
+      gl.enable(gl.POLYGON_OFFSET_FILL);
+      gl.polygonOffset(1.0, 1.0);
+      gl.uniformMatrix4fv(uMeshMVP, false, mvp);
+      gl.uniform3f(uMeshView, eye[0] - cam.target[0], eye[1] - cam.target[1], eye[2] - cam.target[2]);
+      gl.uniform1f(uMeshDark, ui.isDark ? 1.0 : 0.0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuf);
+      gl.enableVertexAttribArray(aMeshPos);
+      gl.vertexAttribPointer(aMeshPos, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, normBuf);
+      gl.enableVertexAttribArray(aMeshNorm);
+      gl.vertexAttribPointer(aMeshNorm, 3, gl.FLOAT, false, 0, 0);
+
+      gl.bindBuffer(gl.ARRAY_BUFFER, colBuf);
+      gl.enableVertexAttribArray(aMeshCol);
+      gl.vertexAttribPointer(aMeshCol, 3, gl.FLOAT, false, 0, 0);
+
+      gl.drawArrays(gl.TRIANGLES, 0, triVertCount);
+      gl.disable(gl.POLYGON_OFFSET_FILL);
+
+      // Draw edges & undeformed ghost
+      if (showEdgesCap && (ui.showEdges || (ui.showGhost && currentScale() > 1e-6))) {
+        gl.useProgram(lineProg);
+        gl.uniformMatrix4fv(uLineMVP, false, mvp);
+        gl.enableVertexAttribArray(aLinePos);
+        if (ui.showEdges) {
+          gl.uniform4fv(uLineCol, ui.isDark ? [0.05, 0.06, 0.08, 0.42] : [0.11, 0.11, 0.13, 0.18]);
+          gl.bindBuffer(gl.ARRAY_BUFFER, edgeBuf);
+          gl.vertexAttribPointer(aLinePos, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.LINES, 0, edgeVertCount);
+        }
+        if (ui.showGhost && currentScale() > 1e-6) {
+          gl.uniform4fv(uLineCol, [0.52, 0.53, 0.56, 0.25]);
+          gl.bindBuffer(gl.ARRAY_BUFFER, ghostBuf);
+          gl.vertexAttribPointer(aLinePos, 3, gl.FLOAT, false, 0, 0);
+          gl.drawArrays(gl.LINES, 0, edgeVertCount);
+        }
+      }
+
+      requestAnimationFrame(renderFrame);
+    }
+
+    // Wire UI Controls
+    function syncUI() {
+      document.documentElement.classList.toggle('dark', ui.isDark);
+      document.documentElement.classList.toggle('light', !ui.isDark);
+      document.getElementById('detailsPanel').classList.toggle('hidden-panel', !ui.detailsOpen);
+      document.getElementById('btnToggleDetails').classList.toggle('active', ui.detailsOpen);
+      document.getElementById('btnEdges').classList.toggle('active', ui.showEdges);
+      document.getElementById('btnGhost').classList.toggle('active', ui.showGhost);
+      document.getElementById('btnPan').classList.toggle('accent-on', ui.panMode);
+      document.getElementById('btnAnimate').classList.toggle('accent-on', ui.animating);
+      document.getElementById('btnAnimate').textContent = ui.animating ? 'Pause' : 'Play';
+      document.getElementById('deformSlider').value = ui.sliderVal;
+      document.getElementById('deformLabel').textContent = ui.sliderVal === 0 ? '0×' : currentScale().toFixed(1) + '×';
+      document.getElementById('selPalette').value = ui.palette;
+      canvas.style.cursor = ui.panMode ? 'move' : 'grab';
+    }
+
+    document.getElementById('btnToggleDetails').addEventListener('click', function() { ui.detailsOpen = !ui.detailsOpen; syncUI(); });
+    document.getElementById('btnTheme').addEventListener('click', function() { ui.isDark = !ui.isDark; syncUI(); });
+    document.getElementById('btnEdges').addEventListener('click', function() { if (showEdgesCap) { ui.showEdges = !ui.showEdges; syncUI(); } });
+    document.getElementById('btnGhost').addEventListener('click', function() { if (showEdgesCap) { ui.showGhost = !ui.showGhost; syncUI(); } });
+    document.getElementById('btnPan').addEventListener('click', function() { ui.panMode = !ui.panMode; syncUI(); });
+    document.getElementById('btnReset').addEventListener('click', function() { snapView('reset'); });
+    document.querySelectorAll('.vbtn').forEach(function(b) {
+      b.addEventListener('click', function() { snapView(b.dataset.view); });
+    });
+    document.querySelectorAll('#fieldSwitcher button').forEach(function(b) {
+      b.addEventListener('click', function() { ui.field = b.dataset.field; updateColors(); });
+    });
+    document.getElementById('selField').addEventListener('change', function(e) { ui.field = e.target.value; updateColors(); });
+    document.getElementById('selPalette').addEventListener('change', function(e) { ui.palette = e.target.value; updateColors(); });
+    document.getElementById('deformSlider').addEventListener('input', function(e) {
+      ui.sliderVal = parseFloat(e.target.value) || 0;
+      if (!ui.animating) updateDeformedGeometry(currentScale());
+      syncUI();
+    });
+    document.getElementById('btnAutoScale').addEventListener('click', function() {
+      ui.sliderVal = 20;
+      if (!ui.animating) updateDeformedGeometry(currentScale());
+      syncUI();
+    });
+    document.getElementById('btnAnimate').addEventListener('click', function() {
+      ui.animating = !ui.animating;
+      if (!ui.animating) updateDeformedGeometry(currentScale());
+      syncUI();
+    });
+    document.getElementById('btnSnap').addEventListener('click', function() {
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = REPORT.modelName.replace(/[^a-zA-Z0-9._-]+/g, '_') + '_snapshot.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+    window.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && ui.panMode) { ui.panMode = false; syncUI(); }
+    });
+
+    // Initial upload & start render loop
+    updateDeformedGeometry(currentScale());
+    updateColors();
+    syncUI();
+    requestAnimationFrame(renderFrame);
+  })();
+  ${closeScript}
+</body>
+</html>`;
+
+      const safeModel = (state.modelName || 'model').replace(/[^a-zA-Z0-9._-]+/g, '_');
+      const filename = `${safeModel}_fea_report${isSectioned ? '_section' : ''}.html`;
+      downloadBlob(htmlDoc, filename, 'text/html;charset=utf-8');
+      const kb = (htmlDoc.length / 1024).toFixed(1);
+      log(`Exported standalone interactive HTML report (${filename}, ${kb} KB).`, 'success');
     }
 
     function exportCSV() {
@@ -3593,11 +5363,17 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
 
     function exportVTK() {
       if (!state.mesh || !state.solution) return;
-      const { nodes, surfaceQuads, nNodes, nQuads } = state.mesh;
+      const { nodes, nNodes } = state.mesh;
+      const { quads: surfaceQuads, nQuads } = getActiveSurface();
+      if (!surfaceQuads || nQuads === 0) {
+        log('No surface quads available to export.', 'warn');
+        return;
+      }
       const { u, nodeVM } = state.solution;
+      const isSectioned = state.section.axis !== 'off' && state.section.nQuads > 0;
       const out = [
         '# vtk DataFile Version 3.0',
-        `PyFEA 3D Surface Results - ${state.modelName}`,
+        `PyFEA 3D ${isSectioned ? 'Section' : 'Surface'} Results - ${state.modelName}`,
         'ASCII',
         'DATASET POLYDATA',
         `POINTS ${nNodes} float`,
@@ -3620,8 +5396,202 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
       for (let i = 0; i < nNodes; i++) {
         out.push(nodeVM[i].toFixed(5));
       }
-      downloadBlob(out.join('\n'), `${state.modelName}_fea_surface.vtk`, 'text/plain');
-      log('Exported ParaView surface VTK file.', 'success');
+      const filename = isSectioned
+        ? `${state.modelName}_fea_section.vtk`
+        : `${state.modelName}_fea_surface.vtk`;
+      downloadBlob(out.join('\n'), filename, 'text/plain');
+      log(`Exported ParaView ${isSectioned ? 'section ' : 'surface '}VTK file.`, 'success');
+    }
+
+    function exportJSON() {
+      if (!state.mesh || !state.solution) return;
+      const E_GPa = parseFloat(document.getElementById('matE').value) || 210;
+      const E_MPa = E_GPa * 1000;
+      const nu = Math.min(0.49, Math.max(0.01, parseFloat(document.getElementById('matNu').value) || 0.30));
+      const yieldMPa = parseFloat(document.getElementById('matYield').value) || 250;
+      const fx = parseFloat(document.getElementById('loadFx').value) || 0;
+      const fy = parseFloat(document.getElementById('loadFy').value) || 0;
+      const fz = parseFloat(document.getElementById('loadFz').value) || 0;
+      const sf = state.solution.maxVM > 1e-9 ? yieldMPa / state.solution.maxVM : null;
+
+      let cantileverTheory = null;
+      if (state.modelName === 'cantilever' && state.bbox) {
+        const L = state.bbox.size[0], b = state.bbox.size[2], hh = state.bbox.size[1];
+        const I = (b * hh * hh * hh) / 12;
+        const P = Math.hypot(fx, fy, fz);
+        cantileverTheory = (P * L * L * L) / (3 * E_MPa * I);
+      }
+
+      const payload = {
+        app: 'PyFEA 3D',
+        timestamp: new Date().toISOString(),
+        model: {
+          name: state.modelName,
+          dimensions_mm: state.bbox ? state.bbox.size.map((v) => Number(v.toFixed(4))) : null,
+          triangles: state.scaledTriangles ? Math.floor(state.scaledTriangles.length / 9) : 0,
+        },
+        mesh: {
+          grid: [state.mesh.nx, state.mesh.ny, state.mesh.nz],
+          cellSize_mm: Number(state.mesh.h.toFixed(6)),
+          elements: state.mesh.nElem,
+          nodes: state.mesh.nNodes,
+          dofs: state.mesh.nNodes * 3,
+        },
+        material: {
+          preset: document.getElementById('materialPreset').value,
+          E_GPa,
+          E_MPa,
+          nu,
+          yield_MPa: yieldMPa,
+        },
+        boundaryConditions: {
+          fixedNodeCount: state.fixedNodes.size,
+          loadNodeCount: state.loadNodes.size,
+          force_N: [fx, fy, fz],
+        },
+        solver: {
+          engine: state.solution.engine,
+          solveTime_s: Number(state.solution.time.toFixed(4)),
+          iterations: state.solution.iters ?? null,
+          relativeResidual: state.solution.residual ?? null,
+        },
+        results: {
+          maxVonMises_MPa: Number(state.solution.maxVM.toFixed(5)),
+          maxDisplacement_mm: Number(state.solution.maxDisp.toFixed(6)),
+          minSafetyFactor: sf !== null ? Number(sf.toFixed(4)) : null,
+          activeField: state.lastFieldRange ? state.lastFieldRange.field : 'vm',
+          fieldMin: state.lastFieldRange ? Number(state.lastFieldRange.min.toFixed(6)) : null,
+          fieldMax: state.lastFieldRange ? Number(state.lastFieldRange.max.toFixed(6)) : null,
+          cantileverTheoryDisp_mm: cantileverTheory !== null ? Number(cantileverTheory.toFixed(6)) : null,
+        },
+        section: {
+          active: state.section.axis !== 'off',
+          axis: state.section.axis,
+          flip: state.section.flip,
+          cutIndex: state.section.cutIdx,
+          cutCoord_mm: Number(state.section.cutCoord.toFixed(4)),
+          interiorCapQuads: state.section.capQuads,
+        },
+      };
+
+      downloadBlob(JSON.stringify(payload, null, 2), `${state.modelName}_fea_summary.json`, 'application/json');
+      log('Exported results summary to JSON.', 'success');
+    }
+
+    function exportPNG() {
+      try {
+        renderer.render(scene, camera);
+        const w = glCanvas.width;
+        const h = glCanvas.height;
+        const out = document.createElement('canvas');
+        out.width = w;
+        out.height = h;
+        const ctx = out.getContext('2d');
+        ctx.drawImage(glCanvas, 0, 0);
+
+        // Stamp subtle report header & active colorbar legend onto exported PNG
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        const vw = w / dpr;
+        const vh = h / dpr;
+        const isDark = state.isDark;
+        const fg = isDark ? '#f5f5f7' : '#1d1d1f';
+        const sub = isDark ? '#a1a1a6' : '#6e6e73';
+        const cardBg = isDark ? 'rgba(28, 29, 34, 0.80)' : 'rgba(255, 255, 255, 0.84)';
+        const border = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(0, 0, 0, 0.10)';
+
+        const secTag = state.section.axis !== 'off'
+          ? `  ·  Section ${state.section.axis.toUpperCase()} = ${state.section.cutCoord.toFixed(1)} mm${state.section.flip ? ' (flip)' : ''}`
+          : '';
+        const title = `${state.modelName}${secTag}`;
+        let subLine = '';
+        if (state.solution) {
+          const yieldMPa = parseFloat(document.getElementById('matYield').value) || 250;
+          const sf = state.solution.maxVM > 1e-9 ? yieldMPa / state.solution.maxVM : Infinity;
+          const sfTxt = isFinite(sf) ? `${sf.toFixed(2)}×` : '∞';
+          subLine = `Max ${state.solution.maxVM.toFixed(2)} MPa  ·  ${state.solution.maxDisp.toFixed(4)} mm  ·  SF ${sfTxt}`;
+        }
+
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        const titleW = ctx.measureText(title).width;
+        ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace';
+        const subW = subLine ? ctx.measureText(subLine).width : 0;
+        const cardW = Math.max(180, titleW, subW) + 24;
+        const cardH = subLine ? 46 : 28;
+
+        ctx.fillStyle = cardBg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(14, 14, cardW, cardH, 12);
+        else ctx.rect(14, 14, cardW, cardH);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = '600 12px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+        ctx.fillStyle = fg;
+        ctx.fillText(title, 26, 32);
+        if (subLine) {
+          ctx.font = '500 10.5px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = sub;
+          ctx.fillText(subLine, 26, 49);
+        }
+
+        if (state.solution && state.lastFieldRange) {
+          const { min: vMin, max: vMax, unit, palette } = state.lastFieldRange;
+          const span = Math.max(vMax - vMin, 1e-12);
+          const fmt = (v) => Math.abs(v) >= 100 ? v.toFixed(1) : Math.abs(v) >= 1 ? v.toFixed(2) : v.toFixed(4);
+          const bx = vw - 98, by = Math.max(76, (vh - 198) / 2);
+          ctx.fillStyle = cardBg;
+          ctx.strokeStyle = border;
+          ctx.beginPath();
+          if (ctx.roundRect) ctx.roundRect(bx, by, 84, 198, 14);
+          else ctx.rect(bx, by, 84, 198);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = sub;
+          ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(unit.toUpperCase(), bx + 42, by + 16);
+
+          const gx = bx + 12, gy = by + 26, gw = 10, gh = 156;
+          for (let y = 0; y < gh; y++) {
+            const rgb = sampleColormap(1 - y / (gh - 1), palette);
+            ctx.fillStyle = `rgb(${Math.round(rgb[0]*255)},${Math.round(rgb[1]*255)},${Math.round(rgb[2]*255)})`;
+            ctx.fillRect(gx, gy + y, gw, 1);
+          }
+          ctx.textAlign = 'left';
+          ctx.font = '500 10px "JetBrains Mono", ui-monospace, monospace';
+          ctx.fillStyle = fg;
+          [1, 0.75, 0.5, 0.25, 0].forEach((f, idx) => {
+            ctx.fillText(fmt(vMin + f * span), gx + 16, gy + 8 + idx * ((gh - 10) / 4));
+          });
+        }
+        ctx.restore();
+
+        const a = document.createElement('a');
+        a.href = out.toDataURL('image/png');
+        a.download = `${state.modelName}_fea${state.section.axis !== 'off' ? '_section' : ''}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        log('Saved 3D viewport snapshot (PNG).', 'success');
+      } catch (err) {
+        try {
+          renderer.render(scene, camera);
+          const a = document.createElement('a');
+          a.href = glCanvas.toDataURL('image/png');
+          a.download = `${state.modelName}_fea_view.png`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          log('Saved 3D viewport snapshot (PNG).', 'success');
+        } catch (fallbackErr) {
+          log(`PNG export failed: ${fallbackErr.message}`, 'error');
+        }
+      }
     }
 
     // =========================================================================
@@ -3651,8 +5621,9 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
     function syncAdvanced(open) {
       advancedOpen = open;
       setSheetOpen(advancedSheet, open, ['translate-x-[120%]', 'opacity-0', 'pointer-events-none']);
-      const lgPanel = document.getElementById('legendPanel');
-      lgPanel.style.right = open ? '19.75rem' : '0.875rem';
+      const rightOffset = open ? '19.75rem' : '0.875rem';
+      document.getElementById('legendPanel').style.right = rightOffset;
+      document.getElementById('viewCubeContainer').style.right = rightOffset;
     }
 
     function syncConsole(open) {
@@ -3846,13 +5817,85 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
     document.getElementById('btnCloseConsole').addEventListener('click', () => syncConsole(false));
     document.getElementById('btnClearLog').addEventListener('click', () => { consoleOutput.innerHTML = ''; });
     document.getElementById('btnResetCam').addEventListener('click', () => fitCameraToBBox(state.bbox));
+    document.getElementById('btnPanMode').addEventListener('click', () => setPanMode(!state.panMode));
+    document.getElementById('btnIsoView').addEventListener('click', () => setStandardView('iso'));
 
-    document.getElementById('btnExportMenu').addEventListener('click', (e) => {
+    // Solid cross-section tool controls
+    document.getElementById('btnSectionToggle').addEventListener('click', () => {
+      state.section.panelOpen = !state.section.panelOpen;
+      syncSectionUI();
+    });
+    document.getElementById('btnCloseSection').addEventListener('click', () => {
+      state.section.panelOpen = false;
+      syncSectionUI();
+    });
+    document.querySelectorAll('.sec-axis-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setSectionAxis(btn.dataset.secAxis));
+    });
+    document.getElementById('sectionSlider').addEventListener('input', (e) => {
+      state.section.frac = parseFloat(e.target.value) / 100;
+      if (state.section.axis !== 'off' && state.bbox) {
+        const idx = state.section.axis === 'x' ? 0 : state.section.axis === 'y' ? 1 : 2;
+        document.getElementById('sectionPosVal').textContent = `${(state.section.frac * state.bbox.size[idx]).toFixed(1)} mm`;
+        requestSectionUpdate();
+      }
+    });
+    document.getElementById('btnSectionFlip').addEventListener('click', () => {
+      state.section.flip = !state.section.flip;
+      syncSectionUI();
+      requestSectionUpdate();
+    });
+    document.getElementById('btnSectionPlane').addEventListener('click', () => {
+      state.section.showPlane = !state.section.showPlane;
+      syncSectionUI();
+      updateSectionPlaneVisual();
+    });
+
+    // Interactive ViewCube: click a face to snap, or drag directly on the cube to orbit
+    let vcDragging = false, vcMoved = false, vcLastX = 0, vcLastY = 0;
+    viewCubeSceneEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      vcDragging = true;
+      vcMoved = false;
+      vcLastX = e.clientX;
+      vcLastY = e.clientY;
+      camAnim = null;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!vcDragging) return;
+      const dx = e.clientX - vcLastX;
+      const dy = e.clientY - vcLastY;
+      if (Math.hypot(dx, dy) > 3) vcMoved = true;
+      if (!vcMoved) return;
+      vcLastX = e.clientX;
+      vcLastY = e.clientY;
+      const offset = camera.position.clone().sub(controls.target);
+      const sph = new THREE.Spherical().setFromVector3(offset);
+      sph.theta -= dx * 0.012;
+      sph.phi = Math.min(Math.PI - 0.02, Math.max(0.02, sph.phi - dy * 0.012));
+      offset.setFromSpherical(sph);
+      camera.position.copy(controls.target).add(offset);
+      camera.lookAt(controls.target);
+      controls.update();
+    });
+    window.addEventListener('pointerup', () => { vcDragging = false; });
+    window.addEventListener('pointercancel', () => { vcDragging = false; });
+
+    document.querySelectorAll('.viewcube-face').forEach((faceBtn) => {
+      faceBtn.addEventListener('click', (e) => {
+        if (vcMoved) { e.preventDefault(); vcMoved = false; return; }
+        setStandardView(faceBtn.dataset.view);
+      });
+    });
+
+    // Toggle the Export popover and keep clicks on its inner icon from immediately closing it
+    const btnExportMenu = document.getElementById('btnExportMenu');
+    btnExportMenu.addEventListener('click', (e) => {
       e.stopPropagation();
       exportMenu.classList.toggle('hidden');
     });
     document.addEventListener('click', (e) => {
-      if (!exportMenu.classList.contains('hidden') && !exportMenu.contains(e.target) && e.target.id !== 'btnExportMenu') {
+      if (!exportMenu.classList.contains('hidden') && !exportMenu.contains(e.target) && !btnExportMenu.contains(e.target)) {
         exportMenu.classList.add('hidden');
       }
     });
@@ -3875,8 +5918,16 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
     });
 
     // Exports
+    document.getElementById('btnExportHTML').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportHTML(); });
     document.getElementById('btnExportCSV').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportCSV(); });
     document.getElementById('btnExportVTK').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportVTK(); });
+    document.getElementById('btnExportJSON').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportJSON(); });
+    document.getElementById('btnExportPNG').addEventListener('click', () => { exportMenu.classList.add('hidden'); exportPNG(); });
+    document.getElementById('btnQuickExpHTML').addEventListener('click', exportHTML);
+    document.getElementById('btnQuickExpCSV').addEventListener('click', exportCSV);
+    document.getElementById('btnQuickExpVTK').addEventListener('click', exportVTK);
+    document.getElementById('btnQuickExpJSON').addEventListener('click', exportJSON);
+    document.getElementById('btnQuickExpPNG').addEventListener('click', exportPNG);
 
     // Optional Pyodide runtime controls
     document.getElementById('pyodideStatusPill').addEventListener('click', initPyodide);
@@ -3890,6 +5941,8 @@ _u, _vm, _eng = solve_hex8(_n, _c, _fx, _ld, _f, float(js_E), float(js_nu), floa
         pyModal.classList.add('hidden');
         if (advancedOpen) syncAdvanced(false);
         if (consoleOpen) syncConsole(false);
+        if (state.section.panelOpen) { state.section.panelOpen = false; syncSectionUI(); }
+        if (state.panMode) setPanMode(false);
       }
     });
 
