@@ -1,6 +1,6 @@
 # Clint Brown // Labs
 
-Independent applied AI and engineering prototypes built on personal hardware using public feeds and deterministic simulated datasets.
+Independent applied AI and engineering prototypes built using public feeds, open API's and deterministic simulated datasets.
 
 **Live Portfolio Page:** [clintbrownpm.github.io/labs/projects.html](https://clintbrownpm.github.io/labs/projects.html)
 
