@@ -4,7 +4,7 @@ A zero-install, single-file 3D Computational Fluid Dynamics (CFD) studio that ru
 
 [Try it Here:](https://clintbrownpm.github.io/labs/PyCFD/PyCFD%3D.html)
 
-[Pre-solved Demo here:](https://clintbrownpm.github.io/labs/PyCFD/PyCFD%20F1%20Demo.html)
+[Pre-solved Demo here:](https://clintbrownpm.github.io/labs/PyCFD/PyCFD_F1.html)
 
 ---
 
