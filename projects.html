@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Clint Brown — Applied AI &amp; Systems Prototypes</title>
-    <meta name="description" content="Independent applied AI and engineering prototypes by Clint Brown: browser 3D FEA, multi-agent CAD build logs, freight telemetry diagnostics, stochastic routing, and client-side UK tax tooling.">
+    <meta name="description" content="Independent applied AI and engineering prototypes by Clint Brown: browser 3D FEA, browser 3D CFD, multi-agent CAD build logs, freight telemetry diagnostics, stochastic routing, and client-side UK tax tooling.">
     <meta property="og:title" content="Clint Brown // Labs — Applied AI &amp; Systems Prototypes">
-    <meta property="og:description" content="Spec-driven browser prototypes testing 3D linear static FEA, multi-agent workflows, cargo telemetry diagnostics, Monte Carlo routing, and local PDF tax parsing with zero backend lock-in.">
+    <meta property="og:description" content="Spec-driven browser prototypes testing 3D linear static FEA, 3D CFD, multi-agent workflows, cargo telemetry diagnostics, Monte Carlo routing, and local PDF tax parsing with zero backend lock-in.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://clintbrownpm.github.io/labs/projects.html">
     <style>
@@ -408,7 +408,8 @@
             color: var(--text-dark-secondary);
         }
 
-        .tile-dark .pill-tag {
+        .tile-dark .pill-tag,
+        .showcase-dark .pill-tag {
             background: rgba(255, 255, 255, 0.08);
             color: var(--text-light-secondary);
         }
@@ -513,10 +514,10 @@
 
     <header class="hero">
         <div class="hero-inner">
-            <p class="eyebrow">Applied AI &amp; Systems Prototypes · 05 Builds</p>
+            <p class="eyebrow">Applied AI &amp; Systems Prototypes · 06 Builds</p>
             <h1>Spec-driven builds, engineered with LLMs.</h1>
             <p class="hero-lead">
-                Independent engineering sandbox built with publicly available feeds and deterministic simulated datasets. Designed to test browser 3D finite element analysis, multi-agent workflows, telemetry diagnostics, probabilistic routing, and local PDF tax parsing with zero backend lock-in.
+                Independent applied AI and engineering prototypes built on personal hardware using public feeds and deterministic simulated datasets.
             </p>
             <div class="meta-line">
                 <span>Single-File HTML</span>
@@ -530,19 +531,20 @@
 
     <main>
 
-        <!-- 01: PYFEA 3D (Full-Bleed Dark Showcase) -->
+        <!-- 01: PYFEA (Full-Bleed Dark Showcase) -->
         <section class="showcase showcase-dark" aria-labelledby="proj-01">
             <div class="showcase-inner">
-                <p class="kicker">01 · Featured · 3D Linear Static FEA</p>
-                <h2 id="proj-01">PyFEA 3D</h2>
+                <p class="kicker">01 · Featured · Designed with Minimal UX</p>
+                <h2 id="proj-01">PyFEA — Powerful Voxel FEA in your browser</h2>
                 <p class="showcase-desc">
                     Zero-build, single-file 3D Linear Static Finite Element Analysis in your browser. Pairs a minimal floating-glass studio UI with an out-of-main-thread Web Worker Hex8 voxel mesher and matrix-free Geometric Multigrid PCG solver—plus optional opt-in Pyodide parity (NumPy, SciPy, scikit-fem) for cross-checking and export.
                 </p>
                 <p class="note-caption">100% Local Processing · No geometry leaves the browser · Instant JS Web Worker startup</p>
 
                 <div class="cta-row">
-                    <a href="https://clintbrownpm.github.io/labs/PyFEA/PyFEA%203D-Minimal%20UI.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
+                    <a href="https://clintbrownpm.github.io/labs/PyFEA/PyFEA%203D-Minimal%20UI.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Try It</a>
                     <a href="https://github.com/ClintBrownPM/labs/blob/main/PyFEA/Readme.md" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View README</a>
+                    <a href="https://github.com/ClintBrownPM/labs/tree/main/PyFEA" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Code</a>
                 </div>
 
                 <div class="spec-grid">
@@ -567,20 +569,41 @@
         </section>
 
         <!-- 02 & 03: Two-Column Promo Grid -->
-        <section class="promo-grid" aria-label="CAD and Freight Telemetry Prototypes">
+        <section class="promo-grid" aria-label="Browser CFD and Multi-Agent CAD Prototypes">
 
-            <!-- 02: KERF 54N1 -->
+            <!-- 02: PYCFD -->
             <article class="tile tile-light">
                 <div class="tile-body">
-                    <p class="kicker">02 · Multi-Agent CAD &amp; Build Log</p>
-                    <h2>Kerf 54N1</h2>
+                    <p class="kicker">02 · Zero-Install, Single-File</p>
+                    <h2>PyCFD — 3D CFD Studio in your browser</h2>
+                    <p class="tile-desc">
+                        Zero-install, single-file 3D CFD studio running directly in the browser. Includes both the main studio build and a dedicated demo build.
+                    </p>
+                    <div class="cta-row">
+                        <a href="https://clintbrownpm.github.io/labs/PyCFD/PyCFD%3D.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Try It</a>
+                        <a href="https://clintbrownpm.github.io/labs/PyCFD/PyCFD_F1.html" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">Demo</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/PyCFD" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
+                    </div>
+                </div>
+                <div class="tag-line">
+                    <span class="pill-tag">3D CFD Studio</span>
+                    <span class="pill-tag">Zero-Install</span>
+                    <span class="pill-tag">Single-File HTML</span>
+                </div>
+            </article>
+
+            <!-- 03: KERF 54N1 -->
+            <article class="tile tile-dark">
+                <div class="tile-body">
+                    <p class="kicker">03 · Multi-Agent CAD &amp; Build Log</p>
+                    <h2>Kerf 54N1 — Autonomous Burr Grinder Design</h2>
                     <p class="tile-desc">
                         Autonomous burr coffee grinder hardware concept with a straight bean path, load cell dosing, and stepper-driven adjustment ring. Twenty-five role-scoped AI agents and an orchestrator generated the parametric 3D CAD build overnight and reworked it after human review into a standalone interactive replay.
                     </p>
                     <p class="note-caption">Desktop recommended · ~80 MB self-contained replay</p>
                     <div class="cta-row">
                         <a href="https://clintbrownpm.github.io/labs/Coffee/KERF_GRINDER_STORY_STANDALONE.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Replay</a>
-                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Coffee" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Repository</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/Coffee" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Repository</a>
                     </div>
                 </div>
                 <div class="tag-line">
@@ -591,11 +614,16 @@
                 </div>
             </article>
 
-            <!-- 03: DATUMTRACE -->
+        </section>
+
+        <!-- 04 & 05: Two-Column Promo Grid -->
+        <section class="promo-grid" aria-label="Freight Telemetry and Stochastic Routing Prototypes">
+
+            <!-- 04: DATUMTRACE -->
             <article class="tile tile-dark">
                 <div class="tile-body">
-                    <p class="kicker">03 · Freight Telemetry</p>
-                    <h2>DatumTrace</h2>
+                    <p class="kicker">04 · Freight Telemetry</p>
+                    <h2>DatumTrace: Pre-Acceptance Cargo Diagnostics</h2>
                     <p class="tile-desc">
                         Pre-acceptance diagnostic cargo telemetry engine for aerospace and semiconductor freight. Simulates chain-of-custody verification across a deterministic 2,500-record dataset using keyless OpenStreetMap routing and Leaflet overlays for shock, tilt, vibration, and humidity.
                     </p>
@@ -612,22 +640,17 @@
                 </div>
             </article>
 
-        </section>
-
-        <!-- 04 & 05: Two-Column Promo Grid -->
-        <section class="promo-grid" aria-label="Routing and Tax Tooling Prototypes">
-
-            <!-- 04: PIZZA DELIVERY -->
-            <article class="tile tile-dark">
+            <!-- 05: PIZZA DELIVERY -->
+            <article class="tile tile-light">
                 <div class="tile-body">
-                    <p class="kicker">04 · Stochastic ETA &amp; Fallbacks</p>
+                    <p class="kicker">05 · Stochastic ETA &amp; Fallbacks</p>
                     <h2>Pizza Delivery Speed Probability</h2>
                     <p class="tile-desc">
                         Keyless, standalone delivery-time simulator that ranks fastest delivery options by UK postcode. Combines Monte Carlo simulation, OSRM routing, a 24-hour shop demand curve, traffic multipliers, and live London TfL disruption and weather feeds with static fallback pipelines.
                     </p>
                     <div class="cta-row">
                         <a href="https://clintbrownpm.github.io/labs/pizza-delivery/" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Demo</a>
-                        <a href="https://github.com/ClintBrownPM/labs/tree/main/pizza-delivery" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Code</a>
+                        <a href="https://github.com/ClintBrownPM/labs/tree/main/pizza-delivery" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
                     </div>
                 </div>
                 <div class="tag-line">
@@ -638,28 +661,30 @@
                 </div>
             </article>
 
-            <!-- 05: TAXTOOLS -->
-            <article class="tile tile-light">
-                <div class="tile-body">
-                    <p class="kicker">05 · Client-Side PDF Parser &amp; Tax Engine</p>
-                    <h2>TaxTools — UK Self Assessment Calculator</h2>
-                    <p class="tile-desc">
-                        Client-side PDF parser and UK Self Assessment tax engine built for local processing. Parses BDO payslips, P60s, and Morgan Stanley / E*TRADE statements directly in the browser under TCGA 1992 rules.
-                    </p>
-                    <div class="cta-row">
-                        <a href="https://clintbrownpm.github.io/labs/TaxTools/TaxTools.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
-                        <a href="https://clintbrownpm.github.io/labs/TaxTools/UK%20Tax%20Calculator%20%E2%80%94%20Explainer%20Video.html" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">Explainer</a>
-                        <a href="https://github.com/ClintBrownPM/labs/tree/main/TaxTools" class="btn btn-outline-light" target="_blank" rel="noopener noreferrer">View Code</a>
-                    </div>
+        </section>
+
+        <!-- 06: TAXTOOLS (Full-Bleed Dark Showcase) -->
+        <section class="showcase showcase-dark" aria-labelledby="proj-06">
+            <div class="showcase-inner">
+                <p class="kicker">06 · Client-Side PDF Parser &amp; Tax Engine</p>
+                <h2 id="proj-06">TaxTools — UK Self Assessment Calculator</h2>
+                <p class="showcase-desc">
+                    Client-side PDF parser and UK Self Assessment tax engine built for local processing. Parses BDO payslips, P60s, and Morgan Stanley / E*TRADE statements directly in the browser under TCGA 1992 rules.
+                </p>
+
+                <div class="cta-row">
+                    <a href="https://clintbrownpm.github.io/labs/TaxTools/TaxTools.html" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Launch Tool</a>
+                    <a href="https://clintbrownpm.github.io/labs/TaxTools/UK%20Tax%20Calculator%20%E2%80%94%20Explainer%20Video.html" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">Explainer</a>
+                    <a href="https://github.com/ClintBrownPM/labs/tree/main/TaxTools" class="btn btn-outline-dark" target="_blank" rel="noopener noreferrer">View Code</a>
                 </div>
+
                 <div class="tag-line">
                     <span class="pill-tag">BDO Payslips &amp; P60s</span>
                     <span class="pill-tag">Morgan Stanley / E*TRADE</span>
                     <span class="pill-tag">Local Processing</span>
                     <span class="pill-tag">TCGA 1992</span>
                 </div>
-            </article>
-
+            </div>
         </section>
 
     </main>
