@@ -2,6 +2,10 @@
 
 A zero-install, single-file 3D Computational Fluid Dynamics (CFD) studio that runs directly in the browser. Built with Three.js, an inline Web Worker D3Q19 Lattice Boltzmann (LBM) solver with Smagorinsky LES turbulence modeling, optional Pyodide/NumPy verification, and OpenCASCADE WASM CAD import.
 
+[Try it Here:](https://clintbrownpm.github.io/labs/PyCFD/PyCFD%3D.html)
+
+[Pre-solved Demo here:](https://clintbrownpm.github.io/labs/PyCFD/PyCFD%20F1%20Demo.html)
+
 ---
 
 ## Features
